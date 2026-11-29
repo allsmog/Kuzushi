@@ -10,6 +10,10 @@ The npm package requires Node.js 22 or newer. Use the source demo to try the ver
 
 ## Try Kuzushi
 
+![Kuzushi offline demo showing seven scanner findings from the bundled fixture](docs/offline-demo.gif)
+
+Recorded with the 0.24.0-alpha.14 build. The bundled fixture runs without a model or API key and records findings at the `signal_only` proof state.
+
 Install Node.js 26.3.1, Rust 1.96.1, and Corepack, then clone the repo. The
 published CLI supports Node.js 22 or newer; 26.3.1 is the development pin.
 
