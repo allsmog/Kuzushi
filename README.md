@@ -1,23 +1,12 @@
-<img src="kuzushi-logo.png" alt="Kuzushi" width="200" />
-
 # Kuzushi
 
-Kuzushi is a repository security workbench for bounded investigations:
+Kuzushi is a local-first agentic static application security testing (SAST) scanner in Rust. Review vulnerability findings from Semgrep and Opengrep in the CLI or terminal UI, then export SARIF or a pull request review summary. Reviewers can inspect source evidence and record decisions against the relevant revision.
 
-**Repository → context and scope → approved scan plan → consolidated findings →
-triage → report → optional further investigation.**
+[![License MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![CI](https://github.com/allsmog/Kuzushi/actions/workflows/ci.yml/badge.svg)](https://github.com/allsmog/Kuzushi/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/allsmog/Kuzushi?include_prereleases)](https://github.com/allsmog/Kuzushi/releases) [![npm](https://img.shields.io/npm/v/kuzushi)](https://www.npmjs.com/package/kuzushi)
 
-It preserves observations, source and context provenance, human decisions and
-spending history so an operator can assess the evidence and choose further work.
+[Website](https://kuzushi.dev) · [Try the offline demo from source](#try-kuzushi) · [Install from npm](#install-a-published-package) · [Release downloads](https://github.com/allsmog/Kuzushi/releases)
 
-The primary operator path is the native Rust CLI and Ratatui shell. The npm
-`kuzushi` binary, plus the shorter `kz` alias, invokes that native CLI through
-`bin/kuzushi-rs.mjs`.
-
-**Release status:** this repository is at `0.24.0-alpha.14`. Hosted release
-qualification has not completed for the current commit, and its binary
-packages are not published. Build from this checkout to use its exact code.
-The npm registry's `latest` tag is independent of this version.
+The npm package requires Node.js 22 or newer. Use the source demo to try the version in this checkout.
 
 ## Try Kuzushi
 
@@ -37,6 +26,8 @@ pnpm dev -- --target /path/to/repository
 scanner. Setup and the first source build may download dependencies. The final
 command opens the interactive shell for a repository you explicitly select.
 Use `pnpm dev -- --plain --target /path/to/repository` for line-oriented output.
+
+The release notes document version-specific binary availability.
 
 ## Product Focus
 
@@ -160,8 +151,7 @@ kz --help
 
 This installs the version currently published under npm's `latest` tag. Check
 `npm view kuzushi version` before installing if you need a specific version.
-Use the source steps in [Try Kuzushi](#try-kuzushi) for the code in this
-repository.
+For the version in this checkout, follow [Try Kuzushi](#try-kuzushi).
 
 From a source checkout:
 
