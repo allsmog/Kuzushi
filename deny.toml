@@ -11,7 +11,13 @@ yanked = "deny"
 # Add entries here (with a link and rationale) only when a fix is genuinely
 # unavailable upstream. Ratatui 0.30 removed the archived `paste` dependency,
 # so the former RUSTSEC-2024-0436 exception is intentionally gone.
-ignore = []
+ignore = [
+  # humantime has no maintained release (https://rustsec.org/advisories/RUSTSEC-2026-0542).
+  # It is reached only through cucumber 0.23, the latest release, in the
+  # unpublished kuzushi-bdd-tui test harness, so it never ships in a release
+  # binary. Remove this entry once cucumber drops humantime.
+  { id = "RUSTSEC-2026-0542", reason = "unmaintained, test-only via cucumber; no upstream replacement" },
+]
 
 [licenses]
 version = 2

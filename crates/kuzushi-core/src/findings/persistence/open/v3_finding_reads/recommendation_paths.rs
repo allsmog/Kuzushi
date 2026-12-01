@@ -8,7 +8,7 @@ impl FindingStore {
         limit: usize,
         cancellation: Option<&crate::ScanCancellation>,
     ) -> Result<Vec<String>> {
-        crate::sqlite_read_control::read(&self.conn, cancellation, || {
+        crate::sqlite_read_control::read(&self.read_control, cancellation, || {
             self.read_recommendation_paths(limit)
         })
     }

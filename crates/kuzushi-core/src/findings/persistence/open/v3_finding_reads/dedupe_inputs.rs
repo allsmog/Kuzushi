@@ -32,7 +32,7 @@ impl FindingStore {
         limits.validate()?;
         self.with_projection_snapshot(|store| {
             crate::sqlite_read_control::read_with_timeout(
-                &store.conn,
+                &store.read_control,
                 cancellation,
                 Duration::from_millis(limits.read_ms),
                 || store.read_dedupe_inputs(limits, cancellation),
