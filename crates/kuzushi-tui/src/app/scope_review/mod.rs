@@ -1,7 +1,7 @@
 //! Scope review owns its input while open and consumes shared dispatch receipts.
 mod action_search;
 mod actions;
-pub(crate) use actions::{merge_destinations, selected_filter, selected_scope, SCOPE_ACTIONS};
+pub(crate) use actions::SCOPE_ACTIONS;
 mod findings;
 mod forms;
 mod history_result;
@@ -9,6 +9,8 @@ mod keys;
 use history_result::install_latest_review;
 mod new_scope;
 mod reading;
+mod selection;
+pub(crate) use selection::{merge_destinations, selected_filter, selected_scope};
 mod state;
 mod study;
 mod suggestion;
