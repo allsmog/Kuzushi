@@ -7,13 +7,13 @@ mod answer_document;
 mod controls;
 mod document;
 mod scope_correction;
+mod title;
 
-use controls::{
-    generation_controls_area, generation_title_override, render_generation_state_controls,
-};
+use controls::{generation_controls_area, render_generation_state_controls};
 use document::{
     render_generation_border, render_generation_document, render_regeneration_guidance,
 };
+use title::generation_title_override;
 
 pub(super) fn render_context_generation(frame: &mut Frame<'_>, app: &ShellApp, area: Rect) {
     let Some(generation) = app.context_generation() else {
