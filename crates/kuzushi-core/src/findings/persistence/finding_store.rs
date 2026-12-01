@@ -17,6 +17,7 @@ use super::*;
 /// instead of erroring; they do not make one connection safe to share.
 pub struct FindingStore {
     pub(crate) conn: Connection,
+    pub(crate) read_control: crate::sqlite_read_control::ReadControl,
     pub(crate) db_path: Option<std::path::PathBuf>,
     pub(crate) event_log_dir: Option<std::path::PathBuf>,
     pub(crate) _ephemeral_dir: Option<tempfile::TempDir>,

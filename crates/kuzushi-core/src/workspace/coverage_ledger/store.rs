@@ -22,6 +22,7 @@ pub struct BaselineRow {
 
 pub struct CoverageLedger {
     conn: Connection,
+    read_control: crate::sqlite_read_control::ReadControl,
 }
 
 impl CoverageLedger {
@@ -29,7 +30,12 @@ impl CoverageLedger {
         let path = workspace_coverage_db_path(target_root);
         let conn = crate::sqlite_connection::open_file(&path)?;
         schema::initialize(&conn)?;
-        Ok(Self { conn })
+        Self::with_read_control(conn)
+    }
+
+    fn with_read_control(mut conn: Connection) -> Result<Self> {
+        let read_control = crate::sqlite_read_control::ReadControl::install(&mut conn)?;
+        Ok(Self { conn, read_control })
     }
 
     pub(super) fn connection(&self) -> &Connection {
@@ -46,7 +52,7 @@ impl CoverageLedger {
         }
         let conn = crate::sqlite_connection::open_read_only_file(&path)?;
         schema::require_initialized(&conn)?;
-        Ok(Some(Self { conn }))
+        Self::with_read_control(conn).map(Some)
     }
 
     pub fn record_baseline(&self, row: &BaselineRow) -> Result<()> {
@@ -109,7 +115,7 @@ impl CoverageLedger {
         sql: &str,
         cancellation: Option<&crate::ScanCancellation>,
     ) -> Result<Vec<BaselineRow>> {
-        super::cancellation::read(&self.conn, cancellation, || self.read_baselines(sql))
+        super::cancellation::read(&self.read_control, cancellation, || self.read_baselines(sql))
     }
 
     fn read_baselines(&self, sql: &str) -> Result<Vec<BaselineRow>> {

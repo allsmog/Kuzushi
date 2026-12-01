@@ -3,9 +3,11 @@ use super::*;
 impl FindingStore {
     pub fn open(path: impl AsRef<Path>) -> Result<Self> {
         let path = path.as_ref();
-        let conn = crate::sqlite_connection::open_file(path)?;
+        let mut conn = crate::sqlite_connection::open_file(path)?;
+        let read_control = crate::sqlite_read_control::ReadControl::install(&mut conn)?;
         let store = Self {
             conn,
+            read_control,
             db_path: Some(path.to_path_buf()),
             event_log_dir: path.parent().map(|parent| parent.join("log")),
             _ephemeral_dir: None,
@@ -19,10 +21,12 @@ impl FindingStore {
     /// workspace watcher cannot observe a read as a new state mutation.
     pub fn open_read_only(path: impl AsRef<Path>) -> Result<Self> {
         let path = path.as_ref();
-        let conn = crate::sqlite_connection::open_read_only_file(path)?;
+        let mut conn = crate::sqlite_connection::open_read_only_file(path)?;
         crate::storage_v3::require_initialized_schema(&conn)?;
+        let read_control = crate::sqlite_read_control::ReadControl::install(&mut conn)?;
         Ok(Self {
             conn,
+            read_control,
             db_path: Some(path.to_path_buf()),
             event_log_dir: path.parent().map(|parent| parent.join("log")),
             _ephemeral_dir: None,
@@ -41,9 +45,12 @@ impl FindingStore {
         let canonical_dir = std::fs::canonicalize(ephemeral_dir.path())
             .context("Could not canonicalize ephemeral findings DB directory")?;
         let path = canonical_dir.join("findings.sqlite3");
+        let mut conn = Connection::open(&path)
+            .with_context(|| format!("Could not open {}", path.display()))?;
+        let read_control = crate::sqlite_read_control::ReadControl::install(&mut conn)?;
         let store = Self {
-            conn: Connection::open(&path)
-                .with_context(|| format!("Could not open {}", path.display()))?,
+            conn,
+            read_control,
             db_path: Some(path.clone()),
             event_log_dir: path.parent().map(|parent| parent.join("log")),
             _ephemeral_dir: Some(ephemeral_dir),
