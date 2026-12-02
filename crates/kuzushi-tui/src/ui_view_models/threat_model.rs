@@ -1228,4 +1228,44 @@ mod tests {
             }]
         })
     }
+
+    #[test]
+    fn a_null_active_document_is_not_reviewed_as_a_threat_model() {
+        let temp = tempfile::tempdir().unwrap();
+        commit_test_model(temp.path(), "stride");
+        let mut app = ShellApp::new(kuzushi_core::V2Config::default(), None);
+        app.set_target(Some(temp.path().to_path_buf()));
+        app.hydrate_all_view_data_for_test();
+        assert!(threat_summary_review(&app).document_available);
+
+        let target = app.target().unwrap().to_path_buf();
+        let state = app
+            .workbench_cache()
+            .borrow()
+            .cached_threat_model_store(Some(&target));
+        let ViewDataState::Ready(ThreatModelStoreState::Ready {
+            manifest,
+            active: Some(mut active),
+        }) = state
+        else {
+            panic!("the committed model should hydrate as the active document");
+        };
+        active.document = serde_json::Value::Null;
+        app.workbench_cache()
+            .borrow_mut()
+            .apply_view_hydration(crate::app::ViewHydrationResult {
+                target,
+                key: crate::app::ViewHydrationKey::ThreatModelStore,
+                value: crate::app::ViewHydrationValue::ThreatModelStore(
+                    ThreatModelStoreState::Ready {
+                        manifest,
+                        active: Some(active),
+                    },
+                ),
+            });
+
+        let review = threat_summary_review(&app);
+        assert!(!review.document_available);
+        assert_eq!(review.status, ThreatSummaryReview::unknown(None).status);
+    }
 }
