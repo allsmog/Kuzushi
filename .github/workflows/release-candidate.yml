@@ -142,7 +142,7 @@ jobs:
           # cross-hostile native dependency (no openssl, git2, or portable-pty;
           # cc-built grammars, bundled libsqlite3-sys, ring, cranelift, and rustls
           # all cross cleanly), so the Intel-hosted native runner is not needed.
-          - os: macos-14
+          - os: macos-15
             slug: darwin-arm64
             cross_slug: darwin-x64
             cross_target: x86_64-apple-darwin
@@ -151,7 +151,7 @@ jobs:
             slug: win32-x64
     name: native-${{ matrix.slug }}
     # Both darwin payloads are produced by the one Apple silicon row, so that
-    # row is the whole macOS bill. It runs on the hosted `macos-14` image by
+    # row is the whole macOS bill. It runs on the hosted `macos-15` image by
     # default; `hosted: false` moves it onto the owner's self-hosted Apple
     # silicon runner. Every other row stays GitHub-hosted, and no job that
     # holds a credential or write permission is ever eligible.
@@ -297,7 +297,7 @@ jobs:
             slug: darwin-x64
             self_hosted: true
             rosetta: "1"
-          - os: macos-14
+          - os: macos-15
             slug: darwin-arm64
             self_hosted: true
           - os: windows-2025

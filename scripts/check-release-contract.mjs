@@ -170,7 +170,7 @@ function checkReleaseWorkflows() {
 }
 
 function publishedSmokeFailures(source) {
-  return ["ubuntu-24.04", "ubuntu-24.04-arm", "macos-15-intel", "macos-14", "windows-2025"]
+  return ["ubuntu-24.04", "ubuntu-24.04-arm", "macos-15-intel", "macos-15", "windows-2025"]
     .filter((runner) => !source.includes(runner))
     .map((runner) => `published smoke must run on ${runner}`);
 }
