@@ -103,7 +103,10 @@ mutation_args=(
   --test-workspace false
   --copy-target false
   --jobs 1
-  --timeout 1200
+  # Releases sample mutants from every change since the previous release, so
+  # the unmutated baseline can run the complete kuzushi-core and kuzushi-tui
+  # suites. Keep this above their combined CI duration.
+  --timeout 2400
   --build-timeout 600
   --cargo-arg=--locked
 )
