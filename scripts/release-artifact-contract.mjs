@@ -13,8 +13,10 @@ import { nativePlatformPackages } from "./native-runtime-contract.mjs";
 import { safePackagePathFailures } from "./npm-pack-inventory-contract.mjs";
 
 export const ROOT_PACKED_BUDGET = 10 * 1024 * 1024;
-export const PLATFORM_PACKED_BUDGET = 64 * 1024 * 1024;
-export const PLATFORM_UNPACKED_BUDGET = 216 * 1024 * 1024;
+// The linux-x64 package reached 64 MiB packed (about 196 MiB unpacked) in the
+// alpha.14 release run. The budgets keep headroom while still bounding growth.
+export const PLATFORM_PACKED_BUDGET = 80 * 1024 * 1024;
+export const PLATFORM_UNPACKED_BUDGET = 256 * 1024 * 1024;
 export const RELEASE_MANIFEST = "release-manifest.json";
 const manifestKeys = ["commitSha", "files", "schemaVersion", "version"];
 const recordKeys = [

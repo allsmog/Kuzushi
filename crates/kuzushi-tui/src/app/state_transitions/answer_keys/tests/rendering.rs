@@ -130,3 +130,22 @@ fn answers_wheel_scroll_and_click_follow_rendered_pane_geometry() {
     assert_eq!(app.router.answers().scroll, scroll);
     assert_eq!(app.input(), "unfinished shell command");
 }
+
+#[test]
+fn a_hidden_answers_pane_leaves_answer_focus_alone_on_body_clicks() {
+    let mut app = app();
+    render(&mut app, 160, 48);
+    app.router.answers_mut().focus = AnswerFocus::Reading;
+    app.router.answers_mut().visible = false;
+    assert!(crate::ui_view_models::answers_available(&app));
+    assert!(!crate::ui_view_models::answers_visible(&app));
+
+    app.reduce_mouse(MouseEvent {
+        kind: MouseEventKind::Down(crossterm::event::MouseButton::Left),
+        column: 1,
+        row: 10,
+        modifiers: KeyModifiers::NONE,
+    });
+
+    assert_eq!(app.router.answers().focus, AnswerFocus::Reading);
+}

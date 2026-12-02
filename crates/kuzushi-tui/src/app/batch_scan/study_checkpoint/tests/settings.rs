@@ -476,3 +476,23 @@ fn streamed_goal_keys_with_implicit_scan_input_coalesce_to_the_exact_latest_reco
         }
     );
 }
+
+#[test]
+fn reading_lines_warn_only_when_the_draft_differs_from_its_revision() {
+    let target = tempfile::tempdir().unwrap();
+    let home = tempfile::tempdir().unwrap();
+    let mut app = shell(target.path(), home.path());
+    let saved = save_base(&mut app, "Accepted intent", 0);
+    let reading = |text: &str| {
+        let editor = BriefEditor {
+            mode: BriefMode::Read,
+            loaded: Some(saved.clone()),
+            editor: crate::app::FieldEditor::new(text),
+            ..BriefEditor::default()
+        };
+        crate::ui_view_models::study_config::brief::reading_lines(&editor, 400).join("\n")
+    };
+
+    assert!(!reading("Accepted intent").contains("Unsaved text differs"));
+    assert!(reading("Changed intent").contains("Unsaved text differs"));
+}
