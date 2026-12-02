@@ -59,7 +59,7 @@ test("darwin-x64 is cross-built on the Apple silicon runner and still installed 
   );
   assert.deepEqual(releaseCrossBuilds, [
     {
-      runner: "macos-14",
+      runner: "macos-15",
       hostSlug: "darwin-arm64",
       slug: "darwin-x64",
       target: "x86_64-apple-darwin",
@@ -76,7 +76,7 @@ test("a cross-built slug must be produced by its own target and artifact", () =>
   ]) {
     assert.match(
       candidateWorkflowFailures(candidate.replace(token, "# removed")).join("\n"),
-      /must cross-build darwin-x64 on macos-14/,
+      /must cross-build darwin-x64 on macos-15/,
       token,
     );
   }
@@ -105,8 +105,8 @@ test("only the translated darwin-x64 leg carries the Rosetta opt-in", () => {
   assert.ok(!/slug: darwin-arm64\n {12}self_hosted: true\n {12}rosetta:/.test(smoke));
 
   const armRosetta = candidate.replace(
-    "          - os: macos-14\n            slug: darwin-arm64\n            self_hosted: true\n",
-    '          - os: macos-14\n            slug: darwin-arm64\n            self_hosted: true\n            rosetta: "1"\n',
+    "          - os: macos-15\n            slug: darwin-arm64\n            self_hosted: true\n",
+    '          - os: macos-15\n            slug: darwin-arm64\n            self_hosted: true\n            rosetta: "1"\n',
   );
   assert.match(
     candidateWorkflowFailures(armRosetta).join("\n"),

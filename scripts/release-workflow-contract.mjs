@@ -7,7 +7,7 @@ export const releasePlatforms = Object.freeze([
   { runner: "ubuntu-24.04", slug: "linux-x64" },
   { runner: "ubuntu-24.04-arm", slug: "linux-arm64" },
   { runner: "macos-15-intel", slug: "darwin-x64" },
-  { runner: "macos-14", slug: "darwin-arm64" },
+  { runner: "macos-15", slug: "darwin-arm64" },
   { runner: "windows-2025", slug: "win32-x64" },
 ]);
 
@@ -18,7 +18,7 @@ export const releasePlatforms = Object.freeze([
  */
 export const releaseCrossBuilds = Object.freeze([
   {
-    runner: "macos-14",
+    runner: "macos-15",
     hostSlug: "darwin-arm64",
     slug: "darwin-x64",
     target: "x86_64-apple-darwin",
