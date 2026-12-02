@@ -1,7 +1,10 @@
 use crate::modules::{ModuleRegistry, RuntimeRequirement, ToolPhase};
+#[cfg(feature = "private-cpg")]
 use crate::{ToolExecutionContext, V2Config, WorkspaceTarget};
+#[cfg(feature = "private-cpg")]
 use serde_json::{json, Value};
 
+#[cfg(feature = "private-cpg")]
 fn dispatch(workspace: &WorkspaceTarget, input: Value) -> anyhow::Result<Value> {
     let config = V2Config::default();
     let ctx = ToolExecutionContext {
@@ -19,6 +22,7 @@ fn dispatch(workspace: &WorkspaceTarget, input: Value) -> anyhow::Result<Value> 
     registry.dispatch_prepared_input_with_runtime(prepared, &ctx, None)
 }
 
+#[cfg(feature = "private-cpg")]
 fn go_source(root: &std::path::Path, name: &str) {
     std::fs::create_dir_all(root).unwrap();
     std::fs::write(
