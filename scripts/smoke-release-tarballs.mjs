@@ -76,11 +76,15 @@ try {
 
 function runNpmInstall(consumer) {
   const npm = process.platform === "win32" ? "npm.cmd" : "npm";
+  // Node refuses to spawn a .cmd shim without a shell (CVE-2024-27980), so the
+  // Windows npm launcher runs through one, as in smoke-published-release.mjs.
+  // The argument list is fixed, so no external input reaches the shell.
   run(
     npm,
     ["install", "--ignore-scripts", "--no-audit", "--no-fund", "--package-lock=false"],
     consumer,
     process.env,
+    { shell: process.platform === "win32" },
   );
 }
 
@@ -118,11 +122,11 @@ function isolatedEnvironment(readRoot) {
   return env;
 }
 
-function run(command, args, cwd, env) {
+function run(command, args, cwd, env, { shell = false } = {}) {
   // A translated plan must translate the launcher too, so a Rosetta leg can
   // never accidentally exercise the host architecture instead.
   const launched = translatedCommand(selected.plan, command, args);
-  const result = spawnSync(launched.command, launched.args, { cwd, env, encoding: "utf8" });
+  const result = spawnSync(launched.command, launched.args, { cwd, env, encoding: "utf8", shell });
   if (result.error || result.status !== 0) {
     const detail = [result.stdout, result.stderr].filter(Boolean).join("\n").trim();
     throw result.error ?? new Error(`${command} ${args.join(" ")} failed: ${detail}`);
