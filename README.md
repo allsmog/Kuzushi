@@ -677,21 +677,6 @@ Useful package scripts:
 | `pnpm check:docs` | Guard port-contract docs, public docs/workflows, stale Rust CLI command examples, and retired TS runtime imports. |
 | `pnpm export:source [path]` | Create a clean source tarball from tracked files with local state excluded. |
 
-Design and audit documents for the current UX/data redesign live at the repo
-root:
-
-- [`ACCEPTED_FABLE_RECOMMENDATIONS.md`](./ACCEPTED_FABLE_RECOMMENDATIONS.md)
-  maps generic UX recommendations back to real scanner semantics.
-- [`REAL_IMPLEMENTATION_SPEC.md`](./REAL_IMPLEMENTATION_SPEC.md) is the
-  implementation-ready spec for UX, TUI, CLI, data, state, persistence,
-  reporting, migration, and tests.
-- [`DOMAIN_RISK_REVIEW.md`](./DOMAIN_RISK_REVIEW.md) records wording,
-  confidence/status, report, data-loss, and review-workflow risks.
-- [`GPT_IMPLEMENTATION_BRIEF.md`](./GPT_IMPLEMENTATION_BRIEF.md) captures the
-  implementation priorities, constraints, files to inspect, and required tests.
-- [`REDESIGN_COMPLETION_AUDIT.md`](./REDESIGN_COMPLETION_AUDIT.md) records the
-  commands and evidence used to verify this branch.
-
 ## Node Support Boundary
 
 There is no TypeScript SDK, scanner runtime, or interactive TUI. The npm bins
