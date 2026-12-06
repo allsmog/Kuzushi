@@ -80,8 +80,8 @@ section "Verifying Node.js"
 
 if ! command -v node >/dev/null 2>&1; then
   err "node is not on PATH."
-  hint "Install Node 22 LTS: https://nodejs.org/ or run 'nvm use' (respects .nvmrc)."
-  hint "With asdf/mise: 'asdf install nodejs 22.11.0 && asdf local nodejs 22.11.0'"
+  hint "Install the pinned Node 26.3.1 (.nvmrc): https://nodejs.org/ or run 'nvm use'."
+  hint "With asdf/mise: 'asdf install' or 'mise install' (respects .tool-versions)."
   exit 1
 fi
 
@@ -94,8 +94,8 @@ if ! [[ "$NODE_MAJOR" =~ ^[0-9]+$ ]]; then
 fi
 if (( NODE_MAJOR < 22 )); then
   err "Node $NODE_RAW is too old. Kuzushi requires >= 22."
-  hint "nvm: 'nvm install 22 && nvm use 22'  (repo has .nvmrc pinned to 22)"
-  hint "mise/asdf: repo has .tool-versions pinned to nodejs 22.11.0"
+  hint "nvm: 'nvm install && nvm use'  (repo has .nvmrc pinned to 26.3.1)"
+  hint "mise/asdf: repo has .tool-versions pinned to nodejs 26.3.1"
   exit 1
 fi
 ok "node $NODE_RAW (>= 22 required)"
