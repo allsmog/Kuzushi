@@ -11,10 +11,8 @@ pnpm quality:crap-risk
 
 CI runs this command in `.github/workflows/ci.yml`.
 
-When `cargo llvm-cov` and `cargo crap` are available, `scripts/crap-gate.sh`
-runs the real coverage-backed CRAP gate. Its default threshold is also 7;
-raising it requires an explicit `KUZUSHI_CRAP_THRESHOLD` or `--threshold`
-override and should be documented in the change.
+When `cargo llvm-cov` and `cargo crap` are available, their coverage-backed
+CRAP score is additional evidence; its default threshold is also 7.
 
 ## Score
 

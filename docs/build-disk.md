@@ -10,9 +10,9 @@ Cargo build roots rather than one corrupt cache:
 - one `target/` tree for each Git or coding-agent worktree;
 - incremental and test executables accumulated under each of those roots.
 
-The evidence-loop gate now reuses the checkout's normal Cargo target by default.
-Set `KUZUSHI_EVIDENCE_LOOP_TARGET_DIR` only when an isolated gate build is
-needed for diagnosis.
+Older DevEx gate runs could build into an isolated tree named by
+`KUZUSHI_EVIDENCE_LOOP_TARGET_DIR`; the disk report still discovers such a tree
+when the variable is set.
 
 ## Measured root cause of runaway growth
 

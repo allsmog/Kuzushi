@@ -54,7 +54,6 @@ const requiredDocs = [
     file: "docs/quality/crap-gate.md",
     needles: [
       "pnpm quality:crap-risk",
-      "scripts/crap-gate.sh",
       "default threshold is also 7",
       "CRAP-risk",
       "greater than or equal to 7",
