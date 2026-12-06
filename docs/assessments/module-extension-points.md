@@ -13,8 +13,7 @@ discover that the SDK doesn't currently expose without reaching into host
 internals.
 
 This document was produced from scratch — there is no prior assessment for
-this scope. Companion: `docs/devex/06-module-sdk-assessment.md` (the broader
-DevEx audit).
+this scope.
 
 ## 1. Current handle map
 

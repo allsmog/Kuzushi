@@ -3574,8 +3574,8 @@ an earlier cursor is refused rather than reused for a changed query.
   non-ancestral baseline fails the gate rather than silently narrowing the
   interval.
 
-See [the audit ledger](docs/quality/audit-remediation-2026-09-30.md) for acceptance
-work that remains open; these changes are not an all-items completion claim.
+These changes are not an all-items completion claim; remaining acceptance work
+is tracked in issues.
 
 
 - Static `verify:finding` results now use `exploitable: null` for incomplete

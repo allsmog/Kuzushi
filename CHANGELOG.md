@@ -1640,8 +1640,7 @@ green-built platform.
 
 **Docs:** new [`docs/modules.md`](./docs/modules.md) consolidates the
 module-authoring guide; [`docs/mcp-server-requirements.md`](./docs/mcp-server-requirements.md)
-documents the MCP server contract; [`docs/devex/06-module-sdk-assessment.md`](./docs/devex/06-module-sdk-assessment.md)
-captures the audit.
+documents the MCP server contract.
 
 **Migration checklist for existing modules:**
 

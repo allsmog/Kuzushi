@@ -999,9 +999,7 @@ product.
 Companion docs: [`mcp-server-requirements.md`](./mcp-server-requirements.md)
 for MCP-bridged modules; [`api-compatibility.md`](./api-compatibility.md)
 for legacy aliases and route compatibility; [`module-maturity.md`](./module-maturity.md)
-for Core, Labs, and Compatibility discovery policy;
-[`devex/06-module-sdk-assessment.md`](./devex/06-module-sdk-assessment.md)
-for the historical SDK audit that shaped the current surface.
+for Core, Labs, and Compatibility discovery policy.
 
 ## Guided source investigation
 
@@ -1822,8 +1820,7 @@ Resumable tool loops journal intent before a handler runs and refuse to replay a
 unresolved intent automatically. Checkpoint IO/size/ownership failures are errors;
 known paid work remains recorded even when a later turn fails. Module authors must
 not interpret unresolved spend as zero or an inconclusive static review as an
-empirical proof. See [migration notes](../RELEASING.md#audit-remediation-compatibility)
-and the [itemized ledger](quality/audit-remediation-2026-09-30.md).
+empirical proof. See [migration notes](../RELEASING.md#audit-remediation-compatibility).
 
 Loop and stage checkpoint codecs enforce 512 records, 1 MiB per encoded record,
 8 MiB in total and the JSON nesting limit. Stage payload writers use the same
