@@ -82,6 +82,10 @@ ds-bundle/
 # Agent working notes are local only; durable decisions belong in docs/ or code.
 /scratchpad/
 
+# `x-ray:run` writes its report into <target>/x-ray/; a self-scan must not
+# dirty tracked files.
+/x-ray/
+
 # Rust compiler intermediates must never land outside target/.
 *.rmeta
 
