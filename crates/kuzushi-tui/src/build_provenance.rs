@@ -104,9 +104,12 @@ mod tests {
 
     #[test]
     fn uninstalled_provenance_is_honestly_unknown() {
-        assert_eq!(UNINSTALLED.version, env!("CARGO_PKG_VERSION"));
-        assert_eq!(UNINSTALLED.git_sha, "unknown");
-        assert_eq!(UNINSTALLED.profile, "unknown");
-        assert!(!UNINSTALLED.dirty);
+        let expected = BuildProvenance {
+            version: env!("CARGO_PKG_VERSION"),
+            git_sha: "unknown",
+            dirty: false,
+            profile: "unknown",
+        };
+        assert_eq!(UNINSTALLED, expected);
     }
 }
