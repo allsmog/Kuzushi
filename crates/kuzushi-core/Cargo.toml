@@ -54,8 +54,8 @@ quick-xml = "0.42"
 # without spawning tree-sitter or the cpg engine. Already a transitive
 # dependency via tree-sitter; declare it explicitly so the discovery
 # crate isn't relying on an indirect feature.
-regex = "1"
-reqwest = { version = "0.12", default-features = false, features = ["blocking", "rustls-tls-native-roots"] }
+regex.workspace = true
+reqwest.workspace = true
 roxmltree = "0.21"
 # goblin parses the ELF .so files shipped inside an APK's lib/<abi>/
 # directories so android-apk:native-libs can enumerate dynamic imports
@@ -67,7 +67,7 @@ schemars.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 serde-saphyr = { version = "0.0.29", default-features = false, features = ["deserialize"] }
-sha2 = "0.11"
+sha2.workspace = true
 tempfile.workspace = true
 thiserror.workspace = true
 time = { version = "0.3", features = ["parsing"] }
@@ -79,24 +79,24 @@ toml.workspace = true
 # access, subscript, etc.). Adding a grammar here transparently extends
 # the syntactic-narrowing pass to that language; absence of a grammar
 # means the language gets the previous "raw match" behavior.
-tree-sitter = "0.26"
-tree-sitter-c = "0.24"
-tree-sitter-cpp = "0.23"
-tree-sitter-go = "0.23"
-tree-sitter-java = "0.23"
-tree-sitter-javascript = "0.25"
-tree-sitter-php = "0.24"
-tree-sitter-python = "0.25"
-tree-sitter-ruby = "0.23"
-tree-sitter-rust = "0.24"
-tree-sitter-typescript = "0.23"
+tree-sitter.workspace = true
+tree-sitter-c.workspace = true
+tree-sitter-cpp.workspace = true
+tree-sitter-go.workspace = true
+tree-sitter-java.workspace = true
+tree-sitter-javascript.workspace = true
+tree-sitter-php.workspace = true
+tree-sitter-python.workspace = true
+tree-sitter-ruby.workspace = true
+tree-sitter-rust.workspace = true
+tree-sitter-typescript.workspace = true
 uuid.workspace = true
-url = "2"
+url.workspace = true
 wasmtime.workspace = true
 notify = "8.2.0"
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = [
+windows-sys = { workspace = true, features = [
   "Win32_Foundation",
   "Win32_Security",
   "Win32_Storage_FileSystem",
@@ -105,7 +105,6 @@ windows-sys = { version = "0.61", features = [
 ] }
 
 [dev-dependencies]
-tokio = { workspace = true, features = ["macros", "rt-multi-thread", "sync", "time"] }
 wat = "1.0"
 
 [target.'cfg(unix)'.dependencies]
