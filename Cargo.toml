@@ -25,6 +25,34 @@ members = [
   "crates/kuzushi-sandbox",
   "crates/kuzushi-tui",
 ]
+# Plain `cargo build`/`cargo test` (no `--workspace`/`-p`) cover the product
+# crates only. The tmux cucumber harness (kuzushi-bdd-tui) and the recall
+# scorer (kuzushi-eval) are opt-in: build them with `-p` or `--workspace`.
+# Keep this list in step with `members` when adding or removing a crate.
+default-members = [
+  "crates/kuzushi-build-info",
+  "crates/kuzushi-cli",
+  "crates/kuzushi-codeindex",
+  "crates/kuzushi-core",
+  "crates/kuzushi-cpg",
+  "crates/kuzushi-descriptor",
+  "crates/kuzushi-mcp-clang",
+  "crates/kuzushi-mcp-codeql",
+  "crates/kuzushi-mcp-common",
+  "crates/kuzushi-mcp-context",
+  "crates/kuzushi-mcp-cpg",
+  "crates/kuzushi-mcp-entry-points",
+  "crates/kuzushi-mcp-findings",
+  "crates/kuzushi-mcp-gtags",
+  "crates/kuzushi-mcp-revng",
+  "crates/kuzushi-mcp-threat-intel",
+  "crates/kuzushi-mcp-threat-model",
+  "crates/kuzushi-mcp-treesitter",
+  "crates/kuzushi-mcp-x-ray",
+  "crates/kuzushi-openai",
+  "crates/kuzushi-sandbox",
+  "crates/kuzushi-tui",
+]
 resolver = "2"
 exclude = ["third-party/crossterm"]
 
