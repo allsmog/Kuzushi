@@ -13,7 +13,6 @@ anyhow.workspace = true
 async-trait.workspace = true
 dirs.workspace = true
 kuzushi-core = { path = "../kuzushi-core" }
-libc.workspace = true
 reqwest.workspace = true
 serde.workspace = true
 serde_json.workspace = true

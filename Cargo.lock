@@ -2240,7 +2240,6 @@ dependencies = [
  "async-trait",
  "kuzushi-cpg",
  "kuzushi-mcp-common",
- "regex",
  "serde_json",
  "tempfile",
  "tokio",
@@ -2279,7 +2278,6 @@ dependencies = [
  "async-trait",
  "kuzushi-mcp-common",
  "serde_json",
- "tempfile",
  "tokio",
 ]
 
@@ -2364,7 +2362,6 @@ dependencies = [
  "async-trait",
  "dirs",
  "kuzushi-core",
- "libc",
  "reqwest",
  "serde",
  "serde_json",
@@ -2377,7 +2374,6 @@ name = "kuzushi-sandbox"
 version = "0.24.0-alpha.14"
 dependencies = [
  "kuzushi-mcp-common",
- "libc",
  "serde",
  "tempfile",
  "thiserror 2.0.21",
