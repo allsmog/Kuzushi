@@ -382,3 +382,61 @@ test("every native-artifact job restores the executable bit before running the C
     assert.throws(() => requireExecutableBitRestored(stripped, name));
   }
 });
+
+// GitHub skips a run only when EVERY changed file matches `paths-ignore`, so
+// quick CI may skip a prose-only pull request but never one that touches
+// executable, packaging, or workflow content. A `paths:` allow-list would
+// invert the default from run to skip and is refused outright.
+const quickCiUnskippablePaths = [
+  ".github/**",
+  "scripts/**",
+  "crates/**",
+  "Cargo.lock",
+  "pnpm-lock.yaml",
+  "package.json",
+];
+
+function requireQuickCiPathFilter(document) {
+  const pullRequest = document.on.pull_request;
+  assert.equal(pullRequest.paths, undefined, "quick CI must not use a paths allow-list");
+  const ignored = pullRequest["paths-ignore"] ?? [];
+  for (const path of quickCiUnskippablePaths) {
+    assert.ok(!ignored.includes(path), `quick CI must not ignore ${path}`);
+  }
+}
+
+test("quick CI path filter never skips executable or workflow changes", () => {
+  const ci = workflow("ci");
+  requireQuickCiPathFilter(ci);
+  const allowList = structuredClone(ci);
+  allowList.on.pull_request.paths = ["crates/**"];
+  assert.throws(() => requireQuickCiPathFilter(allowList));
+  const skipsScripts = structuredClone(ci);
+  skipsScripts.on.pull_request["paths-ignore"].push("scripts/**");
+  assert.throws(() => requireQuickCiPathFilter(skipsScripts));
+});
+
+function requireQuickAndFullCiSplit(quick, full) {
+  assert.equal(quick.on.schedule, undefined, "quick CI must not run on a schedule");
+  assert.equal(full.on.pull_request, undefined, "full CI must not run per pull request");
+  assert.equal(full.on.push, undefined, "full CI must not run per push");
+  const fullOnlyJobs = Object.keys(full.jobs).filter((job) => job !== "quality-gauntlet");
+  for (const job of fullOnlyJobs) {
+    assert.ok(!Object.hasOwn(quick.jobs, job), `quick CI must not run full-CI job ${job}`);
+  }
+}
+
+test("heavy jobs stay in full CI and never run per pull request", () => {
+  const ci = workflow("ci");
+  const full = workflow("ci-full");
+  requireQuickAndFullCiSplit(ci, full);
+  const scheduledQuick = structuredClone(ci);
+  scheduledQuick.on.schedule = [{ cron: "0 0 * * *" }];
+  assert.throws(() => requireQuickAndFullCiSplit(scheduledQuick, full));
+  const heavyQuick = structuredClone(ci);
+  heavyQuick.jobs.coverage = full.jobs.coverage;
+  assert.throws(() => requireQuickAndFullCiSplit(heavyQuick, full));
+  const pullRequestFull = structuredClone(full);
+  pullRequestFull.on.pull_request = {};
+  assert.throws(() => requireQuickAndFullCiSplit(ci, pullRequestFull));
+});
