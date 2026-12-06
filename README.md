@@ -694,7 +694,9 @@ authoring SDK from this package.
 
 ## Contributing and security
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, tests, and pull requests.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, tests, and pull requests, and
+[docs/README.md](docs/README.md) for an index of every guide, contract, and
+migration note.
 Kuzushi is available under the [MIT license](LICENSE). Follow
 [SECURITY.md](SECURITY.md) to report vulnerabilities privately; do not put
 exploit details in a public issue.
