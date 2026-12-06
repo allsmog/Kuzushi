@@ -2031,11 +2031,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "kuzushi-build-info"
+version = "0.24.0-alpha.14"
+
+[[package]]
 name = "kuzushi-cli"
 version = "0.24.0-alpha.14"
 dependencies = [
  "anyhow",
  "clap",
+ "kuzushi-build-info",
  "kuzushi-core",
  "kuzushi-cpg",
  "kuzushi-mcp-common",

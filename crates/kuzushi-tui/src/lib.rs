@@ -45,7 +45,8 @@ pub use app::{
     ThreatView, UpdateAvailableFooter, UpdateAvailableSnapshot, UpdateAvailableStatus,
 };
 pub use build_provenance::{
-    build_provenance, build_summary, build_version, build_version_static, BuildProvenance,
+    build_provenance, build_summary, build_version, build_version_static, install_build_provenance,
+    BuildProvenance,
 };
 pub use commands::{parse_command, AskAttachment, AskRequest, ShellCommand};
 pub use kuzushi_core::ScanProgress;

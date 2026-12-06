@@ -428,15 +428,15 @@ fn sole_observed_model(calls: &[RunLlmCallAudit]) -> Option<String> {
 }
 
 fn build_git_sha() -> Option<String> {
-    non_empty_env(option_env!("KUZUSHI_GIT_SHA"))
+    crate::identity::build::build_identity()
+        .git_sha
+        .map(str::to_string)
 }
 
 fn build_git_branch() -> Option<String> {
-    non_empty_env(option_env!("KUZUSHI_GIT_BRANCH"))
-}
-
-fn non_empty_env(value: Option<&str>) -> Option<String> {
-    value.and_then(|value| non_empty_metadata(Some(value.to_string())))
+    crate::identity::build::build_identity()
+        .git_branch
+        .map(str::to_string)
 }
 
 fn non_empty_metadata(value: Option<String>) -> Option<String> {

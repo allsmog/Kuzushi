@@ -1,6 +1,7 @@
 [workspace]
 members = [
   "crates/kuzushi-bdd-tui",
+  "crates/kuzushi-build-info",
   "crates/kuzushi-cli",
   "crates/kuzushi-codeindex",
   "crates/kuzushi-core",
