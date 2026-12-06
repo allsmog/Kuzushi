@@ -675,7 +675,7 @@ Useful package scripts:
 | `pnpm quality:architecture` | Gate DDD boundaries, artifact/result-envelope contracts, env discipline, and the dispatch and run-lifecycle boundaries. |
 | `pnpm quality:model-safety` | Gate the no-silent-fallback model/runtime policy. |
 | `pnpm doctor` | Run source-checkout development diagnostics; use `kuzushi doctor` for Rust CLI preflight. |
-| `pnpm check:docs` | Guard port-contract docs, public docs/workflows, stale Rust CLI command examples, and retired TS runtime imports. |
+| `pnpm check:docs` | Guard release-version sync, upstream attribution, public identity, stale Rust CLI command examples, and relative Markdown links. |
 | `pnpm export:source [path]` | Create a clean source tarball from tracked files with local state excluded. |
 
 ## Node Support Boundary
