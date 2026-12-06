@@ -71,13 +71,7 @@ const docRoots = [
   "AGENTS.md",
   "RELEASING.md",
 ];
-const historicalDocPrefixes = [
-  "docs/notes/",
-  "docs/assessments/",
-  "docs/devex/",
-  "docs/superpowers/",
-  "docs/all-prompts.txt",
-];
+const historicalDocPrefixes = ["docs/assessments/", "docs/devex/"];
 
 const sourceExtensions = new Set([".ts", ".tsx", ".js", ".mjs"]);
 const textExtensions = new Set([

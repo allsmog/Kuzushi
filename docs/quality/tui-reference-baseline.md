@@ -1,8 +1,7 @@
 # TUI reference baseline
 
 The operator-requested quality bar is Codex and OpenCode across the complete
-supported journey. Kuzushi does not yet claim parity. The implementation
-acceptance contract is in [bounded investigations](../plans/bounded-investigations-implementation.md#operator-experience-acceptance-bar).
+supported journey. Kuzushi does not yet claim parity.
 
 Source references inspected for this bar: OpenCode `d6855b6b`, especially
 `packages/tui/src/component/command-palette.tsx` and
