@@ -124,10 +124,11 @@ anyhow = "1.0"
 # The exact revision is the public v0.1.1 release and keeps source builds and
 # release artifacts reproducible.
 # Pin ritual: bump `rev` + rerun the e2e verification list in docs. NOTE:
-# cpg-lang crates pull tree-sitter grammar
-# crates at different majors than kuzushi-mcp-treesitter's — safe while that
-# crate stays a standalone binary; linking both into one binary would collide on
-# the grammar C symbols (tree_sitter_c etc.).
+# cpg-lang crates link tree-sitter grammar crates into the `kuzushi` binary
+# beside kuzushi-core's. Two versions of one grammar crate would both define
+# its C symbols (tree_sitter_go etc.), so the grammar versions declared below
+# must match the ones the pinned cpg-lang crates resolve; recheck them when
+# bumping `rev` (cargo deny's duplicate-version ban reports a re-split).
 cpg-analysis = { git = "https://github.com/allsmog/oxidized-joern.git", rev = "eb69c9543356f3f1eddcb7fa5ded8ac5fde4d843" }
 cpg-cli = { git = "https://github.com/allsmog/oxidized-joern.git", rev = "eb69c9543356f3f1eddcb7fa5ded8ac5fde4d843" }
 cpg-core = { git = "https://github.com/allsmog/oxidized-joern.git", rev = "eb69c9543356f3f1eddcb7fa5ded8ac5fde4d843" }
@@ -159,11 +160,12 @@ thiserror = "2.0"
 tokio = { version = "1.42", features = ["fs", "io-std", "io-util", "macros", "process", "rt-multi-thread", "signal", "sync", "time"] }
 toml = "1.1"
 # Tree-sitter runtime and grammars, shared by kuzushi-core (syntactic
-# narrowing) and kuzushi-mcp-treesitter.
+# narrowing) and kuzushi-mcp-treesitter. Keep each grammar on the version the
+# pinned cpg-lang crates use (see the cpg-rs note above).
 tree-sitter = "0.26"
 tree-sitter-c = "0.24"
 tree-sitter-cpp = "0.23"
-tree-sitter-go = "0.23"
+tree-sitter-go = "0.25"
 tree-sitter-java = "0.23"
 tree-sitter-javascript = "0.25"
 tree-sitter-php = "0.24"
