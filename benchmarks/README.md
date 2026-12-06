@@ -31,6 +31,6 @@ Score recall against curated oracles with the `kuzushi-eval` crate and the
 
 The former TypeScript scoring harness (SARIF ground-truth matcher, baseline
 regression gate, provenance hasher) was removed with the repository's
-TypeScript surface; its design is preserved in git history and in
+TypeScript surface; its design is preserved in git history (the former
 `plans/017-truthful-benchmark-scoring.md`, `plans/018-benchmark-result-provenance.md`,
-and `plans/036-executed-benchmark-provenance.md`.
+and `plans/036-executed-benchmark-provenance.md`).
