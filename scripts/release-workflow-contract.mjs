@@ -77,6 +77,14 @@ export function candidateWorkflowFailures(source) {
  * Its darwin legs stay eligible for the self-hosted runner and its darwin-x64
  * leg still has to prove it translated rather than smoked the host payload.
  */
+const publishedSmokeRunners = [
+  "ubuntu-24.04",
+  "ubuntu-24.04-arm",
+  "macos-15-intel",
+  "macos-15",
+  "windows-2025",
+];
+
 export function publishedSmokeWorkflowFailures(source) {
   return [
     ...missingTokens(source, "published smoke", [
@@ -86,6 +94,7 @@ export function publishedSmokeWorkflowFailures(source) {
       "KUZUSHI_SMOKE_SLUG: ${{ matrix.slug }}",
       "KUZUSHI_SMOKE_ALLOW_ROSETTA: ${{ matrix.rosetta }}",
     ]),
+    ...missingTokens(source, "published smoke", publishedSmokeRunners),
     ...forbiddenTokens(source, "published smoke", ["NPM_TOKEN", "contents: write"]),
     ...darwinLegFailures(source, "published smoke", "published-install", [
       { slug: "darwin-arm64", rosetta: false },

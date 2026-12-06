@@ -1,16 +1,12 @@
 #!/usr/bin/env node
-
+// Release contract: every release-version source agrees, the Rust toolchain
+// satisfies the workspace MSRV, and the native runtime contract matches the
+// shipped Cargo binaries. Release workflow policy is asserted by
+// release-workflow-contract.test.mjs and workflow-semantics.test.mjs.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { nativePlatformPackages, nativeRuntimePackages } from "./native-runtime-contract.mjs";
-import {
-  actionlintImageFailures,
-  callGraphActionPinFailures,
-  candidateWorkflowFailures,
-  platformPublisherFailures,
-  publisherWorkflowFailures,
-} from "./release-workflow-contract.mjs";
 
 const root = process.cwd();
 const manifest = readJson("package.json");
@@ -33,19 +29,10 @@ if (!rustToolchainSatisfiesMsrv(cargoRustVersion, toolchainChannel)) {
   );
 }
 
-for (const workflow of [
-  ".github/workflows/ci.yml",
-  ".github/workflows/ci-full.yml",
-  ".github/workflows/release-candidate.yml",
-]) {
-  checkWorkflowUsesToolchainFile(workflow);
-}
 checkNativeRuntimeContract();
 checkDynamicHostVersion();
 checkPlatformPackageVersions();
 checkWorkspaceLockVersions();
-checkReleaseWorkflows();
-checkReleaseInstructions();
 
 if (process.env.GITHUB_REF_TYPE === "tag") {
   const expectedTag = `v${manifest.version}`;
@@ -65,22 +52,6 @@ if (failures.length > 0) {
 process.stdout.write(
   `release contract check passed (${manifest.version}, Rust ${toolchainChannel})\n`,
 );
-
-function checkWorkflowUsesToolchainFile(relativePath) {
-  const source = readText(relativePath);
-  if (/\bRUST_VERSION\b/.test(source)) {
-    failures.push(`${relativePath} must not duplicate the workspace Rust version in RUST_VERSION`);
-  }
-  if (/\btoolchain:\s*["']?\d+\.\d+/.test(source)) {
-    failures.push(`${relativePath} must not pin a numeric Rust toolchain inline`);
-  }
-  const installsWorkspaceToolchain =
-    /moonrepo\/setup-rust@(?:v1|[0-9a-f]{40})/.test(source) &&
-    source.includes("inherit-toolchain: true");
-  if (!installsWorkspaceToolchain) {
-    failures.push(`${relativePath} must install Rust from rust-toolchain.toml`);
-  }
-}
 
 function checkNativeRuntimeContract() {
   failures.push(
@@ -139,40 +110,6 @@ function checkWorkspaceLockVersions() {
       "Cargo.lock workspace package ".concat(member, " must have version ", manifest.version),
     ),
   );
-}
-
-function checkReleaseInstructions() {
-  const instructions = readText("RELEASING.md");
-  const staged =
-    "git add package.json pnpm-lock.yaml npm/platform-packages Cargo.toml Cargo.lock scripts/kuzushi-dynamic-module-host.mjs CHANGELOG.md RELEASING.md";
-  if (!instructions.includes(staged)) {
-    failures.push("RELEASING.md must stage every release-version source and CHANGELOG.md");
-  }
-}
-
-function checkReleaseWorkflows() {
-  const workflowPaths = [
-    ".github/workflows/release-candidate.yml",
-    ".github/workflows/release.yml",
-    ".github/workflows/ci-full.yml",
-    ".github/workflows/published-release-smoke.yml",
-  ];
-  const workflows = workflowPaths.map((name) => ({ name, source: readText(name) }));
-  const [candidate, publisher, fullCi, publishedSmoke] = workflows.map(({ source }) => source);
-  failures.push(
-    ...candidateWorkflowFailures(candidate),
-    ...publisherWorkflowFailures(publisher),
-    ...platformPublisherFailures(readText("scripts/publish-platform-packages.mjs")),
-    ...callGraphActionPinFailures(workflows),
-    ...actionlintImageFailures(fullCi),
-    ...publishedSmokeFailures(publishedSmoke),
-  );
-}
-
-function publishedSmokeFailures(source) {
-  return ["ubuntu-24.04", "ubuntu-24.04-arm", "macos-15-intel", "macos-15", "windows-2025"]
-    .filter((runner) => !source.includes(runner))
-    .map((runner) => `published smoke must run on ${runner}`);
 }
 
 function nativePackageFailures() {

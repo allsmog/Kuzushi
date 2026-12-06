@@ -440,3 +440,33 @@ test("heavy jobs stay in full CI and never run per pull request", () => {
   pullRequestFull.on.pull_request = {};
   assert.throws(() => requireQuickAndFullCiSplit(ci, pullRequestFull));
 });
+
+function rustSetupSteps(document) {
+  return Object.values(document.jobs ?? {}).flatMap((job) =>
+    (job.steps ?? []).filter((step) => step.uses?.startsWith("moonrepo/setup-rust@")),
+  );
+}
+
+/// rust-toolchain.toml is the single Rust version source; a workflow that
+/// pins its own toolchain silently drifts from local builds and the MSRV.
+function requireWorkspaceRustToolchain(document) {
+  assert.equal(document.env?.RUST_VERSION, undefined, "RUST_VERSION duplicates the toolchain");
+  for (const step of rustSetupSteps(document)) {
+    assert.equal(step.with?.["inherit-toolchain"], true, "setup-rust must inherit the toolchain");
+    assert.equal(step.with?.toolchain, undefined, "setup-rust must not pin a toolchain inline");
+  }
+}
+
+test("every Rust toolchain install inherits rust-toolchain.toml", () => {
+  for (const name of ["ci", "ci-full", "release-candidate"]) {
+    const document = workflow(name);
+    assert.ok(rustSetupSteps(document).length > 0, `${name} installs Rust`);
+    requireWorkspaceRustToolchain(document);
+  }
+  const pinned = structuredClone(workflow("ci"));
+  rustSetupSteps(pinned)[0].with.toolchain = "1.90.0";
+  assert.throws(() => requireWorkspaceRustToolchain(pinned));
+  const duplicated = structuredClone(workflow("ci"));
+  duplicated.env = { RUST_VERSION: "1.90.0" };
+  assert.throws(() => requireWorkspaceRustToolchain(duplicated));
+});
