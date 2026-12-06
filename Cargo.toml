@@ -8,7 +8,6 @@ members = [
   "crates/kuzushi-cpg",
   "crates/kuzushi-descriptor",
   "crates/kuzushi-eval",
-  "crates/kuzushi-fleet",
   "crates/kuzushi-mcp-clang",
   "crates/kuzushi-mcp-codeql",
   "crates/kuzushi-mcp-common",

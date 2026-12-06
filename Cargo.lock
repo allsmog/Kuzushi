@@ -2158,18 +2158,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "kuzushi-fleet"
-version = "0.24.0-alpha.14"
-dependencies = [
- "anyhow",
- "clap",
- "serde",
- "serde_json",
- "tempfile",
- "toml",
-]
-
-[[package]]
 name = "kuzushi-mcp-clang"
 version = "0.24.0-alpha.14"
 dependencies = [
