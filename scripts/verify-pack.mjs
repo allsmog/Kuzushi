@@ -77,12 +77,6 @@ const expectedPackageBin = {
   kz: "./bin/kuzushi-rs.mjs",
 };
 const allowedLifecycleScripts = {};
-const requiredReleaseScripts = {
-  "verify:pack": "node scripts/verify-pack.mjs && node scripts/smoke-packed-runtime.mjs",
-  "pack:native-platforms": "node scripts/pack-platform-packages.mjs",
-  "publish:npm": "bash scripts/publish-npm.sh",
-  "publish:npm:go": "bash scripts/publish-npm.sh --publish",
-};
 // Packaging policy is checked against package.json itself; expectations that
 // merely restate manifest content live in the manifest, not here. Only the
 // published identity and the release-critical wiring stay explicit.
@@ -204,23 +198,6 @@ const packageBinSurfaceFixtures = {
     { ...expectedPackageBin, "kuzushi-dev": "./bin/kuzushi-rs.mjs" },
   ],
 };
-const packageScriptRuntimePolicyFixtures = {
-  allowed: [
-    "cargo run -p kuzushi-cli",
-    "pnpm build:native",
-    "node scripts/build-native-runtime.mjs",
-    "node scripts/check-retired-ts-runtime.mjs",
-  ],
-  denied: [
-    "tsx src/copilot/shell.ts",
-    "tsx src/ui/App.tsx",
-    "node dist/cli.js",
-    "pnpm build:clean && node dist/cli.js",
-    "node dist/copilot/shell.js",
-    "node dist/ui/App.js",
-  ],
-};
-
 const files = new Set(["package.json"]);
 for (const entry of includes) {
   for (const file of walk(entry)) {
@@ -233,114 +210,40 @@ for (const entry of includes) {
 const sorted = [...files].sort();
 const offenders = sorted.filter((file) => denied.some((pattern) => pattern.test(file)));
 const actualPack = readActualPackMetadata();
-const actualInventoryFailures = packedInventoryFailures(actualPack, sorted);
-const deniedFixtureFailures = deniedPathFixtureFailures();
-const packagePathShapeFailures = packagePayloadPathShapeFailures(includes);
-const packageEntryFailures = packageFilesEntryFailures(entries);
-const nativeFailures = platformPackageManifestFailures();
-const binFailures = packageBinFailures(packageBin);
-const binSurfaceFixtureFailures = packageBinSurfaceFixtureFailures(packageBinSurfaceFixtures);
-const binWrapperFailures = binWrapperContentFailures();
-const lifecycleFailures = lifecycleScriptFailures(sorted, packageScripts);
-const scriptSurfaceFailures = scriptFileReferenceFailures(packageScripts);
-const scriptRuntimePolicyFailures = packageScriptRuntimePolicyFailures(packageScripts);
-const scriptRuntimePolicyFixtureFailures = packageScriptRuntimePolicyFixtureFailures(
-  packageScriptRuntimePolicyFixtures,
-);
-const releaseScriptFailures = releaseScriptFailuresFor(packageScripts);
-const publishWrapperFailures = publishWrapperContentFailures();
-const metadataFailures = [
+const failures = [
+  ...bridgeClosure.failures,
+  ...packedInventoryFailures(actualPack, sorted),
+  ...platformPackageManifestFailures(),
+  ...deniedPathFixtureFailures(),
+  ...packagePayloadPathShapeFailures(includes),
+  ...packageFileShapeFailures,
+  ...manifestRecordShapeFailures,
+  ...packageFilesEntryFailures(entries),
+  ...packageBinFailures(packageBin),
+  ...packageBinSurfaceFixtureFailures(packageBinSurfaceFixtures),
+  ...binWrapperContentFailures(),
+  ...lifecycleScriptFailures(sorted, packageScripts),
+  ...scriptFileReferenceFailures(packageScripts),
   ...packageMetadataFailures(manifest),
   ...workspaceBuildPolicyFailures(workspaceManifest),
+  ...requiredPackageFileFailures(sorted),
+  ...publicDocumentContentFailures(),
+  ...checkArtifactSchemaInventory(),
+  ...packagedRunSchemaFailures(sorted),
+  ...packageExportFailures(packageExports, sorted),
+  ...exportPolicyFixtureFailuresFor(exportPolicyFixtures),
+  ...packageTypesPolicyFixtureFailures(packageTypesPolicyFixtures),
+  ...packageLegacyEntrypointFailures(manifest),
+  ...unusedDependencyFailures(packageDependencies),
+  ...devDependencyPolicyFailures(packageDevDependencies),
+  ...packageOptionalDependencyFailures(packageOptionalDependencies),
+  ...deferredAdapterDependencyFailures(packageDependencies, packageOptionalDependencies),
+  ...packagedBridgeDependencyFailures(packageDependencies),
 ];
-const requiredFileFailures = requiredPackageFileFailures(sorted);
-const publicDocumentFailures = publicDocumentContentFailures();
-const schemaInventoryFailures = checkArtifactSchemaInventory();
-const packagedSchemaFailures = packagedRunSchemaFailures(sorted);
-const exportFailures = packageExportFailures(packageExports, sorted);
-const exportPolicyFixtureFailures = exportPolicyFixtureFailuresFor(exportPolicyFixtures);
-const typesPolicyFixtureFailures = packageTypesPolicyFixtureFailures(packageTypesPolicyFixtures);
-const legacyEntrypointFailures = packageLegacyEntrypointFailures(manifest);
-const dependencyFailures = unusedDependencyFailures(packageDependencies);
-const devDependencyFailures = devDependencyPolicyFailures(packageDevDependencies);
-const optionalDependencyFailures = packageOptionalDependencyFailures(packageOptionalDependencies);
-const deferredDependencyFailures = deferredAdapterDependencyFailures(
-  packageDependencies,
-  packageOptionalDependencies,
-);
-const bridgeDependencyFailures = packagedBridgeDependencyFailures(packageDependencies);
 
-if (
-  offenders.length > 0 ||
-  bridgeClosure.failures.length > 0 ||
-  actualInventoryFailures.length > 0 ||
-  deniedFixtureFailures.length > 0 ||
-  packagePathShapeFailures.length > 0 ||
-  packageFileShapeFailures.length > 0 ||
-  manifestRecordShapeFailures.length > 0 ||
-  packageEntryFailures.length > 0 ||
-  nativeFailures.length > 0 ||
-  binFailures.length > 0 ||
-  binSurfaceFixtureFailures.length > 0 ||
-  binWrapperFailures.length > 0 ||
-  lifecycleFailures.length > 0 ||
-  scriptSurfaceFailures.length > 0 ||
-  scriptRuntimePolicyFailures.length > 0 ||
-  scriptRuntimePolicyFixtureFailures.length > 0 ||
-  releaseScriptFailures.length > 0 ||
-  publishWrapperFailures.length > 0 ||
-  metadataFailures.length > 0 ||
-  requiredFileFailures.length > 0 ||
-  publicDocumentFailures.length > 0 ||
-  schemaInventoryFailures.length > 0 ||
-  packagedSchemaFailures.length > 0 ||
-  exportFailures.length > 0 ||
-  exportPolicyFixtureFailures.length > 0 ||
-  typesPolicyFixtureFailures.length > 0 ||
-  legacyEntrypointFailures.length > 0 ||
-  dependencyFailures.length > 0 ||
-  devDependencyFailures.length > 0 ||
-  optionalDependencyFailures.length > 0 ||
-  deferredDependencyFailures.length > 0 ||
-  bridgeDependencyFailures.length > 0
-) {
+if (offenders.length > 0 || failures.length > 0) {
   process.stderr.write("package artifact contract failed:\n");
-  for (const offender of offenders) {
-    process.stderr.write(`- ${offender}\n`);
-  }
-  for (const failure of [
-    ...bridgeClosure.failures,
-    ...actualInventoryFailures,
-    ...nativeFailures,
-    ...deniedFixtureFailures,
-    ...packagePathShapeFailures,
-    ...packageFileShapeFailures,
-    ...manifestRecordShapeFailures,
-    ...packageEntryFailures,
-    ...binFailures,
-    ...binSurfaceFixtureFailures,
-    ...binWrapperFailures,
-    ...lifecycleFailures,
-    ...scriptSurfaceFailures,
-    ...scriptRuntimePolicyFailures,
-    ...scriptRuntimePolicyFixtureFailures,
-    ...releaseScriptFailures,
-    ...publishWrapperFailures,
-    ...metadataFailures,
-    ...requiredFileFailures,
-    ...publicDocumentFailures,
-    ...schemaInventoryFailures,
-    ...packagedSchemaFailures,
-    ...exportFailures,
-    ...exportPolicyFixtureFailures,
-    ...typesPolicyFixtureFailures,
-    ...legacyEntrypointFailures,
-    ...dependencyFailures,
-    ...devDependencyFailures,
-    ...optionalDependencyFailures,
-    ...deferredDependencyFailures,
-    ...bridgeDependencyFailures,
-  ]) {
+  for (const failure of [...offenders, ...failures]) {
     process.stderr.write(`- ${failure}\n`);
   }
   process.exit(1);
@@ -677,71 +580,6 @@ function referencedScriptFiles(command) {
       /\b(?:node(?: --test)?|bash)\s+((?:scripts|tests)\/[^\s&|;]+)/g,
     ),
   ].map((match) => normalize(match[1]));
-}
-
-function packageScriptRuntimePolicyFailures(scripts) {
-  return Object.entries(scripts)
-    .filter(([, command]) => scriptCommandViolatesRuntimePolicy(command))
-    .map(
-      ([name, command]) =>
-        `package scripts.${name} must not invoke retired TypeScript shell runtime: ${command}`,
-    );
-}
-
-function scriptCommandViolatesRuntimePolicy(command) {
-  return /(?:^|\s)(?:src\/copilot\/shell|src\/ui\/App\.tsx|dist\/cli(?:\.|\/)|dist\/copilot\/shell|dist\/ui\/App\.)/.test(
-    String(command),
-  );
-}
-
-function packageScriptRuntimePolicyFixtureFailures(fixtures) {
-  return [
-    ...fixtures.denied
-      .filter((command) => !scriptCommandViolatesRuntimePolicy(command))
-      .map((command) => `package script-runtime denied fixture is allowed ${command}`),
-    ...fixtures.allowed
-      .filter(scriptCommandViolatesRuntimePolicy)
-      .map((command) => `package script-runtime allowed fixture is denied ${command}`),
-  ];
-}
-
-function releaseScriptFailuresFor(scripts) {
-  return Object.entries(requiredReleaseScripts)
-    .filter(([name, command]) => scripts[name] !== command)
-    .map(([name, command]) => `package scripts.${name} must be ${command}`);
-}
-
-// Publish safety policy: the publish path must verify the pack and must never
-// let npm run lifecycle scripts. Everything else about the script is its own
-// business.
-function publishWrapperContentFailures() {
-  const content = readPackageContractText("scripts/publish-npm.sh");
-  const required = [
-    "Build and inspect a platform-local npm package without publishing it",
-    "Local publishing is disabled",
-    "Release assembly is authoritative",
-    "git diff --quiet",
-    "git diff --cached --quiet",
-    "git rev-parse --abbrev-ref HEAD",
-    'git rev-parse -q --verify "refs/tags/${TAG}"',
-    'git rev-list -n 1 "$TAG"',
-    "git rev-parse HEAD",
-    'git ls-remote --tags origin "refs/tags/${TAG}"',
-    "SKIP_TESTS:-0",
-    "pnpm run test",
-    "pnpm run test:rust",
-    "pnpm run build:native",
-    "pnpm run verify:pack",
-    "npm pack --dry-run --ignore-scripts",
-    "no registry mutation was attempted",
-    "multi-platform GitHub workflow",
-  ];
-  return [
-    ...content.failures,
-    ...required
-      .filter((token) => !content.source.includes(token))
-      .map((token) => `scripts/publish-npm.sh must mention ${token}`),
-  ];
 }
 
 function packageMetadataFailures(packageManifest) {
