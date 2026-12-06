@@ -1,7 +1,7 @@
 # Coverage, Fidelity, and Fleet — architecture for multi-target scanning
 
 Status: PROPOSED (2026-07-20). Distilled from a full read of
-`~/orchestrate-harness-repo` (laptop-side fleet orchestrator) and its vendored
+an external laptop-side fleet orchestrator and its vendored
 `internal-scanning-harness` (calibrated six-stage scan lifecycle). This document
 maps those systems' proven mechanics onto kuzushi's existing seams to enable:
 
@@ -10,7 +10,7 @@ maps those systems' proven mechanics onto kuzushi's existing seams to enable:
 3. Session scans (session as a budgeted, checkpointed unit)
 4. Threat-model management under the existing DFD visualization
 5. Multi-target scanning and aggregation
-6. Remote scanning and aggregation (à la orchestrate-harness)
+6. Remote scanning and aggregation (à la that fleet orchestrator)
 7. Scanning fidelity (à la internal-scanning-harness)
 8. Branch / SHA awareness end to end
 

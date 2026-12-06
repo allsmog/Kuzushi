@@ -1,8 +1,9 @@
 # Reference prompt parity: hunt + triage fidelity comparison
 
-Reference prompts: the reference skills at `~/internal-skills/.claude/skills/`
-(`detection` for vulnerability hunting, `triage` for adversarial review)
-plus the chain-building prompt embedded in `~/orchestrate-harness/triage-run.sh`.
+Reference prompts: an external set of reference skills (`detection` for
+vulnerability hunting, `triage` for adversarial review) plus the
+chain-building prompt embedded in an external orchestration harness's triage
+script.
 This document records, element by element, what kuzushi already had, what was
 ported, and what was intentionally kept different — so the parity decision
 trail survives the uncommitted tree.
@@ -39,7 +40,7 @@ Prompt spine version was bumped `1` → `2` when the ported blocks landed
 | Severity re-derivation from preconditions during review | reviewer re-derives | ceiling applied at import only | ceiling now also applied at hunt normalization; **intentionally NOT re-litigated by the triage model** — the ceiling is code (`enforce_severity_ceiling`), deterministic and auditable |
 | Duplicate collapse | in-prompt | structural (±15-line tool+rule clustering before the LLM) | unchanged — structural dedupe is cheaper and deterministic; `duplicate` remains available as a refute reason for cross-tool dupes the clusterer cannot see |
 
-## Attack chaining (orchestrate-harness triage-run.sh vs kz)
+## Attack chaining (reference orchestration harness vs kz)
 
 | Element | Orchestrator prompt | kz now |
 | --- | --- | --- |
@@ -59,7 +60,7 @@ Prompt spine version was bumped `1` → `2` when the ported blocks landed
   `VULN-FINDINGS.json` schema (title/impact/exploit_scenario/preconditions/
   category/severity HIGH-MEDIUM-LOW/confidence/recommendation + provenance
   extras fingerprint/triage_verdict/tool) for backfill into
-  `~/orchestrate-harness`-style harnesses.
+  external orchestration harnesses.
 - Clobber resistance was already sound (append-only observations, run ids
   `{prefix}-{millis}-{uuid12}`, per-`(run_id, fingerprint)` uniqueness,
   cross-run identity carrying triage forward); the one whole-file overwrite

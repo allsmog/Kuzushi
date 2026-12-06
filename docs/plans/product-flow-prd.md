@@ -10,7 +10,7 @@
 > code seams in [`docs/plans/cannon-port-plan.md`](./cannon-port-plan.md).
 > **Grounded in:** the 2026-07 journey / devEX / token-waste / perf audits; a
 > file-by-file map of current Kuzushi (`design-sync/kuzushi-tui-kit`); the
-> cannon harness (`~/vibe-code/vuln-scan-cannon-harness`); Anthropic's
+> cannon harness; Anthropic's
 > defending-code reference harness; the three AIxCC-winning cyber-reasoning
 > systems (atlantis / buttercup / theori); the IRIS neuro-symbolic taint method;
 > and Google's OSS-Fuzz-Gen / Project Naptime→Big Sleep. Citations in §16.
@@ -691,11 +691,10 @@ and are de-risked by W5's ledger.
   `quality:crap-risk` < 7 — the sweep/harness/merge code are the likely offenders.
 
 **References**
-- cannon harness — `~/vibe-code/vuln-scan-cannon-harness` (`README.md`,
+- cannon harness (`README.md`,
   `PERMUTATION.md`, `BENCHMARK.md`, `src/{queue,runner,ledger,stages}`).
-- Anthropic defending-code reference harness — `~/clone-references/anthropic/…`
-  (`docs/blog-post.md`, `docs/pipeline.md`, `harness/prompts/*`).
-- AIxCC winners — `~/vibe-code/aixcc-winners/{atlantis,buttercup,theori}`
+- Anthropic defending-code reference harness (`docs/blog-post.md`, `docs/pipeline.md`, `harness/prompts/*`).
+- AIxCC winners — atlantis, buttercup, theori
   (theori `configs/models-*.toml` model tiering; atlantis `crs-sarif` CPG stack +
   `crs-multilang` input-generator ensemble; buttercup 7-agent patcher +
   `sarif_matcher.py` dedup).

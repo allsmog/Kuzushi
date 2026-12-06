@@ -4,11 +4,9 @@ The operator-requested quality bar is Codex and OpenCode across the complete
 supported journey. Kuzushi does not yet claim parity. The implementation
 acceptance contract is in [bounded investigations](../plans/bounded-investigations-implementation.md#operator-experience-acceptance-bar).
 
-Source references inspected for this bar: OpenCode `d6855b6b` in
-`~/clone-references/opencode`, especially
+Source references inspected for this bar: OpenCode `d6855b6b`, especially
 `packages/tui/src/component/command-palette.tsx` and
-`packages/tui/src/component/prompt/index.tsx`; Codex `42156ba007` in
-`~/clone-references/codex`, especially
+`packages/tui/src/component/prompt/index.tsx`; Codex `42156ba007`, especially
 `codex-rs/tui/src/bottom_pane/chat_composer.rs` and
 `codex-rs/tui/src/bottom_pane/footer.rs`. These are pinned local source references,
 not a claim of current-binary performance parity. Preserve Kuzushi's bounded

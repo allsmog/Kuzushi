@@ -1476,7 +1476,7 @@ The cleanest next use of this playbook is a vuln-discovery proof ledger for one 
 Run:
 
 ```bash
-cd ~/vibe-code/kuzushi
+cd <kuzushi checkout>
 git status --short --branch
 sed -n '1,220p' AGENTS.md
 rg -n "proof|verification|confirmed|unverified|FindingStore|Workbench|eval:gate|routing recall|reasoning recall|export" crates docs scripts eval progress

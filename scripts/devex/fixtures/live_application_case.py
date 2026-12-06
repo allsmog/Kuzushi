@@ -13,7 +13,7 @@ MODEL = "openai-codex:gpt-6-luna"
 INVESTIGATION = "live-application-review-20261014"
 CAMPAIGN = "live-application-scans-20261014"
 FIXTURE = Path("/private/tmp/kuzushi-live-application-20261014")
-OWNER = Path("/Users/shayaunnejad")
+OWNER = Path.home()
 
 SOURCES = {
     ".gitignore": ".kuzushi/\n",
