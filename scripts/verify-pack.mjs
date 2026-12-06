@@ -81,7 +81,6 @@ const requiredReleaseScripts = {
   "verify:pack": "node scripts/verify-pack.mjs && node scripts/smoke-packed-runtime.mjs",
   "pack:native-platforms": "node scripts/pack-platform-packages.mjs",
   "publish:npm": "bash scripts/publish-npm.sh",
-  "publish:npm:dry": "bash scripts/publish-npm.sh",
   "publish:npm:go": "bash scripts/publish-npm.sh --publish",
 };
 // Packaging policy is checked against package.json itself; expectations that
@@ -92,7 +91,7 @@ const expectedPackageIdentity = {
   type: "module",
   license: "MIT",
 };
-const expectedAllowedBuildPackages = ["better-sqlite3", "esbuild"];
+const expectedAllowedBuildPackages = ["esbuild"];
 // devDependencies must never reintroduce the retired TypeScript toolchain.
 const forbiddenDevDependencyPatterns = [
   /^typescript$/,

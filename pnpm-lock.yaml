@@ -5,10 +5,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  '@modelcontextprotocol/sdk@>=1.12.0 <1.32.0': 1.32.2
-  body-parser@>=2.0.0 <2.4.0: 2.4.0
   fast-uri@>=3.0.0 <3.1.7: 3.1.7
-  proxy-addr@<2.0.8: 2.0.8
   ws@>=8.0.0 <8.21.0: 8.21.0
   zod@<4.6.6: 4.6.7
 
@@ -50,9 +47,6 @@ importers:
       '@commitlint/config-conventional':
         specifier: ^21.2.0
         version: 21.2.4
-      chalk:
-        specifier: ^6.0.0
-        version: 6.0.1
       esbuild:
         specifier: ^0.28.1
         version: 0.28.2
@@ -550,10 +544,6 @@ packages:
   callsites@3.1.0:
     resolution: {integrity: sha512-P8BjAsXvZS+VIDUI11hHCQEv74YT67YUi5JJFNWIqL235sBmjX4+qx9Muvls5ivyNENctx46xQLQ3aTuE7ssaQ==}
     engines: {node: '>=6'}
-
-  chalk@6.0.1:
-    resolution: {integrity: sha512-/Ce6KNm3vIbWdMlNna6RVIZ/ICQxnJxCicet5LBKK9ZffBkqzDw0xh9EiKSljdRtiIQ1S1z4YgcscUUGzNCWrA==}
-    engines: {node: '>=22'}
 
   cliui@9.0.1:
     resolution: {integrity: sha512-k7ndgKhwoQveBL+/1tqGJYNz097I7WOvwbmmU2AR5+magtbjPWQTS1C5vzGkBC8Ym8UWRzfKUzUUqFLypY4Q+w==}
@@ -1360,8 +1350,6 @@ snapshots:
   buffer-equal-constant-time@1.0.1: {}
 
   callsites@3.1.0: {}
-
-  chalk@6.0.1: {}
 
   cliui@9.0.1:
     dependencies:
