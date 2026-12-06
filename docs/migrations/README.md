@@ -22,7 +22,7 @@ in place rather than prepending a new one.
 | [export-compatibility.md](export-compatibility.md) | Export compatibility, audit remediation compatibility, and the additive notes recorded beneath them |
 | [runtime-and-run-lifecycle.md](runtime-and-run-lifecycle.md) | Producer identity, run status and lifecycle records, dynamic-module policy, trace cost, model-work admission |
 | [phase-result-descriptors.md](phase-result-descriptors.md) | Phase-result descriptors and the additive notes recorded beneath them |
-| [lean-out.md](lean-out.md) | Retired compatibility aliases and modules removed by the repository lean-out |
+| `lean-out.md` | Retired compatibility aliases and modules removed by the repository lean-out (added with that work) |
 
 ## Adding a note
 
