@@ -65,8 +65,7 @@ pool. Newer refreshes cancel earlier reads; completion preserves input, selected
 job identity and current navigation. Work controls wait for current metadata.
 Failed reads retain prior records and qualify spending. CLI and nonterminal
 reads retain synchronous behavior. This scheduling change adds no scan worker,
-provider request, configuration field or artifact migration. See the
-[background history evidence](docs/assessments/background-history-2026-10-27.md).
+provider request, configuration field or artifact migration.
 
 ## Historical supporting source for lesson drafts
 
@@ -109,8 +108,7 @@ source read, scan boundary or job. Coverage review still includes omitted names.
 
 The TUI shows the frozen policy and exact option before work approval, and names
 the earlier policy when reading old plans. Tool names, stored artifact versions,
-module maturity and one-request proposal limits remain unchanged. See
-[qualification and limits](docs/assessments/scope-filename-selection-2026-10-26.md).
+module maturity and one-request proposal limits remain unchanged.
 
 ## Recorded context in scope review
 
@@ -118,8 +116,7 @@ Generated scope drafts now show their recorded proposal-context revision
 separately from context for future scans. The detail retains its full model id
 and content digest. A missing historical reference remains unrecorded; reading
 the draft does not activate context or accept Map. Stored scope formats and
-dispatch options are unchanged. See the
-[live variant and reading qualification](docs/assessments/live-scope-context-variant-2026-10-26.md).
+dispatch options are unchanged.
 
 ## Selected dependency source and package declarations
 
@@ -136,8 +133,7 @@ partial. No live-file reread or historical observation rewrite occurs.
 
 Tool names, descriptor options and stored field names stay compatible. Existing
 line-1 observations retain their original locations and decisions. A new scan
-can supply a new source anchor; absence alone cannot establish a fix. See the
-[qualification and limits](docs/assessments/cargo-child-source-2026-10-26.md).
+can supply a new source anchor; absence alone cannot establish a fix.
 
 ## IaC child source and literal coverage
 
@@ -152,8 +148,7 @@ Tool names, options and stored field names are unchanged. Existing ambiguous
 child records and human decisions are preserved. Rescan the intended directory
 and review historical relationships against retained source. Updating or a
 later missed finding does not establish a fix. Source identity IO remains
-separate from discovery limits. See the
-[qualification and limits](docs/assessments/iac-child-source-2026-10-26.md).
+separate from discovery limits.
 
 ## Workspace-owned native source identity and phase guidance
 
@@ -168,7 +163,6 @@ Standalone tool history no longer implies accepted Map or Scan checkpoints.
 Genuine legacy scan history remains readable. When Map is missing, its next
 step stays first while completed or partial later results remain available for
 explicit selection. Failed recovery and stale accepted-Map guidance remain.
-See [the source and guidance assessment](docs/assessments/workspace-source-guidance-2026-10-26.md).
 
 ## Rejected scope diagnostics and manual correction
 
@@ -197,8 +191,7 @@ Scope revisions add optional `correction` metadata, omitted when absent. It
 records the failed output reference, model/context and corrected-draft SHA-256;
 the retained artifact hash remains its existing typed content hash. Old records
 remain readable without conversion. No old rejected response can be recovered
-unless its text was retained. See the
-[qualification](docs/assessments/rejected-scope-correction-2026-10-26.md).
+unless its text was retained.
 
 Older binaries that reject unknown revision fields cannot read new correction
 records. Upgrade readers before using recovery; the original revisions remain
@@ -278,8 +271,7 @@ CycloneDX metadata retains omission details in
 Absence of outgoing evidence does not create a dependency-free leaf. Each
 generated document has a fresh serial number, which identifies that document
 and does not authenticate a Git revision or installed dependency resolution.
-Public options, report structs and stored artifacts need no migration. See the
-[verification and limits](docs/assessments/sbom-cyclonedx-source-references-2026-10-26.md).
+Public options, report structs and stored artifacts need no migration.
 
 ## Source-qualified SPDX package references
 
@@ -500,16 +492,14 @@ inspection without altering finding decisions or source.
 
 Equal baseline timestamps now select the last stored row across modes. This
 tie-breaker describes database storage order, not finer completion time, Git
-ancestry or a fixed finding. See the
-[history reader evidence](docs/assessments/baseline-history-selection-2026-10-24.md).
+ancestry or a fixed finding.
 
 ## Boundary context reading order
 
 Boundary-context detail now leads with the association and preparation state,
 including at forty columns. Full names, notices, exact context/source receipts
 and guidance remain readable below. This is presentation only; public options,
-stored artifacts, approvals and accounting need no migration. See the
-[native evidence](docs/assessments/boundary-context-reading-2026-10-24.md).
+stored artifacts, approvals and accounting need no migration.
 
 ## Authenticated partial context recovery
 
@@ -523,7 +513,7 @@ unavailable rather than receiving guessed inputs or substitute context.
 Recorded grounding leads the context readers. Diagram details show quoted
 direct source files, and scoped actions consume those references through the
 existing validated planning boundary. Public options and stored schemas need
-no migration. See the [native workflow evidence](docs/assessments/generated-partial-context-workflow-2026-10-24.md).
+no migration.
 
 ## Architecture input in scope proposals
 
@@ -536,8 +526,7 @@ sections omitted by size. No global active-context substitution is introduced.
 Scope review puts recorded input facts before long membership and source
 receipts. Drafts advertise acceptance, and multiline Map summaries keep their
 paragraphs. Public options and persisted schemas are compatible; historical
-proposals retain their original limits and prompt hashes. See the
-[context handoff evidence](docs/assessments/scope-context-overview-2026-10-24.md).
+proposals retain their original limits and prompt hashes.
 
 ## Context catalog phase ownership
 
@@ -548,7 +537,6 @@ the phase projection and preserves raw history. Actual context artifacts still
 support investigation resume. Tool names, inputs, outputs and persisted schemas
 are compatible. Frozen work bound to an older descriptor digest must be prepared
 and approved again before execution; completed receipts and spending remain.
-See the [startup and history evidence](docs/assessments/context-catalog-phase-2026-10-24.md).
 
 ## Report recurrence and recorded source comparison
 
@@ -558,7 +546,7 @@ complete observation references. Run comparison derives matching, differing or
 unverified content notes from recorded artifacts. Missing content never becomes
 known merely because Git SHAs match. Plain output preserves the same meaning.
 These are presentation changes; no persisted artifact or public tool migration
-is needed. See the [native Report and source comparison evidence](docs/assessments/report-source-recap-2026-10-24.md).
+is needed.
 
 ## Literal finding paths and context matrix evidence
 
@@ -577,7 +565,6 @@ Inspect the exact source and record a fresh observation instead.
 Matrix results now show claims and locations before exact case/source and
 observation receipts. Narrow paging and End/PageUp retain all evidence; plain
 output includes every case. These presentation changes need no artifact migration.
-See the [native evidence and remaining display work](docs/assessments/context-matrix-evidence-2026-10-23.md).
 
 ## Bounded general context filename input
 
@@ -591,8 +578,7 @@ content-prefix inspections; incomplete enumeration still blocks source selection
 
 The explicit Map control opens an authenticated already recorded result without
 another tool run, including when Activity auto-open is disabled. Background
-completions retain focus ownership and Map acceptance remains explicit. See the
-[general context and native workflow evidence](docs/assessments/general-context-inventory-2026-10-23.md).
+completions retain focus ownership and Map acceptance remains explicit.
 
 ## Study outcome wording and refreshed receipts
 
@@ -606,7 +592,7 @@ surface it when an optional severity receipt cannot be authenticated. Finding
 membership and its cursor remain usable; a stale assessment is not reused.
 The TUI warns while retaining triage, and background refresh retains valid
 receipts. Strict standalone batch reads keep rejecting invalid receipts. Existing
-artifacts need no migration. See the [outcome and native recovery evidence](docs/assessments/study-outcome-clarity-2026-10-23.md).
+artifacts need no migration.
 
 ## Investigation reader footers
 
@@ -616,7 +602,6 @@ operator ceiling, attention, conflicts, scope, work, cancellation and allowance
 remain; shell routing and notification diagnostics stay on their configuration
 and diagnostic surfaces. Secondary readers retain phase orientation. Legacy
 campaigns keep their existing footer. No artifact or option migration is needed.
-See the [current learning and diagram evidence](docs/assessments/learning-readers-current-2026-10-23.md).
 
 ## Study reads during startup
 
@@ -629,7 +614,7 @@ Existing successful results and artifact formats remain unchanged.
 The TUI preserves loaded findings and drafts while showing pending receipts. It
 waits for a later store update or explicit refresh without polling the same read,
 and never credits completed work without its receipts. Existing plans and saved
-artifacts need no migration. See the [native recovery evidence](docs/assessments/pending-study-receipts-2026-10-23.md).
+artifacts need no migration.
 
 ## Complete large diagrams
 
@@ -638,7 +623,6 @@ saved context. Existing context storage limits remain in place. Selected nodes
 and boundaries bring their connected flow endpoints into the visible zone pages,
 and stacked arrows preserve source-to-destination direction when selection
 changes zone order. Existing artifacts, public tools and schema need no migration.
-See the [scoped native investigation and open refresh defect](docs/assessments/large-dfd-investigation-2026-10-23.md).
 
 ## Local architecture corrections
 
@@ -673,7 +657,7 @@ unaccepted. The failure page names its current state and exposes local inspectio
 Saving operator Report choices no longer initializes target Git tracking policy
 at the operator home. Containment, no-follow checks, schema version 1 and existing
 paths remain unchanged. Existing choices need no migration; no ignore file is
-changed. See the [scoped qualification and retained earlier failures](docs/assessments/generated-context-rejection-2026-10-23.md).
+changed.
 
 The Report footer keeps paging visible at 80 columns and labels export readiness
 using the same cached-read guard as dispatch. An export declined during refresh
@@ -737,7 +721,7 @@ Source-index persistence now groups at most 128 individual journal events per
 sync and projection transaction. Partial projected membership must match its
 recorded tree before incremental updates; otherwise full bounded capture is
 used. No event or database schema changes are required. The
-[actual-cap context follow-up](docs/assessments/source-index-context-acceptance-2026-10-23.md)
+actual-cap context follow-up
 records successful import, approval, generation and restart, with broader UX
 qualification still open. Approval also authenticates recorded inventory
 metadata against the current receipt.
@@ -752,8 +736,7 @@ Inspected study context now uses the full reader area, with architecture and
 source status before longer metadata. Context checks remain visible at compact
 and medium widths. Catalog loading preserves the exact revision identity, and
 failed checks clear the compact source-match status. Existing context, scanner
-projection and artifact formats remain readable without migration. See the
-[reader and live-test assessment](docs/assessments/context-reader-live-2026-10-23.md).
+projection and artifact formats remain readable without migration.
 
 ## Review decision write receipts
 
@@ -882,23 +865,22 @@ content-inspection limits separate.
   the first findings page after upgrading because continuation cursors bind the
   extended query. Rust exhaustive `FindingListFilter` and page metadata literals
   must initialize the additive scope fields or use constructors and `Default`.
-  See [qualification](docs/assessments/recorded-scope-findings-2026-10-17.md).
 
 - Newly prepared scanner context includes the selected system overview, capped
   at 200 Unicode characters with exact truncation notices in its preview.
   Existing frozen projections and approved jobs retain their recorded bytes.
   Prepare and approve a replacement plan to include the overview in future work.
-  Artifact formats are unchanged. See [qualification](docs/assessments/scoped-investigation-context-2026-10-17.md).
+  Artifact formats are unchanged.
 
 - Scope-study receipt reconstruction preserves a frozen scanner projection only
   when its context reference matches the restored common selection. Changing an
   override back to inheritance can prepare a new plan without changing prior
   jobs, approvals or accounting. Artifact formats are unchanged; no migration is
-  required. See [qualification](docs/assessments/scope-context-replanning-2026-10-17.md).
+  required.
 
 Report retains a labeled previous read during refresh, requires current data
 for export, and keeps repeated metadata in `p details`. Its
-[qualification](docs/assessments/report-reader-2026-10-17.md) has 212 focused passes,
+qualification has 212 focused passes,
 a workspace build, ten passing gates and J121 with 170 machine passes, zero
 failures and 108 capture pairs. Twelve final terminal-cell replays were
 inspected; eighteen human judgments remain open. All broad milestones stay
@@ -908,27 +890,26 @@ open. Publication stays a draft on main, with no new live model request.
   Review finding. Screen context binds viewed run groups and discloses prompt
   truncation. Report uses the same OAuth selector as approval while retaining
   the stored identity in details. Persisted formats are unchanged. The existing
-  attempt-receipt type is available through the workspace facade. See the
-  [qualification](docs/assessments/screen-context-2026-10-17.md).
+  attempt-receipt type is available through the workspace facade.
 
 - Source-qualified human review retains the cited location and captured
   commit/content identity through verdict, reason and confirmation, including
   narrow terminals. Plain output keeps full location metadata. Missing Git or
   dirty state remains explicit. Decision artifacts and save-time source guards
-  are unchanged; no migration is required. See [verification](docs/assessments/source-identity-header-2026-10-17.md).
+  are unchanged; no migration is required.
 
 - Map/Scan/Review chrome shows shared investigation call consumption across
   background workers and resumed sessions. The asynchronous reader authenticates
   viewed run bindings and rejects conflicting investigations. A narrow footer
   keeps the call counter visible; the wide rail and plain output retain protected
   Review, unsettled calls and qualified dollars. No persisted format changes or
-  migrations are required. See [verification](docs/assessments/shared-allowance-chrome-2026-10-17.md).
+  migrations are required.
 
 - Partial Scan separates distinct findings from observations when a canceled
   parent has no completed stage. Count labels retain their units when wrapping.
   Selected Scan receipts and findings stay visible across terminal resize;
   pending decisions keep priority. Public artifacts and finding decisions are
-  unchanged. See [verification](docs/assessments/partial-scan-counts-2026-10-17.md).
+  unchanged.
 
 - UAF compiler selection now reaches navigation through a bounded private copy.
   `compileCommandsPath` keeps workspace-read semantics. New
@@ -1079,7 +1060,6 @@ open. Publication stays a draft on main, with no new live model request.
   Deterministic `codeql:create-db` retains its separate runtime-free contract.
   Options now includes the shared descriptor purpose in scrollable detail and
   plain output, keeping the selected option value first.
-  See [repository preparation accounting](docs/assessments/repository-preparation-allowance-2026-10-17.md).
 
 - Model-backed nested dispatch now requires the child's work category to match
   its inherited allowance binding for read and workspace-write actions too.
@@ -1088,7 +1068,7 @@ open. Publication stays a draft on main, with no new live model request.
   additional reservation until a provider request. Model-free work is unchanged.
   Callers that relied on borrowing another category must plan and approve the
   child work explicitly. Tool names, option schemas, stored artifacts and models
-  are unchanged. See [inherited allowance evidence](docs/assessments/inherited-allowance-2026-10-17.md).
+  are unchanged.
 
 - Deep discovery retains `prepared-model-input.json` before runtime entry.
   Its version 1 envelope records `runId`, `tool` and the existing input data,
@@ -1109,7 +1089,6 @@ open. Publication stays a draft on main, with no new live model request.
   withholds candidates, retains the paid request and starts no retry. Legacy
   insertion remains available for other adapters; those paths are not yet
   migrated. Shared grounding preserves literal filename whitespace at entry.
-  See [captured source evidence](docs/assessments/captured-observation-sources-2026-10-16.md).
 
 - `systems-hunt:deep-semantic-hunt` is Labs source-only Scan work under Discovery
   allowance. Explicit selected `cwes` replace implicit model class selection.
@@ -1154,8 +1133,7 @@ Replay keeps its heading and row position visible during scrolling. Narrow
 footers retain Tab, paging, Escape and the current interrupt control, including
 active cancellation and notice dismissal. Exact saved diagnostic duplicates
 are folded only in the focused presentation. Plain receipt ordering, source
-artifacts and dispatch behavior remain unchanged. See the
-[reader orientation assessment](docs/assessments/reader-orientation-2026-10-16.md).
+artifacts and dispatch behavior remain unchanged.
 
 - Replay adds a focused saved-output view for healthy, single matching results.
   Tab returns to the full receipt with separate retained scroll positions.
@@ -1343,8 +1321,7 @@ artifacts and dispatch behavior remain unchanged. See the
   discovery for those contracts. The hidden `full-mode:hunt` alias is auxiliary
   Compatibility. Existing history remains readable. Planning adds selection,
   execution, cache and uncertainty fields without granting work. Existing dollar
-  bands remain heuristics. See the
-  [source contract audit](docs/assessments/chunked-source-contracts-2026-10-16.md).
+  bands remain heuristics.
 
 - `OptionSpec` adds optional `editableJson`, default false and omitted when
   false. Legacy structured options remain workflow supplied in shell settings.
@@ -1357,7 +1334,6 @@ artifacts and dispatch behavior remain unchanged. See the
   The two allocation/free arrays for `uaf-hunt:hunt` now declare it. The hidden
   Chromium heuristic is Labs and preserves partial work when its positive
   finding limit is reached. Public tool names and existing findings remain.
-  See the [contract audit](docs/assessments/internal-tool-limits-2026-10-16.md).
 
 - Investigation allowances now accept explicit zero provider calls with zero
   protected Review calls. This grants no model capacity; finite local jobs,
@@ -5036,7 +5012,6 @@ Unix inventory now records known tracked symlinks and non-regular leaves as
 visible exclusions, matching the filesystem enumeration policy. Missing or
 unsafe paths still produce partial results. Other platforms retain their
 strict partial-result behavior. No artifact schema or public tool changes.
-See [the inventory assessment](docs/assessments/tracked-symlink-inventory-2026-10-24.md).
 
 ### Partial context import and reporting
 
@@ -5050,8 +5025,7 @@ Investigation receipts add `scope.contextEvidence` with `schemaVersion=1`;
 context matrices also add `scope.caseContextEvidence`. Existing fields and
 historical receipts are retained. Readers should treat partial verification as
 requiring attention, and absent historical verification as unrecorded. No model,
-provider, runtime, scan work or allowance is substituted. See the
-[partial context assessment](docs/assessments/partial-context-map-2026-10-24.md).
+provider, runtime, scan work or allowance is substituted.
 
 Model generation can now use authenticated partial catalog observations with
 `activate=false`. Its bounded source projection retains `snapshotCoverage`,
@@ -5059,8 +5033,7 @@ and generated catalog receipts add `status=partial`. Counts describe recorded
 observations. Older receipt readers must recognize the new status while
 preserving authentication; unsupported readers should refuse it. Complete-set
 consumers retain their strict guard. Generated context remains inactive and
-requires explicit partial Map acknowledgment. See the
-[generation evidence](docs/assessments/partial-context-generation-2026-10-24.md).
+requires explicit partial Map acknowledgment.
 
 ### Generated-context source receipts in Report
 
@@ -5071,7 +5044,7 @@ metadata from the exact selected revision. Captured source lines retain their
 references but omit text. Missing entries are null; malformed or unsupported
 receipts are unavailable. Existing fields and public tool inputs are unchanged.
 Readers may ignore the additive field and must not infer complete coverage from
-it. See the [workflow evidence](docs/assessments/generated-scope-investigation-2026-10-24.md).
+it.
 
 
 ### Fixed-study accounting in jobs

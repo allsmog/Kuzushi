@@ -3,23 +3,20 @@
 Historical coverage tools retain Core status after a supported-path cancellation
 repair. Git inspection and SQL reads now receive the active stop handle, and
 canceled skip writes roll back. This qualifies no general coverage or finding
-fix claim. The [cancellation evidence](assessments/coverage-cancellation-2026-10-18.md)
+fix claim. The cancellation evidence
 also refreshes visible metadata without promoting or retiring tools.
 
 `uaf-hunt:hunt` has a Labs discovery override and no phase result. Its hidden
 module identity remains compatible. Bounded local resource and failure checks
 support explicit experimental use. Selected compiler input now has bounded
 capture and real source-navigation checks. Source/graph grounding, full input
-recovery and detector usefulness remain open. See the
-[resource audit](assessments/uaf-resource-controls-2026-10-17.md) and
-[compiler-input audit](assessments/clang-database-selection-2026-10-17.md).
+recovery and detector usefulness remain open.
 
 Internal `taint-iris-next:codeql-db` is hidden auxiliary Labs Map work, with
 Context allowance and separate explicit repository-execution consent. Neither
 approval substitutes for the other. Whole-target preparation cannot complete
 Map or Scan and does not honor accepted discovery membership. Accounting and
-refusal tests qualify no model-selected build or detector quality. See the
-[preparation assessment](assessments/repository-preparation-allowance-2026-10-17.md).
+refusal tests qualify no model-selected build or detector quality.
 
 `systems-hunt:deep-semantic-hunt` is hidden Labs source-only discovery under
 Discovery allowance. Supply explicit `cwes`; it no longer selects classes or
@@ -28,30 +25,25 @@ repairs model output implicitly. Source limits, accepted `scanScopeRef`, frozen
 dispatch. Shared files remain context only. Malformed findings or citations fail
 without import, and detected source drift withholds historical candidates from
 the ledger. Artifacts use separate run paths. Findings remain unverified.
-See the [bounded deep-discovery audit](assessments/bounded-deep-discovery-2026-10-16.md).
 
 The hidden `systems-hunt:deep-semantic-cwe-select` action is now auxiliary Labs
 Map planning under Scope allowance. It uses bounded repository-wide source
 prefixes and one tool-free model turn, retaining exact supplied input and honest
 partial coverage. It creates no findings or scan jobs and completes no phase.
-Selected discovery scopes and useful live ranking remain unqualified. See the
-[selector assessment](assessments/bounded-cwe-proposals-2026-10-16.md).
+Selected discovery scopes and useful live ranking remain unqualified.
 
 Replay now retains orientation and primary controls in narrow readers. This
-UI evidence qualifies no module or model quality claim. See the
-[orientation assessment](assessments/reader-orientation-2026-10-16.md).
+UI evidence qualifies no module or model quality claim.
 
 Catalog drafts and frozen inputs can be read through focused Replay with
 authenticated saved output and a retained full receipt. This reader evidence
-does not qualify model usefulness or promote any action. See the
-[reader assessment](assessments/focused-saved-results-2026-10-16.md).
+does not qualify model usefulness or promote any action.
 
 `randori:pasta` is an auxiliary Labs context draft. It preserves existing files
 by default and requires Context allowance; generation does not accept context.
 `randori:threat-model` is an auxiliary Compatibility reader. Prefer
 `threat-model:read` with the same artifact directory and `methodology=pasta`.
 Historical artifact reads disclose partial files and unverified source identity.
-See the [artifact contract audit](assessments/randori-artifacts-2026-10-16.md).
 
 The hidden `classifier-gate:score` action is Labs and auxiliary. Its bounded
 metadata score cannot complete Review, replace finding decisions or start
@@ -63,15 +55,13 @@ The hidden `full-mode:hunt` alias is auxiliary Compatibility. Chunked planning
 and retry contracts have scoped evidence, including contained source reads and
 explicit cache policy. Accepted scope/context belongs to standard discovery.
 Chunked quality, source isolation, complete traversal bounds and late failure
-recovery remain unqualified. See the
-[source contract audit](assessments/chunked-source-contracts-2026-10-16.md).
+recovery remain unqualified.
 
 The hidden `chrome-rce:scan` action is Labs. Its handle-text heuristic now honors
 the declared positive finding limit and preserves a partial ledger outcome when
 that limit is reached. Comment matches require source review; executable calls,
 handle validation, full traversal bounds and accepted discovery scopes remain
-unqualified. The changed-hot-path action retains its dispatch contract. See the
-[internal scanner limit audit](assessments/internal-tool-limits-2026-10-16.md).
+unqualified. The changed-hot-path action retains its dispatch contract.
 
 The hidden `threat-leads` family is Labs. Exact build/read dispatch remains
 available for experimental keyword hints. Bounded inventory and source receipts
@@ -83,13 +73,11 @@ when their plugin roots are configured. Availability alone does not establish
 functional readiness. Shinsa's four assessment modes declare Discovery
 allowance, use supplied bounded snippets without agent tools, and preserve
 protected Review calls. Legacy `deep-audit:run` remains hidden Compatibility;
-its independent executor is not an equivalent alias for guided Review. See the
-[internal tool audit](assessments/internal-tool-audit-2026-10-15.md).
+its independent executor is not an equivalent alias for guided Review.
 
 Core scope review now binds inventory membership independently of working-file
 contents. Staging changes, cache reuse, legacy reading, current-use refusal and
-finite-study consumption have scoped evidence in the
-[membership audit](assessments/scope-membership-2026-10-15.md). Legacy scopes need
+finite-study consumption have scoped evidence. Legacy scopes need
 an explicit rebuild and acceptance before new work. This does not qualify live
 model usefulness, giant repositories or every module's complete option matrix.
 
@@ -98,8 +86,7 @@ retains explicit repository-execution consent and produces a source-bound
 database, without completing Map. Query scans require an authenticated managed
 database even when dbPath is supplied; observations remain partial and require
 review. Real engine coverage, exact discovery scopes, authentication cancellation
-and complete UX acceptance remain unqualified; see the
-[CodeQL module audit](assessments/codeql-module-audit-2026-10-14.md).
+and complete UX acceptance remain unqualified.
 
 The Android APK module is Labs. Its visible `android-apk:scan` action is auxiliary
 Scan, with explicit target-write consent and partial observations. Selected
@@ -107,8 +94,7 @@ timeouts and executables reach preparation/code scanning; archive digests and
 per-stage outcomes remain in successful receipts. These identify supplied
 bytes, not accurate decompilation or original-source locations. Useful real
 decompilers, complete coverage, generation isolation and full recovery remain
-unqualified; see the
-[APK pipeline audit](assessments/android-pipeline-audit-2026-10-14.md).
+unqualified.
 
 `recon:nmap`, `recon:subdomain` and `recon:http-fingerprint` are Labs and
 auxiliary Map. Explicit external-action consent remains required. Each process
@@ -116,53 +102,46 @@ has a wall-clock deadline from one to 300 seconds; multi-source and redirect
 actions can run several processes. Passive names carry unknown liveness.
 Partial observations establish no source accuracy, repository coverage or phase
 completion. Live probing, broad network scope and whole-operation recovery
-remain unqualified; see the
-[external-recon audit](assessments/external-recon-audit-2026-10-14.md).
+remain unqualified.
 
 `threat-intel:research` and `threat-intel:harvest` are Labs and auxiliary Map.
 Their finite catalog drafts use Learning allowance, retain nested extraction
 receipts and defer further advisory work when unprotected capacity is exhausted.
 Patterns stay unaccepted and create no hunts or Map checkpoint. Live retrieval,
-useful detectors and final human UX review remain unqualified; see the
-[advisory-catalog audit](assessments/advisory-catalog-audit-2026-10-14.md).
+useful detectors and final human UX review remain unqualified.
 
 The `ndiff` module is now Labs throughout. **Draft advisory pattern from supplied
 diff** requires Learning allowance and explicit external-action authorization.
 Its bounded source receipt discloses omissions; the draft has no source tools
 and remains unaccepted. Neither extraction nor an explicitly requested search
-can complete Map or Scan. See the
-[advisory-pattern audit](assessments/advisory-pattern-audit-2026-10-14.md).
+can complete Map or Scan.
 
 `ndiff:hunt-variants` is Labs and auxiliary Scan. It searches source using an
 explicitly supplied advisory pattern, inherits selected reasoning and requires
 separate Discovery allowance. Results disclose partial coverage, unverified
 locations and independent review. Exact discovery scope, advisory applicability
-and useful detection remain unqualified; see the
-[advisory-search audit](assessments/advisory-search-audit-2026-10-14.md).
+and useful detection remain unqualified.
 
 `offense-review:threat-hunt` is Labs and auxiliary Scan. Its compatibility alias
 retains the same executor and options. Reasoning inherits the selected runtime;
 retry requests keep their output and turn limits. Results disclose partial
 snippet/actor coverage and unverified observations. Existing prioritized
 threat-model context is required. Useful detection, scope and total resource
-bounds remain unqualified; see the
-[actor-discovery audit](assessments/actor-discovery-audit-2026-10-14.md).
+bounds remain unqualified.
 
 `trace:expand` is Labs and auxiliary source analysis with retained Prove
 authorization. Optional work uses Discovery allowance, preserving Review.
 Generated claims remain partial and unverified. The reader isolates the last
 authenticated result and its source receipt; earlier history remains accessible.
 Model usefulness, citation validation and immutable scope/context binding remain
-unqualified; see the
-[trace source-history audit](assessments/trace-source-history-audit-2026-10-13.md).
+unqualified.
 
 `triage:chain-hunt` is Labs and auxiliary Review. Optional metadata synthesis
 uses Discovery allowance, without a Review checkpoint or member verdict changes.
 The bounded request has no source tools, and its new observations explicitly
 require independent review. Exact dispatch remains available. Source-version
 isolation, full ledger preparation bounds and useful relationships remain
-unqualified; see the
-[finding-relationship audit](assessments/finding-relationship-hypotheses-2026-10-13.md).
+unqualified.
 
 Kuzushi separates product maturity from implementation visibility. Hidden
 modules are internal or exact-only implementation details. A non-hidden module
@@ -201,7 +180,7 @@ are ready. Individual-tool readiness evidence is tracked in the
 
 Citation inspection and imported finding history are auxiliary Review actions.
 Neither grants local Map/Scan completion or establishes finding validity.
-The [citation/import audit](assessments/citation-module-audit-2026-10-09.md)
+The citation/import audit
 records real dispatch, preserved history, bounds, partial states and native
 reading evidence. Large cases and full investigation acceptance remain open.
 
@@ -273,16 +252,14 @@ Its separate source search requires current confirmation and approved Discovery
 allowance. Results stay partial with unverified scope/source coverage and do
 not complete Scan. New observations need independent Review; absence does not
 resolve the original subject. Optional effort inherits the selected runtime.
-Useful detection and scope enforcement remain unqualified. See the
-[related-observations audit](assessments/related-observations-audit-2026-10-13.md).
+Useful detection and scope enforcement remain unqualified.
 
 `variant:lift-pattern` is Labs and displayed as **Draft source pattern**.
 It requires current confirmation and returns an unaccepted signature, without
 writing a lesson, activating context or completing Scan. Learning accounting
 protects Review capacity. Optional reasoning inherits the selected runtime.
 Use `findings:lesson-generate` for reviewed context reuse. Pattern usefulness
-and source-version isolation remain unqualified. See the
-[source-pattern audit](assessments/source-pattern-draft-audit-2026-10-13.md).
+and source-version isolation remain unqualified.
 
 `taint-iris-next:finding-review` is Labs and displayed as **Discover taint
 candidates**. It runs fresh discovery and imports observations; it does not
@@ -290,8 +267,7 @@ review selected ledger findings. Invalid output can require another agent
 session. Scope isolation, useful results and interruption remain unqualified.
 Exact dispatch is retained without Scan checkpoint ownership. Existing human
 decision history remains durable, with no automatic current verdict for an
-unverified new observation. See the
-[candidate discovery audit](assessments/taint-candidate-audit-2026-10-13.md).
+unverified new observation.
 
 `ndiff:fetch-cve` is Labs and auxiliary Map metadata. Supplied records keep
 their contents but are labeled unverified and must match the requested advisory
@@ -318,8 +294,7 @@ and explicit source-checked acceptance. Neither completes Map. Acceptance
 acknowledges partial input and preserves prior catalog bytes. Actual consumers
 require an accepted immutable digest or an explicit built-in selection; shell
 prerequisites cannot generate catalogs implicitly. Intercepted transport can
-qualify this lifecycle, but live catalog usefulness remains unqualified. See the
-[catalog draft audit](assessments/taint-catalog-drafts-2026-10-16.md).
+qualify this lifecycle, but live catalog usefulness remains unqualified.
 
 `threat-intel:apply` is Labs and auxiliary Map. The default dry run remains a
 runtime-free metadata preview; explicit live dispatch is a legacy path outside
@@ -335,7 +310,7 @@ after pair enumeration and does not bound total work; large histories and
 cancellation during the fold remain unqualified. Exact dispatch and saved scene
 artifacts remain available. The default shortcut explains experimental readiness
 without running the fold. Its receipt cannot complete Review. The
-[advisory relationship audit](assessments/advisory-chains-module-audit-2026-10-13.md)
+advisory relationship audit
 records small owned-metadata execution and unchanged human decisions. It does
 not establish source feasibility or qualify optional candidate publication.
 
@@ -344,15 +319,14 @@ and inspect enclosing Bazel metadata when its selected subtree yields no
 packages. Exact dispatch is retained with a partial result, coverage limits
 and a `sbom-scan:scan` inventory route. Candidate extraction and
 `threat-intel:list` are auxiliary Map actions and cannot complete Map.
-The [candidate inventory audit](assessments/dependency-candidate-audit-2026-10-13.md)
+The candidate inventory audit
 records local execution and the limits that still prevent Core qualification.
 
 `govulncheck:scan` is Labs in discovery while exact dispatch and scan-task aliases
 remain available. Its parser now handles the upstream JSON stream and separates
 module, package and symbol signals without promoting proof. Installed execution,
 network behavior, scope containment, partial work and calibrated product value
-remain unqualified. See the
-[Go scanner assessment](assessments/govulncheck-module-audit-2026-10-12.md).
+remain unqualified.
 
 `cargo-audit:scan` remains Core with scoped installed offline evidence. It
 inspects a bounded snapshot of the selected directory's Cargo.lock with the
@@ -360,9 +334,9 @@ standalone scanner. Directory scopes work independently of the workspace-root
 lockfile, and independent lockfiles retain distinct finding identities. Exact
 membership is refused. Readiness depends on a lockfile, executable and advisory
 database; published-advisory matches remain signals requiring owner review.
-The [Cargo audit assessment](assessments/cargo-audit-module-audit-2026-10-11.md)
+The Cargo audit assessment
 records shared execution, failure states, finite approval and native consumers.
-The [child-source follow-up](assessments/cargo-child-source-2026-10-26.md)
+The child-source follow-up
 qualifies parent snapshot ownership, literal native paths and retained package
 declaration locations through installed offline execution and J384. Missing or
 ambiguous declarations stay unlocated; scoped work remains partial when its
@@ -375,7 +349,7 @@ does not execute context preparation.
 dispatch declares a per-job subprocess time allowance, retains earlier completed
 file batches on failure, and preserves raw observations through Review, Report
 and restart. Standalone directory inspection and exact-file SAST membership have
-distinct evidence. The [Semgrep audit](assessments/semgrep-bounded-execution-2026-10-11.md)
+distinct evidence. The Semgrep audit
 keeps default-rule usefulness, large scopes, source-authentication bounds,
 all configurations/interfaces and full investigation acceptance open.
 
@@ -465,7 +439,7 @@ semantics, durable evidence and provenance, focused tests, current
 documentation, and parity across every interface that exposes it. New research
 modules should enter Labs instead of expanding default discovery automatically.
 
-The [finite allowance audit](assessments/allowance-controls-module-audit-2026-10-10.md)
+The finite allowance audit
 refines planning, approval and inspection evidence for four existing Core
 Campaign tools. It establishes finite drafts, exact-plan approval, explicit
 protected capacity and restart-safe native inspection on owned inert metadata.

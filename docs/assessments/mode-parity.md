@@ -8,14 +8,12 @@ Plain output retains full terminal-safe run
 references and failure reasons. Scan movement uses the same wrapped rows and
 pane geometry as rendering; paging resolves ownership and bounds from one
 presentation snapshot. Source, context, work approval, findings, spending and
-scan/shell/run dispatch contracts are unchanged. See the
-[Study layout qualification](study-reading-layout-2026-10-27.md) for the six-size
-tmux check, exact references, retained failures and remaining craft findings.
+scan/shell/run dispatch contracts are unchanged.
 
 The Scan result footer exposes its actual study-reader key, including compact
 layouts. Result and receipt cost labels identify Scan jobs rather than implying
 an investigation total. Shared accounting and headless contracts retain their
-existing behavior. The [controls and cost qualification](study-controls-cost-2026-10-27.md)
+existing behavior. The controls and cost qualification
 records the forty-column reader round trip and retained unknown-cost states.
 Opening that linked reader reveals the selected job after immediate or background
 loading, while composer input retains ownership during completion.
@@ -28,7 +26,6 @@ statuses in its overview and retains named cases in details. Coverage limits
 precede scope-by-scope recurrence. These changes use the shared shell view
 models for terminal and plain output. Execution, exports, source identity,
 allowances and scan/shell/run dispatch contracts are unchanged.
-See the [Scan and Report qualification](scan-report-readiness-2026-10-27.md).
 
 The Lessons `s` shortcut is shell navigation into the existing finite Scan
 planner. A shared Core reader authenticates the saved reviewed context and
@@ -41,7 +38,7 @@ their distinct inputs.
 
 Report retains a labeled previous read during refresh, requires current data
 for export, and keeps repeated metadata in `p details`. Its
-[qualification](report-reader-2026-10-17.md) has 212 focused passes,
+qualification has 212 focused passes,
 a workspace build, ten passing gates and J121 with 170 machine passes, zero
 failures and 108 capture pairs. Twelve final terminal-cell replays were
 inspected; eighteen human judgments remain open. All broad milestones stay
@@ -51,25 +48,24 @@ Shell scope labels and assistant context distinguish the displayed page from
 the next phase, attach only viewed findings and run groups, and disclose
 truncated run lists. Report uses approval's OAuth display selector and keeps
 recorded identities in details. Shared execution policy and persisted formats
-are unchanged. See the [qualification](screen-context-2026-10-17.md).
+are unchanged.
 
 The interactive current-source review form keeps its captured commit/content
 identity visible while choosing a verdict, entering a reason and reviewing the
 save. This is a presentation change over the existing shared capture/decision
 contract; it starts no model or scanner work. Plain output retains the same
-source identity. See the [source identity audit](source-identity-header-2026-10-17.md).
+source identity.
 
 Map/Scan/Review shell chrome now reads the shared investigation allowance from
 the viewed recorded requests through an asynchronous, target-scoped projection.
 The rail and narrow footer disclose committed calls; plain output uses the same
 rows. This read starts no work and changes no approval. Report and Replay retain
-their existing accounting contracts. See the [scoped allowance audit](shared-allowance-chrome-2026-10-17.md).
+their existing accounting contracts.
 
 Interactive Scan and result summaries now share hydrated parent/engine run
 membership for canceled partial work. Plain and terminal count lines share
 semantic wrapping. Resize focus is shell presentation; ledger observations,
-decisions, accepted parent references and CLI exports are unchanged. See the
-[partial Scan audit](partial-scan-counts-2026-10-17.md).
+decisions, accepted parent references and CLI exports are unchanged.
 
 The UAF resource controls run through the shared Rust executor. Descriptor
 limits, local cancellation/deadlines and partial finding-run status apply
@@ -77,9 +73,7 @@ wherever that action is dispatched. Controlled native shell and shared Rust
 execution are checked. Positive shell/headless compiler selection, shared
 allowance and receipt restart now pass with real read-only clangd and
 intercepted inference. Direct MCP cache invalidation is checked too. Full
-frozen-input recovery, scoped discovery and detector quality remain open. See
-the [compiler-input audit](clang-database-selection-2026-10-17.md) and
-[resource audit](uaf-resource-controls-2026-10-17.md).
+frozen-input recovery, scoped discovery and detector quality remain open.
 
 Investigation decision counts are shared report data, generated from the same
 ledger, effective decisions and source-applicability checks used by export.
@@ -137,8 +131,7 @@ Shared prepared dispatch now accounts explicitly categorized repository
 execution. Internal `taint-iris-next:codeql-db` requires Context allowance and
 separate explicit execution consent across callers. It remains hidden auxiliary
 Labs Map work, operates on the whole bound target, and completes no phase.
-DAG metadata does not schedule it or add scope support. See the
-[preparation evidence](repository-preparation-allowance-2026-10-17.md).
+DAG metadata does not schedule it or add scope support.
 
 Recorded request inspection uses shared Core readers for authenticated run input,
 historical accepted scope names and allowance revisions. Replay hydrates these
@@ -146,40 +139,36 @@ reads asynchronously, displays the original grant separately from ledger totals
 at read time, and offers an explicit read refresh. Its compact row, wide rail and
 full plain receipt share the same presentation model. Reading grants no work,
 changes no active context and reserves no calls. Missing input or accounting is
-unavailable. Requested membership does not establish scanner coverage. See the
-[recorded request assessment](recorded-run-context-2026-10-17.md).
+unavailable. Requested membership does not establish scanner coverage.
 
 Deep discovery emits the same versioned supplied-input document through shared
 shell/run dispatch. Existing structured source/context fields remain intact.
 Interactive Replay adds Inputs with independent scroll and reverse Tab;
 plain Replay includes both complete safe-display documents. Older results
 retain their existing reader. Reading starts no work and changes no context.
-See the [supplied-input reader evidence](supplied-input-reader-2026-10-16.md).
 
 Deep discovery checks active-ledger ownership and bounded snapshot membership
 before inference through the shared executor. Shell and run share the same
 prepared source binding and outcome-specific guidance. Empty later passes
 retain earlier observations and human decisions. This adds no scan engine or
-larger-tree support. See the [source-readiness evidence](source-readiness-2026-10-16.md).
+larger-tree support.
 
 Source-only deep discovery uses the same descriptor, prepared input and executor
 for exact shell/run dispatch. Selected scope/context, strict output, allowance
 and failures are shared. Its DAG dependency remains metadata and starts no class
-selection. This does not qualify it as an automatic scan-mode engine. See the
-[bounded deep-discovery audit](bounded-deep-discovery-2026-10-16.md).
+selection. This does not qualify it as an automatic scan-mode engine.
 
 Systems CWE proposals use one shared prepared descriptor/executor across run
 and shell: auxiliary Labs Map, Scope allowance, optional findings store and no
 phase completion. Frozen input and coverage are ordinary result fields; Replay
 is the existing shell reader. No new scan-orchestrator ordering is implied by
-DAG metadata. See the [selector evidence](bounded-cwe-proposals-2026-10-16.md).
+DAG metadata.
 
 Replay keeps its heading and row position visible during scrolling. Narrow
 footers retain Tab, paging, Escape and the current interrupt control, including
 active cancellation and notice dismissal. Exact saved diagnostic duplicates
 are folded only in the focused presentation. Plain receipt ordering, source
-artifacts and dispatch behavior remain unchanged. See the
-[reader orientation assessment](reader-orientation-2026-10-16.md).
+artifacts and dispatch behavior remain unchanged.
 
 Focused saved-output reading is shell presentation over shared authenticated
 result artifacts. A healthy single result opens before receipt metadata;
@@ -189,34 +178,30 @@ JSON and plain output retain their contracts, with additive catalog base-digest
 data and readable result labels. New Core document decoding is pure; shell IO
 uses the existing asynchronous artifact cache. An earlier notice yields to a
 new confirmation without deletion, while a newer alert remains visible.
-See the [focused reader assessment](focused-saved-results-2026-10-16.md).
 
 Shared chunk planning now uses bounded inventory and source work, cancellation
 and streaming windows. Partial planning remains readable but cannot execute.
 Its headline and coverage receipt are shared by shell and headless output.
 Literal explicit scopes retain membership; unscoped Git work follows the shared
 tracked inventory. Optional receipt fields preserve historical JSON reading.
-See the [bounded planning evidence](bounded-chunk-inventory-2026-10-16.md).
 
 Chunked strategy ownership checks apply after shared option merging and alias
 resolution, before model work. Unsupported standard defaults and prompt files
 are omitted. Native Scan and Report readers also honor declared result ownership
 for legacy summaries, so later auxiliary planning cannot hide a blocked Scan.
 The empty-findings view uses the same rule. Explicit attempt engines and unknown
-historical scans retain their readers. See the
-[consumer audit](chunked-strategy-consumers-2026-10-16.md).
+historical scans retain their readers.
 
 Replay's failure summary and full-receipt switch are interactive presentation.
 Both retain the same typed truth; uncertain health keeps the existing reader.
 Plain output always presents the complete unscrolled receipt, independent of
-the interactive page. See the [native evidence](replay-failure-summary-2026-10-16.md).
+the interactive page.
 
 Chunked retry arrays/CSV strings, explicit cache policy and unsupported accepted
 scope/context refusal share canonical preparation. The hidden compatibility
 alias is auxiliary. Empty/unknown selections and outside source members fail;
 planning grants no scan or spending. Mode-specific source-generation or model
-fallback paths are not added. See the
-[source contract audit](chunked-source-contracts-2026-10-16.md).
+fallback paths are not added.
 
 This document describes the current Rust execution surfaces for `kuzushi scan`,
 the interactive shell, and `kuzushi run`. Historical TypeScript runtime notes
@@ -314,9 +299,9 @@ Legend: ✓ = present, ◐ = partial or tool-dependent, N/A = not applicable.
 | Prompt override files | ◐ | ◐ | ◐ | Direct prompt-aware tools load `.kuzushi/prompts/<module>/<verb>.md` when the matching `_PROMPT` option is unset; `sast:scan` forwards its `sast/triage.md` and `sast/verify.md` overrides to internal stages. |
 | Runtime no-silent-fallback policy | ✓ | ✓ | ✓ | Runtime-backed tools resolve a configured or explicit input model and fail on incompatible provider/runtime pairs; project-local model steering is rejected. |
 | Findings store support | ✓ | ✓ | ✓ | Tools that require a store use the shared `tool_needs_finding_store` predicate before mode dispatch. Verification proof is attached by durable finding identity, not a scan-local row id. |
-| Source-qualified Review completion | N/A | ✓ | ◐ | The shared governing decision uses recorded event order and supplies the exact source basis. Shell queues and journey counts, plus investigation reporting, require a terminal decision applicable to the recorded source. Later changed or unverified source requires reassessment while retaining the verdict. JSON/Markdown exports disclose applicability; historical headless completeness filters still use recorded-verdict semantics, so full source-qualified headless filtering remains open. Reads never repair run metadata or launch a provider. See the [completion assessment](review-source-completion-2026-10-06.md) for evidence and limits. |
+| Source-qualified Review completion | N/A | ✓ | ◐ | The shared governing decision uses recorded event order and supplies the exact source basis. Shell queues and journey counts, plus investigation reporting, require a terminal decision applicable to the recorded source. Later changed or unverified source requires reassessment while retaining the verdict. JSON/Markdown exports disclose applicability; historical headless completeness filters still use recorded-verdict semantics, so full source-qualified headless filtering remains open. Reads never repair run metadata or launch a provider. |
 | Review loaded population and global filter | N/A | ✓ | ✓ | Shell presentation discloses loaded/matching counts, qualifies empty partial subsets and offers Ctrl+F to prepare the existing global filter in empty Navigate mode. Typing retains composer controls. Headless findings:list uses the same declared filter input and 500-row limit; the shortcut itself is interactive only. No query or job starts when the draft is loaded. The tool and shell support complete-ledger paging through the shared query; the dedicated CLI list remains a first-window reader. Explicit filtered/component pins use the displayed identity for decisions and retain their captured watermark. List navigation releases pins. Shell passive refresh recovers once from a disappeared anchor with a notice; explicit requests remain strict. |
-| Background Review refresh | N/A | ✓ | N/A | Interactive presentation reads use the existing two artifact workers and one pending request. Target, query, policy inputs, selected scan references and ledger generation bind each snapshot; stale completions cannot replace newer state. Passive updates preserve pending operator intent, and later interaction prevents focus changes. Invalid filters preserve recorded review progress; unavailable saved ledgers retain rows with an explicit error. Synchronous shell callers consume the same reader and preserve mutation ordering. No scan or provider work is added. See the [background refresh assessment](background-review-refresh-2026-10-06.md). |
+| Background Review refresh | N/A | ✓ | N/A | Interactive presentation reads use the existing two artifact workers and one pending request. Target, query, policy inputs, selected scan references and ledger generation bind each snapshot; stale completions cannot replace newer state. Passive updates preserve pending operator intent, and later interaction prevents focus changes. Invalid filters preserve recorded review progress; unavailable saved ledgers retain rows with an explicit error. Synchronous shell callers consume the same reader and preserve mutation ordering. No scan or provider work is added. |
 | Typed run lifecycle/artifacts | ✓ | ✓ | ✓ | Shared dispatch writes stable task/call identities to authoritative `items.jsonl`, plus prepared `input.json` and normalized `result.json`. One reducer drives live/replay/plain projections; terminal states and cost completeness remain distinct. |
 | Staged-tool checkpoints | ✓ | ✓ | ✓ | Shared dispatch keys checkpoints from stable registry/descriptor/input/workspace fingerprints and reuses content-bound receipts only for unchanged source and artifacts. Checkpoints and payloads are bounded. `resumeHealth`, live warnings and a health artifact expose recovery degradation separately from execution success; `workspace:status` exposes pending coordinates and reusability. |
 | Verification provenance | ✓ | ✓ | ✓ | Persisted proof carries both the verification run id and the discovery scan it verified. A later observation may reuse proof by durable identity, but is marked for revalidation; shell replay opens the verification run only. |
@@ -342,7 +327,7 @@ Legend: ✓ = present, ◐ = partial or tool-dependent, N/A = not applicable.
 | Pack linter (`pack:lint`) | N/A | ✓ | ✓ | Deterministic read-only tool (workspace optional): validates a knowledge pack — pack.toml shape, shard manifests (path existence + >50-file scope warnings when a target is active), threat-model schema (severity values, CWE well-formedness, threats present for planning, including compound `threat-models/` directories), prompt fragment `<module>/<verb>.md` destinations. Result fails on any ERROR row, so `kuzushi run pack:lint` exits nonzero (run-mode tool-failed contract). Not a scan engine. |
 | Shard auto-suggest (`pack:suggest-shards`) | N/A | ✓ | ✓ | Deterministic workspace-write tool (no runtime): proposes trust-boundary shard candidates from directory file counts, language mix, entry-point identifier density, and test-vs-shipped heuristics; writes a commented draft to `.kuzushi/v3/reports/suggested-shards.toml` (never installs `.kuzushi/shards.toml`). Bounded walk (content-scan budget), stable density-then-path ordering. |
 | Threat-intel research (`threat-intel:research`) | N/A | ✓ | ✓ | Descriptor-backed external action over a workspace, OSV queries and catalog harvest. This surface has not received end-to-end qualification in the bounded-investigation audit. Its shared legacy candidate collection can read enclosing Bazel manifests; target containment and aggregate resource limits must not be assumed. |
-| Dependency candidates and catalog reading | N/A | ✓ | ✓ | `threat-intel:discover` is an exact-dispatch Labs action with partial coverage disclosure and a `sbom-scan:scan` inventory route. `threat-intel:list` reads local catalog metadata without invoking entries. Both use shared preparation and remain auxiliary Map actions. Local fixture evidence and remaining limits are recorded in the [candidate audit](dependency-candidate-audit-2026-10-13.md). |
+| Dependency candidates and catalog reading | N/A | ✓ | ✓ | `threat-intel:discover` is an exact-dispatch Labs action with partial coverage disclosure and a `sbom-scan:scan` inventory route. `threat-intel:list` reads local catalog metadata without invoking entries. Both use shared preparation and remain auxiliary Map actions. Local fixture evidence and remaining limits are recorded in the candidate audit. |
 | Proof deferral (`proof defer <ref> --reason <text>` shell verb; `kuzushi proof defer <ref> --target <repo> --reason <text>`) | N/A | ✓ | N/A | One shared application service (`workflow_attempts::record_proof_deferral`) owns resolution, the review-actionable gate, and the append to `.kuzushi/v3/workflow/phase-attempts.jsonl`; the shell reducer and the headless CLI verb both enter through it, so neither can record a decision the other cannot. Scan mode does not apply: a deferral is an operator decision, never a scan-engine output. The `ProofDeferralView` projection is disclosed identically on the Prove page STATUS/NEXT strip, its plain output, and `kuzushi finding` (plain and `--json`). A deferral never changes `ProofConfidence`, the proof ladder, or a verification verdict, and it is bound to one exact discovery generation, so a later observation of the same durable identity never inherits it. |
 | Pipeline gate (`kuzushi ci`) | N/A | N/A | N/A | Headless-only CLI verb (like `kuzushi campaign run`, not a registry tool): read-only fold over persisted findings + review decisions + campaign artifacts. Gates on NEW confirmed findings (latest-decision confirmed/to-fix, shared `latest_confirmed_finding_ids` fold) vs the committed `.kuzushi/ci-baseline.json`, prints a plain summary, writes `.kuzushi/v3/reports/ci-summary.json`, and exits 0 clean / 1 gate tripped at `--fail-on` / 2 error. `--update-baseline` accepts the current confirmed set. Distinct from `scan --fail-on` (exit 3), which gates a single scan run's raw findings regardless of review state. |
 | Review-yield corpus (`kuzushi review-yield census` / `kuzushi review-yield export --out <file>`) | N/A | N/A | N/A | Headless-only CLI verbs (like `kuzushi ci` and `kuzushi campaign run`, not registry tools): a fold over the recorded review decisions and finding observations of one explicit `--target` (the projection is opened read-write once so pending migrations run, then read through a read-only handle; the ledger is never rewritten). `census` counts every recorded decision and names every exclusion — automated/imported authors, policy outcomes, conflicting human reversals, no usable read cutoff, no pre-cutoff snapshot — and `--json` emits the same report machine-readably. `export` writes one JSONL row per durable identity plus a `<out>.manifest.json` sidecar carrying the label policy, frozen feature vocabulary, census, and a BLAKE3 digest over the manifest and every row; the destination must resolve inside the workspace root. The leakage firewall (`anchor <= cutoff < label` per row, whitelist feature deserialization, no raw identifiers, no exported workspace-root fingerprint) lives in `review_yield` core, so there is no shell/TUI surface to keep in parity and no scan-engine surface. |

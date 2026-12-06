@@ -495,8 +495,6 @@ never be mistaken for workflow advancement.
   After accepting the canary Map, select Agentic SAST and Threat-model-driven
   hunt in Scan, inspect their saved result and leave acceptance for a separate
   observed checkpoint. This remains a labeled canary workflow check.
-  The earlier reading/navigation recipe is retained with the
-  [September 8 Review audit](../audits/2026-09-07/REVIEW_READING_2026-09-08.md).
   Do not invent verdicts to advance the phase. Prove/Fix/Report remain open.
 
 Prove preflight variant (2026-09-08): resume the existing accepted Review, converge on Navigate after dismissing startup notices, open the selected finding in Prove, inspect static and local modes, try the unavailable local action, read the full card with successive Page Down captures, and close it with Escape. Run J54 sequentially at 80×24 and 40×12 against the existing canary checkout. No model or target execution is launched by this inspection. Earlier recipes are archived in the external prove-dispatch evidence folder.
@@ -1311,8 +1309,7 @@ preserved; passing machine predicates still require recorded screen review.
   incorrect exit and paging expectations.
 - **Limits:** this proves the refusal and revision route, not the planned
   first-class scope editor, model access isolation, scan quality or complete
-  reference interaction parity. Per-engine evidence is in
-  [the scope audit](../assessments/discovery-scope-2026-10-05.md).
+  reference interaction parity.
 
 ### J78: Native rule gaps retain observations through Review and restart
 
@@ -1444,7 +1441,6 @@ actual dimensions and limits. Failed runs at `174109`, `175448` and `175737`
 retain their driver and reading defects. No discovery or model request runs.
 This does not certify scanner usefulness, resource ceilings, live model behavior,
 Git SHA comparisons, multi-scope execution or full reference interaction parity.
-See the [selector assessment](../assessments/study-engine-selector-2026-10-05.md).
 
 
 ## J86: Expired OAuth refuses inference
@@ -1467,7 +1463,6 @@ Evidence: `/tmp/kuzushi-bounded-investigations-tui/20261005-191951/J86/` records
 actual dimensions and bridge source hash. Failed predecessors retain driver
 phrase/exit mistakes and the real missing-failure-reason defect. This is an
 offline auth-failure test; it does not certify live model quality or quota use.
-See the [OAuth recovery assessment](../assessments/oauth-preflight-context-recovery-2026-10-05.md).
 
 ## J87: Scoped study filter recovery
 
@@ -1511,13 +1506,11 @@ fails setup instead of substituting a synthetic run.
 J88 final evidence: `/tmp/kuzushi-bounded-investigations-tui/20261005-215320/J88/`.
 35 machine checks and seven passing screen judgments; raw `REVIEW_REQUIRED`
 remains. The response is intercepted and grouping synthetic. No discovery runs.
-See the [scope proposal assessment](../assessments/ai-scope-proposal-2026-10-05.md).
 
 J89 final evidence: `/tmp/kuzushi-bounded-investigations-tui/20261005-215745/J89/`.
 21 machine checks and five passing screen judgments; raw `REVIEW_REQUIRED`
 remains. Existing live receipts survive actual exit and no-color restart with
 unchanged source bytes and ledger counts. The live workflow itself is partial.
-See the [live test assessment](../assessments/live-oauth-bounded-validation-2026-10-05.md).
 
 
 ## J90: Rejected context output stays inspectable and unaccepted
@@ -1537,8 +1530,7 @@ records thirty machine passes and five separate passing screen judgments.
 Raw `REVIEW_REQUIRED` remains. Changed recorded input produces an inspectable
 unavailable state without revealing unauthenticated model text. Host checks
 retain two intercepted requests, one attempt, unchanged source and no accepted
-context. Failed predecessors remain in the
-[diagnostic assessment](../assessments/rejected-context-output-2026-10-05.md).
+context.
 
 ## J91: Historical usage and spending tradeoffs
 
@@ -1553,9 +1545,7 @@ Evidence: `/tmp/kuzushi-bounded-investigations-tui/20261006-005118/J91/` has
 18 machine passes and five separate passing screen judgments. Raw
 `REVIEW_REQUIRED` remains. Four intercepted requests and one allowance revision
 stay unchanged; the selected pass records two requests, all three future jobs
-stay unstarted and source bytes remain unchanged. Failed cold-start, unsupported
-dispatcher and driver predecessors remain in the
-[resource assessment](../assessments/study-resource-preview-2026-10-06.md).
+stay unstarted and source bytes remain unchanged.
 
 
 ## J92: Bounded usage history and older baseline recovery
@@ -1590,9 +1580,7 @@ Evidence: `/tmp/kuzushi-bounded-investigations-tui/20261006-034301/J93/` records
 run's wrong initial-page expectation and the second run's failing narrow-screen
 judgment remain recorded. Standalone artifacts stay unaccepted across restart;
 the compact overview puts source evidence before complete pageable provenance.
-The earlier successful reading and acceptance captures remain too. See the
-[Map functionality assessment](../assessments/map-module-functionality-2026-10-06.md)
-for hashes, verification and remaining acceptance limits.
+The earlier successful reading and acceptance captures remain too.
 
 ## J94: Existing context, partial Map acceptance and exact study inheritance
 
@@ -1609,9 +1597,7 @@ Evidence: `/tmp/kuzushi-bounded-investigations-tui/20261006-050744/J94/` records
 qualification, wrong study-row capture and premature result capture remain
 recorded. The final wait requires the real acknowledgement control, and host
 checks retain accepted partial Map, exact draft context, unchanged source and
-active context, and zero provider work. See the
-[context handoff assessment](../assessments/existing-context-map-2026-10-06.md)
-for native hashes and remaining acceptance limits.
+active context, and zero provider work.
 
 ## J96: Actual OAuth context, inspection origin and Map acceptance
 
@@ -1626,9 +1612,7 @@ Evidence: `/tmp/kuzushi-experiment-main-20261006/tui/20261006-113921/J96/` recor
 `REVIEW_REQUIRED` remains. Seven live requests, five work attempts and two
 protected Review requests remain unchanged. All six sizes and actual detail
 paging to 40-45/45 are covered. Earlier fixture/driver failures and the lost
-inspection-origin defect remain recorded. See the
-[live context assessment](../assessments/live-context-validation-2026-10-06.md)
-for identities, limitations and the unapproved three-pass follow-up.
+inspection-origin defect remain recorded.
 
 ## J97: Accepted context, repository index and readable Summary
 
@@ -1644,8 +1628,7 @@ Evidence: `/tmp/kuzushi-experiment-main-20261006/tui/20261006-131153/J97/` has
 `REVIEW_REQUIRED` unchanged. All six sizes are inspected. Earlier resize,
 narrow-reader and session-accounting failures remain recorded. Seven requests,
 five attempts, revision-three allowance and two protected Review requests remain
-unchanged. See the
-[reader assessment](../assessments/accepted-context-reading-2026-10-06.md).
+unchanged.
 
 ## J98: Decision source and later revisions
 
@@ -1660,8 +1643,6 @@ are retained. No scanner, provider call or source execution occurs.
 Evidence: `/tmp/kuzushi-experiment-main-20261006/tui/20261006-144339/J98/`
 has 26 machine passes and four separate passing screen judgments. Raw
 `REVIEW_REQUIRED` remains unchanged. Failed predecessors retain their failures.
-See the [source provenance assessment](../assessments/review-source-provenance-2026-10-06.md)
-for the real store regressions, narrow-opening fix and synthetic-evidence limits.
 
 ## J99: Capability recovery and input ownership
 
@@ -1675,8 +1656,7 @@ selection, preserving the absence of consent. No executor or provider runs.
 Evidence: `/tmp/kuzushi-experiment-main-20261006/tui/20261006-152837/J99/`
 records 39 machine passes and six separate passing screen judgments. Raw
 `REVIEW_REQUIRED` remains. Failed and incomplete predecessor reviews remain
-recorded. See the
-[capability recovery assessment](../assessments/capability-recovery-guidance-2026-10-06.md).
+recorded.
 
 ## J100: Source reassessment and causal Review completion
 
@@ -1694,8 +1674,7 @@ records 24 machine passes and four separate passing screen judgments. Raw
 `REVIEW_REQUIRED` remains. The preceding `162338` run retains its failed screen
 review for the misleading compact `open` label. This verifies synthetic source
 and clock behavior, with an actual findings store and captured file versions;
-real Git transitions and scanner precision remain open. See the
-[Review completion assessment](../assessments/review-source-completion-2026-10-06.md).
+real Git transitions and scanner precision remain open.
 
 ## J101: Large Review ledger and global filtering
 
@@ -1707,9 +1686,7 @@ observations remain unchanged. No model, scanner or target source runs.
 
 Evidence: `/tmp/kuzushi-experiment-main-20261006/tui/20261006-175449/J101/`
 records 29 machine passes and five separate passing screen judgments. Raw
-`REVIEW_REQUIRED` and predecessor failures remain intact. See the
-[large-ledger assessment](../assessments/large-review-ledger-2026-10-06.md)
-for measured costs, limits and remaining responsiveness work.
+`REVIEW_REQUIRED` and predecessor failures remain intact.
 
 ## J95: Accepted scope in the study report
 
@@ -1728,8 +1705,7 @@ is labeled and never executed; no provider call occurs.
 Evidence: `/tmp/kuzushi-bounded-investigations-tui/20261006-101326/J95/` records
 55 machine passes and nine passing screen judgments. Raw `REVIEW_REQUIRED`
 remains. Run `20261006-061350` keeps the original failing source-change
-judgment, and earlier runs keep their journey-script failures. See the
-[report scope assessment](../assessments/report-scope-2026-10-06.md).
+judgment, and earlier runs keep their journey-script failures.
 
 
 ## J102: Complete Review ledger paging
@@ -1742,8 +1718,7 @@ must remain unchanged; opening details can record normal review-session history.
 No scanner, provider or target-source execution occurs. Read every ask capture
 and all detail-focused resize frames. Hidden controls, subset alias resolution,
 wrong exact drafts or page/query mismatches fail the UX audit even if substring
-machine checks pass. The harness remains unchanged. See the
-[complete paging assessment](../assessments/complete-review-paging-2026-10-06.md).
+machine checks pass. The harness remains unchanged.
 
 ## J103: Manual decision saves and input ownership
 
@@ -1754,8 +1729,7 @@ SQLite locks expose real pending commits without changing rows. The verifier che
 exact verdict/reason/author order, source hashes, unchanged observations and
 bounded decision-count growth. Read every ask and related pending/draft frame.
 Do not infer responsiveness from a completed save alone. No scanner, provider
-or target-source execution occurs. The harness remains unchanged. See the
-[manual decision assessment](../assessments/manual-decision-responsiveness-2026-10-06.md).
+or target-source execution occurs. The harness remains unchanged.
 
 ## J104: Filtered Review navigation and external decisions
 
@@ -2216,8 +2190,7 @@ quality, complete Map/Scan or reference-interface parity.
 The final Report decision increment extends J279 with six Report sizes, selected
 study versus workspace-history counts, visible `r` refresh, original severity
 in export and restart. J199 now reads Report before and after source-qualified
-human review and after restart. These cases use no model transport. See
-[Report decision evidence](../assessments/report-decision-summary-2026-10-17.md).
+human review and after restart. These cases use no model transport.
 
 ### J390: historical supporting source for lesson drafts
 

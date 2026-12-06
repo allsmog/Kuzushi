@@ -23,7 +23,7 @@ The three native tools above bind source identity in the selected workspace,
 with child discovery coverage recorded separately. Identity hashing can read
 parent source outside the inspected child and has separate IO limits. A
 standalone tool receipt does not accept a guided Map or Scan checkpoint;
-results and findings remain readable. See [source ownership and phase guidance](assessments/workspace-source-guidance-2026-10-26.md).
+results and findings remain readable.
 
 Scope inventory completeness and content inspection are separate facts.
 `pack:scopes` uses the recorded enumeration receipt for
@@ -36,16 +36,14 @@ Failed scope proposals can retain at most 16 KiB of local candidate text through
 the declared `saveRejectedOutput` option. Explicit inspection can open a bounded
 JSON editor. `pack:scopes operation=recover` authenticates the failed run and
 current source before saving a manually corrected, unaccepted revision. It
-starts no model work and preserves the failed producer and spent request. See
-[rejected scope correction](assessments/rejected-scope-correction-2026-10-26.md)
-for the additive contract and qualification limits.
+starts no model work and preserves the failed producer and spent request.
 Later scan planning retains the original investigation through its authenticated
 run accounting. Missing, foreign or damaged history blocks planning instead of
 starting fresh spending.
 
 Report retains a labeled previous read during refresh, requires current data
 for export, and keeps repeated metadata in `p details`. Its
-[qualification](assessments/report-reader-2026-10-17.md) has 212 focused passes,
+qualification has 212 focused passes,
 a workspace build, ten passing gates and J121 with 170 machine passes, zero
 failures and 108 capture pairs. Twelve final terminal-cell replays were
 inspected; eighteen human judgments remain open. All broad milestones stay
@@ -55,40 +53,38 @@ Shell scope labels and assistant context distinguish the displayed page from
 the next phase, attach only viewed findings and run groups, and disclose
 truncated run lists. Report uses approval's OAuth display selector and keeps
 recorded identities in details. Shared execution policy and persisted formats
-are unchanged. See the [qualification](assessments/screen-context-2026-10-17.md).
+are unchanged.
 
 The interactive current-source review form keeps its captured commit/content
 identity visible while choosing a verdict, entering a reason and reviewing the
 save. This is a presentation change over the existing shared capture/decision
 contract; it starts no model or scanner work. Plain output retains the same
-source identity. See the [source identity audit](assessments/source-identity-header-2026-10-17.md).
+source identity.
 
 Map/Scan/Review shell chrome now reads the shared investigation allowance from
 the viewed recorded requests through an asynchronous, target-scoped projection.
 The rail and narrow footer disclose committed calls; plain output uses the same
 rows. This read starts no work and changes no approval. Report and Replay retain
-their existing accounting contracts. See the [scoped allowance audit](assessments/shared-allowance-chrome-2026-10-17.md).
+their existing accounting contracts.
 
 Partial Scan projects child-engine membership even when a canceled parent has
 no completed stage. Distinct findings, observations and severity counts agree.
 Scan receipts and findings retain their reading pane while the terminal shrinks;
-pending decisions keep priority. See the
-[partial Scan audit](assessments/partial-scan-counts-2026-10-17.md).
+pending decisions keep priority.
 
 Compact Replay results lead with the selected run's complete saved summary.
 An exactly repeated output prefix appears once in that projection. The footer
 labels its separate findings total `Workspace`. Full receipts, plain output and
-saved artifact bytes remain complete. See the
-[selected-result audit](assessments/replay-selected-result-2026-10-17.md).
+saved artifact bytes remain complete.
 
 `uaf-hunt:hunt` is hidden auxiliary Labs Scan work. It preserves exact
 headless/shell dispatch while keeping Scan completion separate. Before work,
 choose a finite allowance and explicit step/deadline controls. Shared canonical
 options expose defaults and ranges; local navigation and search are bounded.
 Partial tool and finding-run statuses agree, and Replay retains errors and
-transcripts across restart. The [resource audit](assessments/uaf-resource-controls-2026-10-17.md)
+transcripts across restart. The resource audit
 records controlled execution. The
-[compiler-input audit](assessments/clang-database-selection-2026-10-17.md)
+compiler-input audit
 adds explicit frozen configuration, API/health preflight and readable compiler
 identity. `compileCommandsPath` remains workspace-scoped; use the separate
 `externalCompileCommandsPath` for an operator file outside the target. Inputs
@@ -135,7 +131,6 @@ phase. The exact dispatch name and legacy artifacts remain compatible. Shared
 accounting includes repository-execution effects only when explicitly categorized.
 Options exposes the descriptor purpose after the selected value and settings;
 the detail remains pageable, and plain output retains the same purpose.
-See [preparation accounting](assessments/repository-preparation-allowance-2026-10-17.md).
 
 Saved results can expose a read-only supplied-input document through
 `data.inputDocument = {"schemaVersion": 1, "text": "..."}`. Emit only input
@@ -174,7 +169,6 @@ receipt distinguishes missing paths from content-prefix inspection. Exclusions,
 omissions and limits remain in `plan.coverage`. Partial or canceled planning
 grants no scan execution. Review a smaller explicit scope rather than treating
 an enumerated prefix as complete repository coverage.
-See the [bounded planning evidence](assessments/bounded-chunk-inventory-2026-10-16.md).
 
 Chunked agentic analysis refuses supplied standard-only settings, including
 filters, inspection/finding/turn limits and prompts. Values equal to standard
@@ -183,8 +177,7 @@ keys from descriptor defaults; chunked receipts omit defaults its executor does
 not consume. Standard-only prompt files stay outside chunked context. Use the
 declared chunk controls and literal `scopeFile`, or review a standard job for
 accepted context and its controls. Existing legacy chunked plans with unused
-settings need regeneration and review before execution. See the
-[consumer audit and native evidence](assessments/chunked-strategy-consumers-2026-10-16.md).
+settings need regeneration and review before execution.
 
 Standard agentic discovery rejects chunked-only settings rather than ignoring
 them. This includes `dryRun`, `scopeFile`, chunk retry/cache controls, chunk
@@ -198,8 +191,7 @@ unknown retry selections and explicit empty scope files fail. Source membership
 stays inside the repository through the shared file adapter. Accepted scope and
 context require standard discovery; chunked requests refuse them before model
 work. `full-mode:hunt` is auxiliary Compatibility. Planning names selected work
-and uncertain dollar estimates, and approves no scan. See the
-[source contract audit](assessments/chunked-source-contracts-2026-10-16.md).
+and uncertain dollar estimates, and approves no scan.
 
 Structured settings are workflow supplied unless their `OptionSpec` declares
 `editableJson: true`. This additive presentation flag enables the shell's
@@ -209,7 +201,6 @@ Legacy plan, context and allowance references remain protected. Editing a tool
 default does not change an approved plan's frozen inputs or authorize work.
 The hidden Chromium heuristic is Labs, reports text matches requiring source
 review and retains partial tool/ledger status when its finding limit is reached.
-See the [contract audit](assessments/internal-tool-limits-2026-10-16.md).
 
 Direct IaC and Cargo scans publish authenticated Scan receipts with requested
 workspace-relative paths and exact inspected-file membership. Empty membership
@@ -275,8 +266,7 @@ Optional assessment adapters stay Labs when configured. The four model-backed
 Shinsa assessment actions now declare Discovery allowance in the shared tool
 schema; explicit artifact-write consent does not approve provider calls.
 Their model request uses bounded supplied snippets and no agent tools.
-See [the internal tool audit](assessments/internal-tool-audit-2026-10-15.md) and
-[the migration notes](../RELEASING.md#optional-assessment-allowances-and-discovery-tiers).
+See [the migration notes](../RELEASING.md#optional-assessment-allowances-and-discovery-tiers).
 
 
 Goal relevance is an explicit operator assessment, separate from finding
@@ -437,8 +427,7 @@ exit 4; aggregate spending remains incomplete. Inspect a known ID outside the
 browse subset with
 `kuzushi run campaign:status --target <repository> --option campaignId=<id>`
 or the shell's `campaign <id>`. The saved plan, queue, original source and approval remain
-unchanged. See [bounded history evidence](assessments/bounded-history-2026-10-27.md)
-and the [reader migration](../RELEASING.md#bounded-campaign-history-readers).
+unchanged. See the [reader migration](../RELEASING.md#bounded-campaign-history-readers).
 
 Terminal history loads through the existing two-slot background reader pool.
 Newer requests cancel earlier reads, and an unscheduled refresh keeps only the
@@ -446,8 +435,7 @@ latest request. Input and navigation remain available; launch and plan edits
 wait for the refreshed records. Completion preserves the selected identity and
 does not overwrite a newer phase projection or take focus from another surface.
 The job reader pins the selected label and parent workload through compact
-paging. CLI and nonterminal reads stay synchronous. See
-[background history qualification](assessments/background-history-2026-10-27.md).
+paging. CLI and nonterminal reads stay synchronous.
 
 
 `codeql:create-db` and `codeql:scan` keep exact dispatch as Labs, auxiliary Map
@@ -462,8 +450,7 @@ those checks. Query observations remain partial and cannot complete Scan.
 threads defaults to one across shared and direct engine construction; threads
 and ram reject overflow instead of clamping. Selected command deadlines also
 reach language resolution. RAM is a requested CLI allocation, not an OS ceiling;
-whole-job authentication and work bounds remain unqualified. See the
-[CodeQL module audit](assessments/codeql-module-audit-2026-10-14.md).
+whole-job authentication and work bounds remain unqualified.
 
 `android-apk:scan` retains exact dispatch as Labs, auxiliary Scan with explicit
 target-write authorization. Its finite internal stages consume the selected
@@ -477,8 +464,7 @@ rechecks it after scanning. These checks do not authenticate decompiled source
 or prevent concurrent output-generation races. Partial code errors and prior
 observations remain visible; skipped scans cannot establish complete coverage.
 Failed preparation names its cause in shared result text. Exact hidden tools
-and historical receipts remain available. See the
-[APK pipeline audit](assessments/android-pipeline-audit-2026-10-14.md).
+and historical receipts remain available.
 
 `recon:nmap`, `recon:subdomain` and `recon:http-fingerprint` retain exact dispatch
 as Labs, auxiliary Map actions. Explicit external-action authorization remains.
@@ -493,8 +479,7 @@ top1000 or numeric lists/ranges; domains require ASCII DNS labels. Missing
 executable-path errors name the supplied path. No repository Map or Scan
 checkpoint is created. Existing scope and redirect checks remain, while broad
 network scope, useful live results and atomic observation recovery need further
-evidence. See the
-[external-recon audit](assessments/external-recon-audit-2026-10-14.md).
+evidence.
 
 `threat-intel:research` and `threat-intel:harvest` are Labs, displayed as
 **Look up advisories and draft catalog** and **Draft advisory catalog**.
@@ -505,7 +490,6 @@ deduplicated before model work. Both return partial unaccepted context and
 cannot complete Map or start hunts. Research can use supplied OSV responses;
 missing offline responses remain failed lookups without live fallback. A
 resource limit defers the remaining explicit IDs and retains completed drafts.
-See the [advisory-catalog audit](assessments/advisory-catalog-audit-2026-10-14.md).
 
 `ndiff:extract-fix-pattern` is Labs, displayed as **Draft advisory pattern from
 supplied diff**. It consumes existing supplied text or a bounded file beneath
@@ -516,8 +500,7 @@ content hash, included and omitted bytes, and unaccepted status. It does not
 activate context, accept a lesson, generate a patch or start discovery. An
 explicit `ndiff:hunt-variants` action can consume the output under the same
 investigation allowance. The whole `ndiff` module is Labs; exact dispatch and
-historical receipts remain available. See the
-[advisory-pattern audit](assessments/advisory-pattern-audit-2026-10-14.md).
+historical receipts remain available.
 
 `ndiff:hunt-variants` is Labs, displayed as **Search advisory-guided observations**.
 It is auxiliary Scan work with an explicit pattern and approved Discovery
@@ -527,8 +510,7 @@ inherits the selected runtime. Requested output tokens and model turns apply
 to initial and repair queries without changing the model. Partial receipts bind
 the host source snapshot and disclose unverified coverage and locations. An
 empty response does not resolve earlier findings or accept reusable context.
-Scope, applicability and useful output remain unqualified; see the
-[advisory-search audit](assessments/advisory-search-audit-2026-10-14.md).
+Scope, applicability and useful output remain unqualified.
 
 `offense-review:threat-hunt` is Labs and **Discover actor-guided observations**.
 It retains exact dispatch and its `carlini-threat-hunt:run` compatibility alias.
@@ -540,8 +522,7 @@ bounds are explicit. A fresh repetition uses a distinct work identity; resuming
 that work can reuse its staged responses. The action requires prioritized
 high/critical threat context. That priority never establishes a finding verdict.
 Scope isolation, whole-operation bounds, paid partial retention and useful
-detection remain unqualified. See the
-[actor-discovery audit](assessments/actor-discovery-audit-2026-10-14.md).
+detection remain unqualified.
 
 `trace:expand` is Labs, displayed as **Draft data-flow claims**. It retains exact
 dispatch and legacy Prove authorization without a phase checkpoint. Source-only
@@ -553,8 +534,7 @@ and coverage. Trace reads exactly the authenticated last result, including an
 empty result, with its source receipt. Earlier results remain in history; legacy
 graph-only records disclose missing per-run source binding. An unchanged source
 receipt never proves a data-flow claim or a fix. Scoped tools, immutable context
-binding and useful generated hops remain unqualified. See the
-[trace source-history audit](assessments/trace-source-history-audit-2026-10-13.md).
+binding and useful generated hops remain unqualified.
 
 `triage:chain-hunt` is Labs, displayed as **Propose finding relationships**.
 It synthesizes unreviewed hypotheses from confirmed finding metadata, retaining
@@ -564,8 +544,7 @@ Declared candidate, prior-hint, prompt-byte and output-token limits bound model
 work. Exact member references are required; invented or duplicate members reject
 the whole proposal. The request has no source tools and creates no follow-up jobs.
 Source-version isolation, full ledger preparation limits and useful detection
-remain unqualified. See the
-[finding-relationship audit](assessments/finding-relationship-hypotheses-2026-10-13.md).
+remain unqualified.
 
 `variant:hunt` performs a separately approved source search from a current
 confirmed finding. It is Labs and returns partial, unverified observations with
@@ -574,8 +553,7 @@ independent Review. Its DAG dependency on pattern drafting is metadata; executio
 does not read that draft or schedule either action automatically. Optional
 thinkingLevel inherits the selected runtime. Exact dispatch remains available,
 but immutable discovery scope, source authentication and useful detection remain
-unqualified. See the
-[related-observations audit](assessments/related-observations-audit-2026-10-13.md).
+unqualified.
 
 `variant:lift-pattern` is an experimental source-pattern draft from a currently
 confirmed finding. Its result remains unaccepted and does not activate context
@@ -585,8 +563,7 @@ reasoning when omitted. The existing signature payload remains, with additive
 draft flags and bounded required fields. For reviewed future context, use
 `findings:lesson-generate`, explicitly accept the lesson and select it for an
 immutable context copy. Pattern usefulness and source-version isolation remain
-unqualified; see the
-[source-pattern audit](assessments/source-pattern-draft-audit-2026-10-13.md).
+unqualified.
 
 Run comparisons distinguish newly observed, seen again, not observed in covered
 work and not reassessed findings. CLI and TUI retain exact source references
@@ -797,7 +774,7 @@ inspection limits, containment checks, ignored-path rules and cancellation.
 Filesystem collection buffers only the remaining entry allowance and probes
 one extra entry to detect truncation, then sorts the admitted subset. Truncated filesystem coverage
 depends on directory enumeration order; it does not promise a globally lexical
-prefix. See the [bounded directory qualification](assessments/bounded-directory-integration-2026-10-27.md).
+prefix.
 Git path acquisition has a 30-second subprocess deadline, 64 MiB stdout and
 1 MiB stderr capture limits. Cancellation is polled during acquisition, before
 file inspection. The parser retains at most the entry cap plus one overflow
@@ -966,8 +943,7 @@ supporting Map inspections with `phase_result: false`. Catalog-only receipts
 leave a fresh target in Setup. They cannot replace a genuine Map result or be
 selected as one through either ledger writer. Recovery preserves raw receipts
 while excluding those attempts from the phase projection. Actual repository
-context and threat-model artifacts still support resume independently. See the
-[context catalog phase evidence](assessments/context-catalog-phase-2026-10-24.md).
+context and threat-model artifacts still support resume independently.
 
 `pack:suggest-scopes` projects the exact selected immutable context's
 `systemContext`, legacy `contextSummary`, DFD nodes/flows/boundaries and entry
@@ -976,7 +952,7 @@ points. Other stored context fields are not supplied by this projection. Its
 request remains bounded to 64 KiB. Saved limitations report explicit omission
 separately from a selected context whose sections exceeded the bound. The scope
 reader prioritizes those recorded facts without reconstructing missing details
-from today's context. See the [scope context handoff evidence](assessments/scope-context-overview-2026-10-24.md).
+from today's context.
 
 Windows MCP file capabilities bind an opening content digest and verify the
 returned bytes against it before accepting reads or copies. Verification uses
@@ -1053,8 +1029,7 @@ instead of becoming the bundled systems engine. Use an explicitly planned exact
 tool for a standalone action. Canonical legacy systems-bundle requests retain
 their identity and are not silently replaced with a source-only engine. The
 trigger-generation stages are excluded from this investigation; they were not
-executed or qualified. See [changed-path review](assessments/changed-path-review-2026-10-17.md)
-and [migration notes](../RELEASING.md).
+executed or qualified. See [migration notes](../RELEASING.md).
 
 ### Evidence paths and finding queries
 
@@ -1070,7 +1045,7 @@ Back restores the diagram and prior study draft, including after opening approve
 jobs. Accounting stays with the same investigation and refreshes on return;
 pending parent limits remain draft choices. New nested diagram studies require
 returning first. Existing source, engine and context options still pass through
-the shared prepared dispatcher. See [qualification evidence](assessments/dfd-study-2026-10-18.md).
+the shared prepared dispatcher.
 
 The DFD's `f` action opens Review for the selected element's repository file
 evidence. In the context inspector it uses the selected context row. Nodes,
@@ -1140,8 +1115,7 @@ Scan, list filter or loaded page. Loading and failed reads never substitute raw
 severity. `r` refreshes the report read without changing choices or starting
 work. Shared version 1 investigation outputs add `reviewDecisionCounts`; original
 severity and decisions remain. Source-stale or conflicting decisions remain
-pending according to the shared review policy. See the
-[decision summary evidence](assessments/report-decision-summary-2026-10-17.md).
+pending according to the shared review policy.
 
 Workspace report reads carry the last observed ledger watermark. A previously
 loaded ledger that disappears or moves backward is unavailable, rather than an
@@ -1480,8 +1454,7 @@ workers cannot enlarge them. Explicit agentic include patterns cannot override
 These checks also run before study publication and again before pipeline work.
 The shared native runner rejects outside-root and parent-traversal finding paths.
 Directory-root dispatch is not proof of every scanner's complete coverage or
-model-tool access isolation. Per-engine evidence and remaining limitations are
-in [the discovery scope audit](./assessments/discovery-scope-2026-10-05.md).
+model-tool access isolation.
 
 Native SAST observations remain usable when an engine reports incomplete
 coverage. The run is `partial`, with per-engine reasons in Scan and original
@@ -1638,8 +1611,6 @@ source present before discovery. A changed source keeps the output for review
 without claiming it is current. Recorded partial summaries include a bounded
 omission preview; full messages stay in the authenticated result. Their DAG
 prerequisites remain metadata unless a caller explicitly consumes them.
-Dedicated evidence and limits are in
-[the native coverage audit](./assessments/native-partial-coverage-2026-10-05.md).
 
 `pack:suggest-shards` uses one repository inventory and proposes at most eight
 scopes. It keeps small repositories whole and retains a parent when splitting
@@ -3453,7 +3424,7 @@ The prepared plan's `sourceInventory` and the saved context's
 `provenance.fileContext.receipt.inventory` disclose enumeration extent, limits,
 omissions, source identity and the inventory hash. Selected excerpt completeness
 is reported separately. Legacy plans remain readable with unrecorded extent.
-The [actual-cap context qualification](assessments/source-index-context-acceptance-2026-10-23.md)
+The actual-cap context qualification
 now covers import, finite approval, generation and restart after source-index
 persistence batching. Approval revalidates recorded optional inventory metadata.
 Broader UX qualification remains open. No complete-repository coverage claim
@@ -3772,8 +3743,6 @@ unknown and all provider attempts share existing call limits and protected
 review capacity. Run comparison discloses both exact contexts and source
 identities; a missing observation cannot establish a fix. This is a candidate
 versus one historical pass, not a multi-case permutation matrix or causal metric.
-See the [context experiment assessment](assessments/context-experiments-2026-10-07.md)
-for execution evidence and remaining work.
 
 ### Finite context cases
 
@@ -4217,8 +4186,7 @@ severity. Source and shared allowance appear before recurrence; `p` details reta
 fingerprints, identities, alternate locations and run references. Run comparison
 reads recorded content hashes to distinguish matching, differing and unverified
 content, independently of Git SHA labels. Unknown or malformed hashes stay
-unverified. Both projections preserve the existing receipts and decisions; see
-the [current Report evidence](assessments/report-source-recap-2026-10-24.md).
+unverified. Both projections preserve the existing receipts and decisions.
 
 ## Reviewed reusable lessons
 
@@ -4429,8 +4397,6 @@ artifact paths. Prefer `threat-model:read` with the same literal directory and
 `artifactRead` receipt; an unusable primary cannot be replaced by stage
 fragments. Missing optional files are normal. Source revision stays unverified,
 and reading accepts no context. The accepted legacy model option is ignored.
-See the [per-tool audit](assessments/randori-artifacts-2026-10-16.md) for limits
-and the separate immutable import/read contract.
 
 `classifier-gate:score` is a hidden Labs auxiliary Review action. Its input is
 one stored finding's metadata, not authenticated source. A score is an
@@ -4478,7 +4444,6 @@ source identity and later drift. Exact `threatModelRef` reading changes no
 active revision. Unsupported legacy controls stay declared for compatibility
 but reject supplied/stored values before model work. Proposals create no
 findings, discovery jobs or accepted context and never complete Scan or Map.
-See [functional evidence](assessments/bounded-cwe-proposals-2026-10-16.md).
 
 ### Bounded source-only deep discovery
 
@@ -4489,7 +4454,6 @@ repairs model output implicitly. Source limits, accepted `scanScopeRef`, frozen
 dispatch. Shared files remain context only. Malformed findings or citations fail
 without import, and detected source drift withholds historical candidates from
 the ledger. Artifacts use separate run paths. Findings remain unverified.
-See the [bounded deep-discovery audit](assessments/bounded-deep-discovery-2026-10-16.md).
 
 The report retains its existing fields. New receipts disclose exact supplied
 sources and roles, limits, context references, raw output, publication state and
@@ -4505,7 +4469,7 @@ with a 64 MiB per-file safety limit. The model still receives only the frozen
 prefixes shown in Replay. Stored observations bind the authenticated original
 snapshot and bytes. If capture cannot establish that binding or exceeds its
 limit, the result retains unpublished candidates and the paid call, with no
-automatic retry. See the [captured-source assessment](assessments/captured-observation-sources-2026-10-16.md).
+automatic retry.
 
 ### Reading an inspected study context
 
@@ -4522,7 +4486,6 @@ Partial source context can be imported as an inactive draft with
 partial catalog coverage and never establishes absence beyond those rows.
 Map selection requires acknowledgment, and Report retains the exact context's
 recorded limitations. Complete-set catalog consumers keep their strict guard.
-See the [partial context contract](assessments/partial-context-map-2026-10-24.md).
 
 Model generation also supports authenticated partial observations when
 `activate=false`. Catalog sources include recorded `snapshotCoverage` within
@@ -4530,7 +4493,7 @@ the existing byte bound. Generated receipts use `status=partial`, retain their
 authentication fields, and stamp verification before persistence. Missing,
 changed or complete replacement catalogs cannot turn those receipts into
 verified coverage. The explicit deterministic fold retains its complete-set
-requirement. See the [generation evidence](assessments/partial-context-generation-2026-10-24.md).
+requirement.
 
 An authenticated partial generation remains readable even when its campaign
 queue entry is failed. Recovery checks the finished typed run, matching tool,
@@ -4544,15 +4507,14 @@ DFD scope actions include direct node, flow and boundary `sourceRefs` and
 structured evidence anchors. Direct file paths appear quoted in element details.
 The canonical final numeric line suffix is separated from the literal filename;
 planning still validates containment and inventory membership before approval.
-These references neither establish source truth nor authorize work. See the
-[partial generation workflow evidence](assessments/generated-partial-context-workflow-2026-10-24.md).
+These references neither establish source truth nor authorize work.
 
 Boundary-context readers show inheritance, an exact override or explicit omission
 and the preparation state before long names, instructions and full receipts.
 `Plan: prepared context recorded` means a retained prepared receipt is readable;
 it is not approval to start work. Changed associations invalidate the prepared
 plan while keeping the investigation allowance. Exact references and source
-identity remain reachable by paging. See the [current boundary-reader evidence](assessments/boundary-context-reading-2026-10-24.md).
+identity remain reachable by paging.
 
 
 Generated boundary context receipts remain attached to the exact selected revision
@@ -4562,8 +4524,7 @@ through the context reader and investigation Report. The additive version-one
 limits, omissions, hashes and line references without duplicating captured source
 text. Unsupported receipts remain unavailable; missing flags and counts remain
 unrecorded. Report details share the receipt presentation, while reader shortcuts
-stay local to the context reader. See the [generated scope workflow](assessments/generated-scope-investigation-2026-10-24.md)
-for sequential native evidence and qualification limits.
+stay local to the context reader.
 
 
 ### Fixed-study jobs and shared accounting
@@ -4573,8 +4534,7 @@ summary and recorded result. Overflow ranges count wrapped rows; paging names
 the pane that owns it. In Navigate, `c` opens exact study jobs while a completed
 result remains unselected. When Resume owns `c`, the displayed reader shortcut
 is `C`. Prompt typing, drafts, pane selection and result disposition survive the
-round trip. Full run references remain in job detail and plain output. See the
-[study layout qualification](assessments/study-reading-layout-2026-10-27.md).
+round trip. Full run references remain in job detail and plain output.
 
 The pending-result footer includes the actual study-reader binding. Compact
 footers keep Escape, interrupt, paging and Jobs visible before secondary actions.
@@ -4583,7 +4543,7 @@ Paging still reaches the full study summary, and background completion yields
 to composer input. Scan result cards name jobs spending, and receipt metrics distinguish `jobs cost`
 from `scan cost`; unavailable and incomplete metering stay qualified. These labels
 describe the recorded Scan work, with shared investigation totals remaining in
-the allowance reader. See the [controls and cost qualification](assessments/study-controls-cost-2026-10-27.md).
+the allowance reader.
 
 The jobs and job-detail readers bind Scan, context, context-matrix, scope and
 Review studies to the exact plan digest retained by bounded campaign history.
@@ -4600,5 +4560,3 @@ still requires approval. Retained source evidence is unnecessary for reading
 recorded charges. Reading this projection never authorizes or starts work.
 Bounded approval-plan reads enforce repository containment and reject symlinks.
 
-See the [fixed-study accounting evidence](assessments/jobs-allowance-2026-10-27.md)
-for buffer, native and accounting qualification limits.
