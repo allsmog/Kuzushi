@@ -362,7 +362,7 @@ function requireExecutableBitRestored(job, name) {
 test("every native-artifact job restores the executable bit before running the CLI", () => {
   const full = workflow("ci-full");
   const consumers = nativeArtifactJobs(full);
-  assert.ok(consumers.length >= 4, "Full CI must still consume the native artifact");
+  assert.ok(consumers.length >= 3, "Full CI must still consume the native artifact");
   for (const [name, job] of consumers) {
     requireExecutableBitRestored(job, name);
     const stripped = structuredClone(job);

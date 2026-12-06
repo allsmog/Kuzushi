@@ -294,8 +294,11 @@ function externalActionPinFailures(workflowName, source) {
     .map((specifier) => `${workflowName} action must use a full commit pin: ${specifier}`);
 }
 
+// Workflows list steps per job; composite actions list them under `runs`.
 function actionUses(source) {
-  return Object.values(parse(source)?.jobs ?? {})
+  const document = parse(source);
+  const compositeSteps = document?.runs?.steps ?? [];
+  return [...Object.values(document?.jobs ?? {}), { steps: compositeSteps }]
     .flatMap((job) => [job.uses, ...(job.steps ?? []).map((step) => step.uses)])
     .filter((specifier) => specifier !== undefined);
 }

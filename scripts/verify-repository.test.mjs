@@ -13,6 +13,7 @@ import {
   validatePnpmPlanScripts,
   verificationExceptions,
   verificationPlan,
+  withoutSkippedSteps,
   workingTreeDirty,
 } from "./verify-repository.mjs";
 
@@ -86,19 +87,47 @@ test("unknown verification modes fail closed", () => {
 });
 
 test("verification arguments enable summary output explicitly", () => {
-  assert.deepEqual(parseArguments([]), { mode: "quick", summary: false, receipt: null });
+  assert.deepEqual(parseArguments([]), {
+    mode: "quick",
+    summary: false,
+    receipt: null,
+    skip: [],
+  });
   assert.deepEqual(parseArguments(["ci", "--summary"]), {
     mode: "ci",
     summary: true,
     receipt: null,
+    skip: [],
   });
   assert.deepEqual(parseArguments(["--receipt", "/tmp/r.json"]), {
     mode: "quick",
     summary: false,
     receipt: "/tmp/r.json",
+    skip: [],
   });
+  assert.deepEqual(parseArguments(["--skip", "cargo-check", "--skip", "biome"]).skip, [
+    "cargo-check",
+    "biome",
+  ]);
   assert.throws(() => parseArguments(["--verbose"]), /unknown verification option/);
   assert.throws(() => parseArguments(["--receipt"]), /--receipt requires a file path/);
+  assert.throws(() => parseArguments(["--skip"]), /--skip requires a step name/);
+  assert.throws(() => parseArguments(["quick", "ci"]), /unexpected verification argument/);
+});
+
+test("a skipped step is disclosed and never verifies as the full plan", () => {
+  const quick = verificationPlan("quick");
+  const reduced = withoutSkippedSteps(quick, ["cargo-check"]);
+
+  assert.ok(!reduced.some(({ name }) => name === "cargo-check"));
+  assert.equal(reduced.length, quick.length - 1);
+  assert.notEqual(planDigest(reduced), planDigest(quick));
+  const omitted = verificationExceptions("quick", reduced).find((entry) =>
+    entry.startsWith("Mode quick did not run:"),
+  );
+  assert.match(omitted, /cargo-check/);
+  assert.deepEqual(withoutSkippedSteps(quick, []), quick);
+  assert.throws(() => withoutSkippedSteps(quick, ["lint"]), /unknown verification step: lint/);
 });
 
 test("plan digest changes when a plan step is weakened", () => {

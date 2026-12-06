@@ -162,6 +162,17 @@ test("all repository workflows use immutable external action refs", () => {
     .filter((name) => /\.ya?ml$/.test(name))
     .map((name) => ({ name, source: workflow(name) }));
   assert.deepEqual(callGraphActionPinFailures(workflows), []);
+  const compositeActions = readdirSync(new URL("../.github/actions/", import.meta.url)).map(
+    (name) => ({ name, source: compositeAction(name) }),
+  );
+  assert.ok(compositeActions.length > 0);
+  assert.deepEqual(callGraphActionPinFailures(compositeActions), []);
+  assert.match(
+    callGraphActionPinFailures([
+      { name: "composite", source: "runs: {using: composite, steps: [{uses: owner/action@v1}]}" },
+    ]).join("\n"),
+    /full commit pin/,
+  );
   assert.deepEqual(actionlintImageFailures(fullCi), []);
   const reference = workflow("kuzushi-reference.yml");
   const unpinnedComment = reference.replace(
@@ -194,6 +205,10 @@ test("all repository workflows use immutable external action refs", () => {
     /full commit pin/,
   );
 });
+
+function compositeAction(name) {
+  return readFileSync(new URL(`../.github/actions/${name}/action.yml`, import.meta.url), "utf8");
+}
 
 function workflow(name) {
   return readFileSync(new URL(`../.github/workflows/${name}`, import.meta.url), "utf8");

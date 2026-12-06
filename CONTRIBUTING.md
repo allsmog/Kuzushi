@@ -25,8 +25,8 @@ Before a release or when reproducing CI end to end, install the pinned
 `cargo-llvm-cov` and `cargo-mutants` versions printed by the commands, then run
 `pnpm verify:ci`. It runs the quick checks plus measured coverage, strict
 Clippy, cargo-deny, full Rust tests, changed-code mutation sampling, native/package
-assembly, and e2e smoke serially. The dedicated Node 22 compatibility lane,
-Linux bubblewrap/AppArmor setup, and artifact transfer are
+assembly, and e2e smoke serially. The Node 22 floor lane (Full CI's
+`verify-pack` job), Linux bubblewrap/AppArmor setup, and artifact transfer are
 matrix/infrastructure checks and remain CI-only; the receipt lists those
 exceptions explicitly.
 

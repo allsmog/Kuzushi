@@ -14,8 +14,8 @@ This page records what the arrangement means for reading a CI result.
 
 | Workflow | Jobs | Runner |
 | --- | --- | --- |
-| `ci.yml` | `quality-gauntlet` (every ready-PR push), `rust-tests` (clippy + `cargo test`, including the tmux BDD journeys, once per ready PR and in the merge queue) | `ubuntu-latest`; `self_hosted: true` opts into the Mac |
-| `ci-full.yml` | `quality-gauntlet`, `rust-core`, `cargo-deny`, `rust-cli`, `coverage`, `mutation`, `node22-compat`, `verify-pack`, `e2e` | `ubuntu-latest`; `self_hosted: true` opts into the Mac |
+| `ci.yml` | `quality-gauntlet` (quick contract + clippy, every ready-PR push), `rust-tests` (`cargo test`, including the tmux BDD journeys, once per ready PR and in the merge queue) | `ubuntu-latest`; `self_hosted: true` opts into the Mac |
+| `ci-full.yml` | `quality-gauntlet`, `rust-core`, `cargo-deny`, `rust-cli`, `coverage`, `mutation`, `verify-pack` (Node 22 floor), `e2e` | `ubuntu-latest`; `self_hosted: true` opts into the Mac |
 | `ci-full.yml` | `windows-compile` | `windows-latest` (hosted) |
 | `release-candidate.yml`, `published-release-smoke.yml` | darwin legs | hosted macOS; `hosted: false` or `KUZUSHI_RELEASE_SELF_HOSTED=true` opts into the Mac |
 | `release-candidate.yml`, `release.yml`, `published-release-smoke.yml` | every other job | hosted |
@@ -61,7 +61,7 @@ Linux run covers that path.
 **The build is a different target.** macOS and `ubuntu-latest` produce
 different `cargo` target directories and different native payloads, so the two
 runners never share a build cache. The native artifact consumed by
-`node22-compat`, `verify-pack`, and `e2e` is named from the producing job's
+`verify-pack`, `e2e`, and `real-semgrep` is named from the producing job's
 host slug (`nativePlatformSlug()` in `scripts/native-runtime-contract.mjs`),
 not a hardcoded `linux-x64`. Linux-specific packaging behaviour is proven by
 the release-candidate workflow, which stays hosted.
