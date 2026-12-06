@@ -57,29 +57,31 @@ highlight = "all"
 workspace-default-features = "allow"
 external-default-features = "allow"
 skip = [
-  # `sha2`/`ring` still use the 0.2 API while `blake3` has moved to 0.3.
-  { crate = "cpufeatures@0.2.17", reason = "sha2 and ring have not converged on cpufeatures 0.3" },
-  # Gimli and kasuari in the Wasmtime 46/Ratatui 0.30 graph still use
-  # hashbrown 0.16 while the primary Cranelift/SQLite graph uses 0.17.
-  { crate = "hashbrown@0.16.1", reason = "Wasmtime 46 and Ratatui 0.30 retain hashbrown 0.16 consumers alongside the 0.17 graph" },
-  # ring, serde-saphyr, and uuid/tempfile require three incompatible getrandom
-  # major APIs. The associated target-support crates follow those APIs.
+  # sha2 0.10 (Wasmtime's hashing generation, see below) still uses the 0.2
+  # API while blake3, sha2 0.11 and curve25519-dalek 5 have moved to 0.3.
+  { crate = "cpufeatures@0.2.17", reason = "sha2 0.10 (via wasmtime 49) has not converged on cpufeatures 0.3" },
+  # gimli (Wasmtime 49), kasuari (Ratatui 0.30) and rsqlite-vfs still use
+  # hashbrown 0.16 while the rest of the graph uses 0.17.
+  { crate = "hashbrown@0.16.1", reason = "Wasmtime 49, Ratatui 0.30 and rsqlite-vfs retain hashbrown 0.16 consumers alongside the 0.17 graph" },
+  # ring, serde-saphyr/jsonschema, and uuid/tempfile require three
+  # incompatible getrandom major APIs. The associated target-support crates
+  # follow those APIs.
   { crate = "getrandom@0.2.17", reason = "ring 0.17 pins getrandom 0.2" },
-  { crate = "getrandom@0.3.4", reason = "serde-saphyr pins getrandom 0.3" },
+  { crate = "getrandom@0.3.4", reason = "serde-saphyr and jsonschema pin getrandom 0.3" },
   { crate = "r-efi@5.3.0", reason = "getrandom 0.3 pins r-efi 5 on UEFI targets" },
   { crate = "wit-bindgen@0.51.0", reason = "getrandom 0.4's WASI 0.3 support pins wit-bindgen 0.51" },
-  # Cucumber 0.23 pulls ref-cast's syn 3 proc macro while the rest of the
-  # workspace proc-macro graph remains on syn 2.
-  { crate = "syn@3.0.3", reason = "cucumber 0.23 reaches syn 3 through ref-cast while product and toolchain macros remain on syn 2" },
-  # wasmtime 47 hashes with the RustCrypto 0.10 generation (cranelift-codegen
+  # The serde, clap, thiserror, async-trait and futures derive macros have
+  # moved to syn 3 while tokio-macros, zerocopy, schemars, strum, Wasmtime's
+  # macros and the cucumber toolchain remain on syn 2.
+  { crate = "syn@3.0.3", reason = "serde/clap/thiserror/async-trait macros use syn 3 while tokio, zerocopy, schemars, strum, wasmtime and cucumber macros remain on syn 2" },
+  # wasmtime 49 hashes with the RustCrypto 0.10 generation (cranelift-codegen
   # and wasmtime-environ both depend on sha2 0.10) while kuzushi-core and
   # kuzushi-mcp-common hash with sha2 0.11. digest/block-buffer/crypto-common
-  # are the transitive tail of that same split, and curve25519-dalek 4 (via
-  # ed25519-dalek 2) reaches digest 0.10 as well. Moving ed25519-dalek to 3
-  # drops that second root but leaves the wasmtime one, so it cannot retire
-  # these skips; they lift when wasmtime/cranelift adopt sha2 0.11.
-  { crate = "sha2@0.10.9", reason = "cranelift-codegen and wasmtime-environ (wasmtime 47) pin sha2 0.10 while Kuzushi hashes with sha2 0.11" },
-  { crate = "digest@0.10.7", reason = "sha2 0.10 and curve25519-dalek 4 pin digest 0.10 while Kuzushi's sha2 0.11 graph uses digest 0.11" },
+  # are the transitive tail of that same split. ed25519-dalek 3 already
+  # reaches digest 0.11 through curve25519-dalek 5, so Wasmtime is the only
+  # remaining root; these skips lift when wasmtime/cranelift adopt sha2 0.11.
+  { crate = "sha2@0.10.9", reason = "cranelift-codegen and wasmtime-environ (wasmtime 49) pin sha2 0.10 while Kuzushi hashes with sha2 0.11" },
+  { crate = "digest@0.10.7", reason = "sha2 0.10 pins digest 0.10 while Kuzushi's sha2 0.11 graph uses digest 0.11" },
   { crate = "block-buffer@0.10.4", reason = "digest 0.10 pins block-buffer 0.10 beside the digest 0.11 graph" },
   { crate = "crypto-common@0.1.7", reason = "digest 0.10 pins crypto-common 0.1 beside the digest 0.11 graph" },
 ]
