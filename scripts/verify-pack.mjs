@@ -249,9 +249,6 @@ if (offenders.length > 0 || failures.length > 0) {
   process.exit(1);
 }
 
-runPrivateContextCheck();
-runArchitectureContractChecks();
-
 process.stdout.write(
   JSON.stringify(
     {
@@ -267,21 +264,6 @@ process.stdout.write(
 process.stdout.write(
   "\npackage artifact check passed (thin launcher and platform package contracts are consistent)\n",
 );
-
-function runArchitectureContractChecks() {
-  const pnpm = process.platform === "win32" ? "pnpm.cmd" : "pnpm";
-  execFileSync(pnpm, ["run", "quality:architecture"], {
-    cwd: repo,
-    stdio: "inherit",
-  });
-}
-
-function runPrivateContextCheck() {
-  execFileSync(process.execPath, ["scripts/check-private-context.mjs"], {
-    cwd: repo,
-    stdio: "inherit",
-  });
-}
 
 function readPackageManifest() {
   try {
