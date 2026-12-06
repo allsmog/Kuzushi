@@ -863,7 +863,7 @@ Before editing docs, public surfaces, registries, or architecture notes, establi
 Trigger:
 
 - Docs/audits mention commands, tools, modules, visible catalog rows, runtime behavior, or public product claims.
-- Work involves `README.md`, `docs/api-compatibility.md`, `RELEASING.md`, module registry, CLI help, or examples.
+- Work involves `README.md`, `docs/api-compatibility.md`, `docs/migrations/`, module registry, CLI help, or examples.
 
 Required proof:
 
@@ -1247,7 +1247,7 @@ node scripts/check-port-contract.mjs
 Do not:
 
 - Claim a command exists because a historical doc says so.
-- Change a public tool name without `RELEASING.md` and compatibility docs.
+- Change a public tool name without a `docs/migrations/` note and compatibility docs.
 - Document `depends_on` or DAG metadata as execution behavior unless the executor consumes it.
 
 ### Template D: Runtime / Model / External CLI Guardrail

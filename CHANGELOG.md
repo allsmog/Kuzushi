@@ -1,7 +1,9 @@
 # Changelog
 
 Notable changes to Kuzushi. Release procedure lives in
-[RELEASING.md](./RELEASING.md); GitHub Releases carry the per-tag commit log.
+[RELEASING.md](./RELEASING.md) and migration notes in
+[docs/migrations/](./docs/migrations/README.md); GitHub Releases carry the
+per-tag commit log.
 
 ## Unreleased
 
@@ -620,8 +622,8 @@ Notable changes to Kuzushi. Release procedure lives in
   findings, not one with `corroboration_count: 15`. The headless `sast:scan`
   count uses the same identity fold as the ledger, SARIF and `--fail-on`, and
   reports `observationsCount` beside it. On OWASP Juice Shop the headless
-  count went from 67 to 130 and now matches the ledger. See RELEASING.md,
-  "Structural producer identity migration".
+  count went from 67 to 130 and now matches the ledger. See
+  [docs/migrations/runtime-and-run-lifecycle.md](./docs/migrations/runtime-and-run-lifecycle.md#structural-producer-identity-migration-unreleased).
 - Every finding-persistence path now commits a typed `FindingDelta`. Before,
   a Scan result card could read `findings +0` after 73 new findings. A run
   that still records no delta is shown as `findings unmeasured`, never as a

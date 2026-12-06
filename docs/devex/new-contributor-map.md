@@ -95,7 +95,7 @@ Persisted finding/run-artifact change:
 Runtime/model change:
 `pnpm quality:model-safety`; run the focused Rust tests named near the changed
 adapter and `pnpm test` when the Node bridge changes; update `AGENTS.md` and
-`RELEASING.md` if semantics change.
+`docs/migrations/` if semantics change.
 
 Node support-layer change:
 `pnpm test`; run `pnpm check` for JavaScript formatting/lint findings.
@@ -113,9 +113,9 @@ Docs/public example change:
 - Does it update mode-parity docs for any intentional asymmetry?
 - Does it include a focused test command in the commit/progress note?
 
-## When To Update Docs / RELEASING
+## When To Update Docs / Migration Notes
 
 Update `README.md` for user-visible workflow changes, `docs/modules.md` for
 module contract changes, `docs/assessments/mode-parity.md` for mode behavior,
-and `RELEASING.md` for breaking changes, persisted format changes, runtime
-model semantics, or removed public commands.
+and a topic file under `docs/migrations/` for breaking changes, persisted format
+changes, runtime model semantics, or removed public commands.

@@ -66,7 +66,7 @@ unqualified. The changed-hot-path action retains its dispatch contract.
 The hidden `threat-leads` family is Labs. Exact build/read dispatch remains
 available for experimental keyword hints. Bounded inventory and source receipts
 do not establish accepted Map, complete coverage or vulnerability validity.
-See the [migration notes](../RELEASING.md#bounded-experimental-threat-to-code-hints).
+See the [migration notes](migrations/context-and-architecture.md#bounded-experimental-threat-to-code-hints).
 
 Optional `shinsa`, `tob`, `vuln-scout` and `prompt-armor` adapters are Labs even
 when their plugin roots are configured. Availability alone does not establish

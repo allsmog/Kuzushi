@@ -642,7 +642,8 @@ replay state. New phase attempts write `phase-attempts.v2.jsonl` alongside the
 same workflow-v1 record shape during that format's compatibility window; both
 ledgers preserve the additive `blocked` outcome for policy refusals.
 Pre-cutover artifacts are left unchanged rather than rewritten in place. See
-[RELEASING.md](./RELEASING.md) for the migration plan.
+the [run-lifecycle migration notes](./docs/migrations/runtime-and-run-lifecycle.md#typed-run-lifecycle-cutover-unreleased)
+for the migration plan.
 
 Current implementation boundaries are documented in
 [docs/modules.md](docs/modules.md),

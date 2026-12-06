@@ -6,7 +6,7 @@ findings picker opens that observation through the shared Review reader.
 Review retains evidence confidence, decisions and source warnings; recurrence
 remains a separate completed-pass count. A missing reference requires a fresh
 read rather than opening the latest fingerprint match. No model request or
-new scan is started. See the [additive output migration](../RELEASING.md#exact-observation-links-in-study-results).
+new scan is started. See the [additive output migration](migrations/scope-studies-and-investigations.md#exact-observation-links-in-study-results).
 
 Normalized native license, dependency-policy and secret findings keep locations
 relative to the explicit workspace, including child-directory scans. Their saved
@@ -17,7 +17,7 @@ aliases. The reported target names the inspected subtree. Raw scanner APIs and
 secret `data.findings` retain engine-relative paths; normalized `coreFindings`,
 ledger locations and exports use workspace paths. Relative inline targets resolve
 inside an explicit workspace. Existing ambiguous child observations require a fresh scan and source
-reassessment; see [the migration note](../RELEASING.md#package-boundaries-and-child-target-source-locations).
+reassessment; see [the migration note](migrations/source-and-dependencies.md#package-boundaries-and-child-target-source-locations).
 
 The three native tools above bind source identity in the selected workspace,
 with child discovery coverage recorded separately. Identity hashing can read
@@ -208,7 +208,7 @@ covers no files. IaC records enabled rule families. Cargo records only the
 selected lockfile and discloses unknown advisory policy, including for completed
 jobs. Comparisons do not infer reassessment from an absent observation under
 unknown policy. Historical path-only receipts remain readable. See the
-[migration notes](../RELEASING.md#direct-scanner-scope-and-file-coverage-unreleased).
+[migration notes](migrations/scanners-and-scan-coverage.md#direct-scanner-scope-and-file-coverage-unreleased).
 
 Failed or skipped work keeps its outcome and cause when the final source check
 fails; the source warning is separate. Source-check status does not establish
@@ -216,35 +216,35 @@ successful analysis or coverage. Direct Cargo advisory and IaC scans commit
 only after that check has settled. When a typed coverage receipt is unavailable,
 Scan and Report label scope `not recorded` instead of inferring it from the
 workspace. See the
-[source-bound outcome notes](../RELEASING.md#source-bound-outcomes-and-direct-scan-settlement-unreleased).
+[source-bound outcome notes](migrations/scanners-and-scan-coverage.md#source-bound-outcomes-and-direct-scan-settlement-unreleased).
 
 Direct Semgrep commits findings after final source verification. Changed source
 keeps the run partial in both the tool result and ledger, including empty runs;
 retained observations stay tied to the captured source. Direct license Scan
 receipts list their successfully published `findings.json` snapshot in the
 existing artifact delta, including an explicit empty snapshot. See the
-[direct scanner notes](../RELEASING.md#direct-scanner-settlement-and-observation-artifacts-unreleased).
+[direct scanner notes](migrations/scanners-and-scan-coverage.md#direct-scanner-settlement-and-observation-artifacts-unreleased).
 
 SAST publishes its Scan coverage after final source verification. A source
 mismatch retains partial work, the captured source identity and earlier review
 decisions. Partial work cannot establish covered absence. Scan output, stored
 run status and the Scan receipt agree; completed engine work remains recorded
 separately. See the
-[settlement notes](../RELEASING.md#scan-coverage-after-source-verification-unreleased).
+[settlement notes](migrations/scanners-and-scan-coverage.md#scan-coverage-after-source-verification-unreleased).
 
 License comparisons distinguish enabled checks from later disabled policy.
 Direct `license-scan:scan` and SAST license work record enabled `ruleIds` in
 their Scan coverage. A disabled or unrecorded license check is not reassessed;
 covered absence preserves the earlier signal and human review. Source changes
 during a direct scan retain partial results. This uses the existing result and
-Scan receipt paths. See the [migration notes](../RELEASING.md#license-rules-in-scan-coverage-unreleased).
+Scan receipt paths. See the [migration notes](migrations/scanners-and-scan-coverage.md#license-rules-in-scan-coverage-unreleased).
 
 Deep worklist ranking is explicit and bounded. `worklist:rank` with `deep=true`
 uses one repository inventory and finite source prefixes, without model work,
 graph builds or scan jobs. Partial contributors stay partial. After restart,
 `worklist` can read the saved result with an unverified-current-source notice;
 `runs` provides its receipts. See the
-[compatibility notes](../RELEASING.md#bounded-deep-ranking-and-saved-worklists).
+[compatibility notes](migrations/scanners-and-scan-coverage.md#bounded-deep-ranking-and-saved-worklists).
 
 Retained threat-to-code hints are experimental and auxiliary. They use the shared
 bounded inventory, bounded file prefixes and the consumed legacy context hash.
@@ -253,20 +253,20 @@ or establish finding verdicts. Derived context has bounded references, text
 prefixes and retained card bytes. Missing or stale Markdown is disclosed; the
 build option `repairSummary=true` regenerates it from saved JSON without a
 rescan or a model call. See the
-[migration notes](../RELEASING.md#bounded-experimental-threat-to-code-hints).
+[migration notes](migrations/context-and-architecture.md#bounded-experimental-threat-to-code-hints).
 
 Internal class selection is input-aware. Supplied `cwes` or `cwe` values use no
 model; omission requires an approved Scope allowance and selected model.
 `pipeline:task-selector` and `pipeline:taint-cwe-select` produce auxiliary
 planning results without completing Scan. The class result displays identifiers,
 names and reasons. See the
-[migration notes](../RELEASING.md#internal-source-class-selection).
+[migration notes](migrations/source-and-dependencies.md#internal-source-class-selection).
 
 Optional assessment adapters stay Labs when configured. The four model-backed
 Shinsa assessment actions now declare Discovery allowance in the shared tool
 schema; explicit artifact-write consent does not approve provider calls.
 Their model request uses bounded supplied snippets and no agent tools.
-See [the migration notes](../RELEASING.md#optional-assessment-allowances-and-discovery-tiers).
+See [the migration notes](migrations/scope-studies-and-investigations.md#optional-assessment-allowances-and-discovery-tiers).
 
 
 Goal relevance is an explicit operator assessment, separate from finding
@@ -427,7 +427,7 @@ exit 4; aggregate spending remains incomplete. Inspect a known ID outside the
 browse subset with
 `kuzushi run campaign:status --target <repository> --option campaignId=<id>`
 or the shell's `campaign <id>`. The saved plan, queue, original source and approval remain
-unchanged. See the [reader migration](../RELEASING.md#bounded-campaign-history-readers).
+unchanged. See the [reader migration](migrations/scope-studies-and-investigations.md#bounded-campaign-history-readers).
 
 Terminal history loads through the existing two-slot background reader pool.
 Newer requests cancel earlier reads, and an unscheduled refresh keeps only the
@@ -571,7 +571,8 @@ and disclose coverage limits. Neither absence nor a stored decision proves a
 fix or permission to reuse a verdict at another revision. Review shows the
 decision's original source and requires reassessment when recorded source
 changes. CLI JSON adds versioned neutral observation fields while retaining
-explicitly labeled legacy counters; migration details are in RELEASING.md.
+explicitly labeled legacy counters; migration details are in the
+[migration notes](migrations/README.md).
 
 Guided Scan uses the finite-study surface: `plan scan` opens it directly, and
 `scan` opens it when no completed or pending Scan result needs reading. The
@@ -694,7 +695,7 @@ document annotations and additive `data.spdxExport` diagnostics. The canonical
 components and raw dependency graph remain intact. Export timestamps and a
 fresh namespace identify the document, not authenticated repository freshness.
 Consumers must join actual package identifiers rather than reconstructing them.
-See [the compatibility notes](../RELEASING.md#source-qualified-spdx-package-references).
+See [the compatibility notes](migrations/source-and-dependencies.md#source-qualified-spdx-package-references).
 Both formats now consume one source-qualified export graph. CycloneDX `bom-ref`
 values identify recorded components independently of their package URLs;
 consumers must join actual reference values. Its additive `data.cycloneDxExport`
@@ -702,7 +703,7 @@ and standalone metadata preserve omissions. Dependency compositions are
 `incomplete` when observed links cannot be mapped and `unknown` otherwise.
 Missing outgoing evidence does not establish a dependency-free component.
 Fresh serial numbers identify generated documents, not source revisions. See
-[the CycloneDX compatibility notes](../RELEASING.md#source-qualified-cyclonedx-references).
+[the CycloneDX compatibility notes](migrations/source-and-dependencies.md#source-qualified-cyclonedx-references).
 The `context:build` DAG dependency is display metadata; shared dispatch does
 not require a prior context snapshot. The selected target is the inventory
 root. This adapter does not accept an exact-file discovery scope.
@@ -836,7 +837,7 @@ already tracked bytes without changing membership does not invalidate equivalent
 inventory. Legacy records remain readable but show `MEMBERSHIP UNBOUND` until
 the operator explicitly builds and accepts a new draft. A new study must then
 receive its own approval. No discovery jobs or provider capacity are granted by
-this migration. See [RELEASING.md](../RELEASING.md) for reader compatibility.
+this migration. See the [migration notes](migrations/README.md) for reader compatibility.
 
 Shared `findings:list` pages and the full shell Review reader use one SQLite
 snapshot for their related ledger queries. Page rows, aliases, decisions,
@@ -1029,7 +1030,7 @@ instead of becoming the bundled systems engine. Use an explicitly planned exact
 tool for a standalone action. Canonical legacy systems-bundle requests retain
 their identity and are not silently replaced with a source-only engine. The
 trigger-generation stages are excluded from this investigation; they were not
-executed or qualified. See [migration notes](../RELEASING.md).
+executed or qualified. See [migration notes](migrations/README.md).
 
 ### Evidence paths and finding queries
 
@@ -1161,7 +1162,7 @@ and `A` opens pair review. Choosing a decision opens the reason editor, then
 Enter previews the exact confirmation. Only the final Enter records the batch.
 During pair review, `[` and `]` select an endpoint and Enter opens its recorded
 finding generation. `G` returns to the same pair, side, scroll and captured set.
-See the batch-reader upgrade contract in [RELEASING.md](../RELEASING.md).
+See the [batch-reader upgrade contract](migrations/phase-result-descriptors.md#atomic-relationship-review-batches).
 `triage:dedupe` proposes links
 under the selected model and allowance. It does not change identities or mark
 duplicates false positive by default. `dryRun` writes no proposal;
@@ -1236,7 +1237,7 @@ Report and TUI origin labels share `FindingEvidence::origin_class()`. Generic
 fields are present. Both stay excluded from observed-code and capture counts.
 Export summaries expose the separate `reasoningAssertionCount`; a reasoning-only
 record uses state `reasoning_assertion`. Existing findings and human decisions
-stay intact. See [the migration notes](../RELEASING.md#evidence-origin-classification-in-reports)
+stay intact. See [the migration notes](migrations/findings-and-review.md#evidence-origin-classification-in-reports)
 for CSV ordering, SARIF, bundle manifests and Rust struct construction.
 
 `workspace:export-findings` accepts optional `campaignId` (`campaign_id` alias).
@@ -1271,7 +1272,7 @@ separate from the optional `scan` engine receipt: a canceled run may have no
 engine outcome. Report preserves that cancellation without repairing metadata,
 inventing coverage or interpreting status from a run name. Missing metadata
 remains unrecorded. Existing exports retain their original contents; re-export
-to obtain recorded statuses. See [the migration notes](../RELEASING.md#recorded-execution-status-in-investigation-reports)
+to obtain recorded statuses. See [the migration notes](migrations/scope-studies-and-investigations.md#recorded-execution-status-in-investigation-reports)
 for the additive JSON field and public Rust struct construction.
 
 Investigation receipts also expose optional `scanSelection` records from the
@@ -1282,7 +1283,7 @@ reports do not replace differing values with the baseline. Missing parameters
 and explicit nulls stay distinct. Current tool settings are never substituted.
 Requested rule sources establish neither their historical contents nor the
 full enabled-rule policy. Actual engine outcomes remain in attempt receipts.
-See [the additive migration](../RELEASING.md#recorded-scan-settings-in-investigation-reports).
+See [the additive migration](migrations/scope-studies-and-investigations.md#recorded-scan-settings-in-investigation-reports).
 
 Setup context drafts resolve supplied options through the registry's descriptor
 validation, including canonical aliases, stored precedence and workspace policy checks.
@@ -1655,7 +1656,9 @@ the exact generation as `provenance.observationSource`, and distinct relationshi
 endpoint generations as `provenance.relationshipSources`. Older endpoints remain
 available after all current findings are observed again. These endpoint sources
 are not the complete raw observation log. JSON/JSONL, SARIF, CSV and Markdown
-bundles carry these references. See `RELEASING.md` for additive format fields,
+bundles carry these references. See the
+[migration notes](migrations/source-and-dependencies.md#native-observation-sources-and-exported-revisions)
+for additive format fields,
 CSV column order and Rust struct-literal migrations. A source reference records
 where an observation came from; it does not determine current applicability or
 whether a finding was fixed.
@@ -1791,7 +1794,7 @@ Resumable tool loops journal intent before a handler runs and refuse to replay a
 unresolved intent automatically. Checkpoint IO/size/ownership failures are errors;
 known paid work remains recorded even when a later turn fails. Module authors must
 not interpret unresolved spend as zero or an inconclusive static review as an
-empirical proof. See [migration notes](../RELEASING.md#audit-remediation-compatibility).
+empirical proof. See [migration notes](migrations/export-compatibility.md#audit-remediation-compatibility).
 
 Loop and stage checkpoint codecs enforce 512 records, 1 MiB per encoded record,
 8 MiB in total and the JSON nesting limit. Stage payload writers use the same
@@ -1817,7 +1820,8 @@ Use these in descending order when documentation and code disagree:
 4. `examples/kwp/agentic-fuzz/` for an executable local-worker example.
 
 Changing a public schema or persisted `.kuzushi` contract requires a migration
-section in `RELEASING.md`, documentation, and focused compatibility tests.
+note under [`docs/migrations/`](migrations/README.md), documentation, and focused
+compatibility tests.
 
 ## Rust built-ins
 
@@ -3005,7 +3009,7 @@ provider receipt. Incomplete metering uses `observedCostUsd` together with
 `providerSpendUnresolved: true`, mirrored in the envelope and object-shaped
 `data`. Zero dollars alone does not establish whether a model call occurred.
 The retired Trace-only `costUsdExact` field is no longer emitted; see the
-migration note in `RELEASING.md`.
+[migration note](migrations/runtime-and-run-lifecycle.md#trace-cost-result-migration).
 
 After successful terminal persistence, the shell refreshes the Trace reader
 from that verified history while the same target is active. The immediate
@@ -3056,8 +3060,8 @@ workflow persistence and recovery recognize the built-in opt-outs: a Trace run
 cannot replace a pending verification or be accepted as a proof set. Existing
 Trace run artifacts and raw workflow events remain available as history; they
 are excluded from active phase selection. Unknown historical tool identities
-retain the existing checks and are never silently removed. See `RELEASING.md`
-for the Rust descriptor migration.
+retain the existing checks and are never silently removed. See the
+[Rust descriptor migration](migrations/phase-result-descriptors.md#phase-result-descriptor-migration).
 
 Revision comparison reads the complete recorded Git SHA and available indexed
 content hashes from run artifacts. CLI JSON adds `baseSource`, `compareSource`
@@ -3123,7 +3127,8 @@ stability. Different run-scoped snapshot ids alone are insufficient. The legacy
 change, so false must not be interpreted as unchanged or fixed. The basis follows
 the exported verdict's recorded watermark. Markdown names these limitations;
 events and CSV columns are unchanged. Source-qualified fix assessment remains
-unfinished. Public read helpers are described in [RELEASING.md](../RELEASING.md).
+unfinished. Public read helpers are described in the
+[migration notes](migrations/README.md).
 
 Review completion now separates a recorded verdict from applicability to later
 observations. Event sequence chooses the governing decision; legacy records use
@@ -4172,7 +4177,7 @@ trimming or case folding. Ordinary producer fingerprints remain stable; new keys
 encode paths affected by legacy normalization and escape their reserved encoding
 prefix. Existing observations, identities and decisions remain unchanged. New
 observations for an affected path can receive a different identity; no historical
-verdict should be transferred automatically. See the [migration notes](../RELEASING.md#literal-finding-paths-and-context-matrix-evidence).
+verdict should be transferred automatically. See the [migration notes](migrations/findings-and-review.md#literal-finding-paths-and-context-matrix-evidence).
 
 The context matrix result reader presents all observation summaries and locations
 before exact case/context/source and observation receipts. Paging follows actual
