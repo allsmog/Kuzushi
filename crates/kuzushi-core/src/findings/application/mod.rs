@@ -9,6 +9,7 @@ mod goal_review;
 pub(crate) use goal_review::read_goals;
 pub use goal_review::{FindingGoalPage, FindingGoalRow};
 mod batch_occurrence;
+mod contestation_prompt;
 mod context_matrix_occurrence;
 mod scope_study_occurrence;
 pub use context_matrix_occurrence::{
@@ -52,6 +53,10 @@ pub use batch_occurrence::{
     derive_batch_gate_binding, derive_batch_occurrence_report,
     derive_batch_occurrence_report_for_controller, finding_projection_key, BatchOccurrenceReport,
     BatchOccurrenceRow, BatchReceiptPending, BatchTrialReport, IdentityFoldPolicy,
+};
+pub use contestation_prompt::{
+    format_repository_contestations_for_prompt, load_repository_contestations_prompt_block,
+    CONTESTATION_PROMPT_HEADER,
 };
 pub use cross_tool_clusters::{
     derive_cross_tool_cluster_report, CrossToolCandidateCluster, CrossToolClusterBasis,

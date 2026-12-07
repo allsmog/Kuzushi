@@ -6,6 +6,7 @@ mod goal_relevance;
 pub(crate) use goal_relevance::GOAL_RELEVANCE_SUBJECT;
 pub use goal_relevance::{FindingGoalAssessment, FindingGoalBasis, GoalRelevance};
 mod confidence_band;
+mod contestation;
 mod dedupe_input;
 mod deterministic_scanners;
 pub(crate) use dedupe_input::{DedupeLedgerLimits, DedupeLedgerRead};
@@ -43,6 +44,11 @@ mod triage_outcome;
 mod triage_state;
 
 pub use confidence_band::ConfidenceBand;
+pub use contestation::{
+    ContestationReason, ContestationRecord, ContestationScope, CONTESTATION_MAX_FILE_PATH_CHARS,
+    CONTESTATION_MAX_FINGERPRINT_CHARS, CONTESTATION_MAX_ID_CHARS, CONTESTATION_MAX_NOTE_CHARS,
+    CONTESTATION_SCHEMA_VERSION,
+};
 pub(crate) use deterministic_scanners::{
     all_components_deterministic, is_deterministic_scanner, tool_components,
 };
