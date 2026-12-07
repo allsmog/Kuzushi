@@ -277,10 +277,9 @@ gate.
     `internal-investigation-tools.json` (~52) cite deleted dated assessments
     and contain `/private/tmp` paths; they are `include_str!` fixtures, so
     edit them together with `audit_matrix_contract_tests.rs`.
-- [ ] Mention `default-members` (plain `cargo build`/`test` skip
+- [x] Mention `default-members` (plain `cargo build`/`test` skip
       `kuzushi-bdd-tui` and `kuzushi-eval`) in `CONTRIBUTING.md` or
-      `docs/build-disk.md`, and that cargo-hakari is the remaining fix for
-      per-crate feature splits.
+      `docs/build-disk.md`, and document `cargo-hakari` feature unification.
 - [ ] Turn the plain-text `lean-out.md` cell in `docs/migrations/README.md`
       into a link, and keep [README.md](README.md) current as docs are deleted.
 - [ ] Optional gate: require every `docs/**/*.md` to be listed in the docs
@@ -302,10 +301,5 @@ gate.
 - Purge the deleted sensitive files from git history (`findings/**`,
   `reports/chromium-kuzushi-hunt-log.md`, `docs/fable-audit-prompts.md`, and
   earlier versions of the scrubbed files). Removing them from the tree does not
-  remove them from history.
-- Neutralize repository-local `diff.external`, `textconv`, and clean/smudge
-  filters in the hardened git builder (changes `git diff`/`git status` output).
-- Adopt cargo-hakari to unify the remaining per-crate dependency features.
-- Move release workflows from Node 22 to the `.nvmrc` Node (changes the npm
-  that packs and publishes).
-- Replace lint-staged with `biome check --staged` (changes contributor hooks).
+  remove them from history. Run this in a serialized post-merge maintenance
+  window after PR #399 merges.
