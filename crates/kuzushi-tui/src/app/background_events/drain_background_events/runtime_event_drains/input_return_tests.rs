@@ -138,3 +138,58 @@ fn background_completion_with_paused_choices_never_steals_focus() {
     assert_eq!(app.shell_view(), ShellView::Report);
     assert_eq!((app.input(), app.cursor()), ("newer draft", 2));
 }
+
+fn workbench_result_ready_app() -> (tempfile::TempDir, ShellApp) {
+    let target = tempfile::tempdir().unwrap();
+    let workspace_target = kuzushi_core::WorkspaceTarget::new(target.path()).unwrap();
+    let mut app = ShellApp::new(V2Config::default(), Some(&workspace_target));
+    let snapshot = kuzushi_core::workflow_attempts::PhaseTargetSnapshot::capture(target.path());
+    let completed = kuzushi_core::workflow_attempts::PhaseAttemptCompleted::new(
+        WorkflowPhase::Scan,
+        vec!["workbench-scan-result".into()],
+        snapshot.clone(),
+        kuzushi_core::workflow_attempts::PhaseAttemptOutcome::Completed,
+    );
+    let ledger = kuzushi_core::workflow_attempts::PhaseAttemptLedger::from_events(vec![
+        kuzushi_core::workflow_attempts::PhaseAttemptEvent::PhaseAttemptCompleted(completed),
+    ])
+    .unwrap();
+    app.engagement
+        .set_phase_attempt_projection_health(Some(snapshot), ledger, false);
+    app.router
+        .workbench_mut()
+        .set_page(Some(WorkbenchPage::Scan));
+    let mut session =
+        ActivitySession::new("workbench-scan-result").with_run_focus_origin(RunFocusOrigin {
+            view: ShellView::Workbench,
+            input_mode: InputMode::Prompt,
+            auto_return: true,
+        });
+    session.mark_run_focus_terminal_pending("completed");
+    app.set_activity(Some(session));
+    app.set_shell_view(ShellView::Activity);
+    app.set_input_mode(InputMode::Prompt);
+    (target, app)
+}
+
+#[test]
+fn workbench_prompt_launch_arms_navigate_when_result_card_opens() {
+    let (_target, mut app) = workbench_result_ready_app();
+
+    assert!(app.finalize_run_focus_if_idle());
+    assert_eq!(app.shell_view(), ShellView::Workbench);
+    assert!(app.phase_result_is_open());
+    assert_eq!(app.input_mode(), InputMode::Navigate);
+    assert!(app.phase_result_keys_are_available());
+}
+
+#[test]
+fn workbench_prompt_launch_preserves_in_flight_draft_even_when_result_card_opens() {
+    let (_target, mut app) = workbench_result_ready_app();
+    app.set_input("keep draft");
+
+    assert!(app.finalize_run_focus_if_idle());
+    assert_eq!(app.shell_view(), ShellView::Workbench);
+    assert_eq!(app.input_mode(), InputMode::Prompt);
+    assert_eq!(app.input(), "keep draft");
+}

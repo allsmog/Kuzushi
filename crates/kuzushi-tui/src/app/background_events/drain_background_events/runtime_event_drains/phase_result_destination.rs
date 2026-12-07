@@ -19,6 +19,9 @@ impl ShellApp {
         if let Some(page) = pending_viz {
             self.open_deferred_viz_page(page);
         }
+        if self.phase_result_is_open() {
+            self.arm_presented_result_card();
+        }
     }
 
     fn present_context_map_result(&mut self, origin: Option<RunFocusOrigin>) -> bool {

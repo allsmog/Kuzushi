@@ -54,12 +54,13 @@ keys `1..5`, `n`/`N` to cycle). The decks below are the operator surfaces
 added around that spine. Global navigation: `j/k/↑/↓` move, `g/G` ends,
 `Tab`/`[`/`]` cycle panes, `Z` zoom pane, `Esc` back.
 
-After a foreground Map run started from Setup completes, Kuzushi opens its
-recorded Map result. Press `Esc` to enter Navigate mode, then `u` (**Use map**)
-to accept it, or inspect the result before deciding. Showing the result does
-not accept it or start Scan. A result whose recorded source identity is missing
-or no longer current stays available for inspection and asks you to run Map
-again; it cannot advance the workflow.
+After a foreground Map or Scan run completes and opens its recorded result card,
+Kuzushi automatically enters Navigate mode (whenever your prompt is empty) so
+`u` (**Use map**) or `n` (**Use & Review**) works on the first keypress. If you
+have an unsent draft in the prompt, press `Esc` first to switch to Navigate
+mode. Showing the result does not accept it or start Scan. A result whose
+recorded source identity is missing or no longer current stays available for
+inspection and asks you to run Map again; it cannot advance the workflow.
 Backgrounding with `b` returns to the launch view; background completion leaves
 your current view in place. `/setup` reopens the Map configuration explicitly.
 
