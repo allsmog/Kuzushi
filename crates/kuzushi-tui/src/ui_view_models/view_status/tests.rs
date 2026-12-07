@@ -9,15 +9,6 @@ fn view_status_defaults_to_modules_catalog() {
 }
 
 #[test]
-fn view_status_uses_focused_module_for_module_views() {
-    let mut app = ShellApp::new(V2Config::default(), None);
-    app.set_focused_module(Some("semgrep".to_string()));
-
-    app.set_shell_view(ShellView::Module);
-    assert_eq!(view_status_segment(&app), "semgrep");
-}
-
-#[test]
 fn view_status_reflects_actual_view_before_focused_module() {
     let mut app = ShellApp::new(V2Config::default(), None);
     app.set_focused_module(Some("semgrep".to_string()));

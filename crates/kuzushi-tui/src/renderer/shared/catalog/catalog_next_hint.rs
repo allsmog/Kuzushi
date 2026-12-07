@@ -33,22 +33,3 @@ pub(crate) fn catalog_module_row(
         Span::styled(pad(description, description_width), theme::muted()),
     ])
 }
-
-pub(crate) fn tool_console_row(
-    name: &str,
-    status: &str,
-    description: &str,
-    width: u16,
-) -> Line<'static> {
-    let name_width = if width < 80 { 22 } else { 30 };
-    let used = 4 + name_width + status.len() + 6;
-    Line::from(vec![
-        Span::styled(" ⏵ ", theme::subtle()),
-        Span::styled(pad(name, name_width), theme::accent()),
-        Span::styled(format!(" {status} "), theme::muted()),
-        Span::styled(
-            fit(description, (width as usize).saturating_sub(used).max(12)),
-            theme::primary(),
-        ),
-    ])
-}

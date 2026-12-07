@@ -10,12 +10,12 @@ fn routing_mode_defaults_to_shell() {
 }
 
 #[test]
-fn catalog_routing_ignores_stale_module_focus_but_module_view_reports_it() {
+fn catalog_routing_ignores_stale_module_focus_but_tools_view_reports_it() {
     let mut app = ShellApp::new(V2Config::default(), None);
     app.set_focused_module(Some("sast".to_string()));
 
     assert_eq!(routing_mode(&app), RoutingMode::Shell);
-    app.set_shell_view(ShellView::Module);
+    app.set_shell_view(ShellView::Tools);
     assert_eq!(routing_mode(&app), RoutingMode::Module);
 }
 

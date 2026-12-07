@@ -309,7 +309,6 @@ const SCROLLABLE_SHELL_VIEWS: &[ShellView] = &[
     ShellView::Lessons,
     ShellView::Catalog,
     ShellView::Help,
-    ShellView::Module,
     ShellView::Quickstart,
     ShellView::Logs,
     ShellView::Config,

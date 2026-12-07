@@ -50,15 +50,6 @@ pub struct WorkspaceView {
     pub status: String,
 }
 
-#[derive(Debug, Clone, Default, PartialEq)]
-pub struct ReconSnapshot {
-    pub hosts: Vec<ReconHost>,
-    pub services: Vec<ReconService>,
-    pub notes: Vec<ReconNote>,
-    pub last_tool: Option<String>,
-    pub last_target: Option<String>,
-}
-
 #[derive(Debug, Clone, Default)]
 pub struct PwnView {
     pub target: Option<PathBuf>,
@@ -88,7 +79,6 @@ pub enum ShellView {
     Home,
     Catalog,
     Recommend,
-    Module,
     /// Canonical phase-native cockpit for Map, Scan, Review, Prove, and Fix. The
     /// active page owns a screen composition of semantic surfaces while DFD,
     /// terrain, heatmap, attack tree, replay, chains, and trace open as

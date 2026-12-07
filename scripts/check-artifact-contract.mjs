@@ -90,8 +90,6 @@ const manifestContractGuardrailLabels = [
   "TUI workspace findings DB fallback must use findings_db_relative_path",
   "TUI findings empty state must use findings_db_relative_path",
   "TUI findings empty state must not hardcode .kuzushi/v3/index.sqlite3",
-  "TUI module playbook findings DB label must use findings_db_relative_path",
-  "TUI module playbook findings DB label must not hardcode .kuzushi/v3/index.sqlite3",
   "Carlini attachment renderer must read the shared attachment store",
   "Carlini attachment renderer must accept product and compatibility attachment modules",
   "Carlini attachment renderer must resolve attachments through WorkspaceTarget",

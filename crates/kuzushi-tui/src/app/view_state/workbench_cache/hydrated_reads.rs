@@ -341,22 +341,6 @@ impl WorkbenchCache {
         )
     }
 
-    pub(crate) fn cached_directory_listing(
-        &self,
-        target: &Path,
-        path: &Path,
-    ) -> ViewDataState<DirectoryListingState> {
-        if let Some(cache) = self.directory_listings.get(path) {
-            return ViewDataState::Ready(cache.state.clone());
-        }
-        self.loading_state(
-            target,
-            &ViewHydrationKey::DirectoryListing {
-                path: path.to_path_buf(),
-            },
-        )
-    }
-
     pub(crate) fn cached_prompt_override_hash(
         &self,
         target: &Path,

@@ -123,7 +123,7 @@ fn decision_conflicts_and_pending_cancellation_stay_in_the_status_model() {
 #[test]
 fn other_shell_surfaces_keep_their_existing_routing_and_diagnostic_contract() {
     let (_root, mut app) = app();
-    for view in [ShellView::Module, ShellView::Logs, ShellView::Config] {
+    for view in [ShellView::Tools, ShellView::Logs, ShellView::Config] {
         app.set_shell_view(view);
         assert!(full_segments(&app).is_none());
         assert!(compact_segments(&app, false).is_none());

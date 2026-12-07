@@ -222,9 +222,6 @@ pub(super) fn missing_value(key: &ViewHydrationKey) -> ViewHydrationValue {
             ViewHydrationValue::JsonFile(JsonFileHydration::state(JsonFileState::Missing))
         }
         ViewHydrationKey::PathState { .. } => ViewHydrationValue::PathState(PathState::Missing),
-        ViewHydrationKey::DirectoryListing { .. } => {
-            ViewHydrationValue::DirectoryListing(DirectoryListingState::Missing)
-        }
         ViewHydrationKey::PromptOverrideHash { .. } => {
             ViewHydrationValue::PromptOverrideHash(Ok(None))
         }
@@ -266,7 +263,6 @@ fn cold_artifact_backed_views_do_not_touch_the_reader_during_render() {
     for view in [
         ShellView::Home,
         ShellView::Recommend,
-        ShellView::Module,
         ShellView::Workbench,
         ShellView::Tune,
         ShellView::Threat,

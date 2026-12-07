@@ -96,7 +96,6 @@ mod keymap;
 mod knowledge_base;
 mod live_activity;
 mod model_failure;
-mod module_detail;
 pub(crate) use model_failure::model_failure_text;
 mod options;
 mod patch_review;
@@ -111,7 +110,6 @@ mod prompt_tuning;
 mod pwn;
 mod quit_confirm;
 mod rail;
-mod recent_module_activity;
 mod recommendation;
 mod report_preview;
 mod retry_card;
@@ -269,9 +267,6 @@ pub(crate) use live_activity::{
     plain_live_activity_model, plain_run_projection_model, PlainLiveActivityModel,
     PlainRunProjectionModel,
 };
-pub(crate) use module_detail::{
-    focused_module_detail_model, module_detail_model, ModuleDetailModel, ModuleKeyValueSection,
-};
 pub(crate) use options::{
     option_display_name, options_model, options_tool_description, plain_options_model, OptionsBody,
     OptionsModel, OptionsSummaryRow, OptionsTable, OptionsTableRow, PlainOptionRow,
@@ -323,10 +318,6 @@ pub(crate) use pwn::{
 };
 pub(crate) use quit_confirm::{has_volatile_session_state, quit_confirm_model, QuitConfirmModel};
 pub(crate) use rail::{rail_sections, RailSection};
-pub(crate) use recent_module_activity::{
-    recent_module_activity_model, ModuleActivityKind, ModuleActivityModel, ModuleActivityRow,
-    ModuleActivityTone,
-};
 pub(crate) use recommendation::{
     recommendation_artifact_needs_refresh, recommendation_components, recommendation_model,
     recommendation_run_id, ComponentRecommendationRow, RecommendationModel, RecommendationRow,
@@ -457,6 +448,6 @@ pub(crate) use workspace::{
 };
 
 pub use crate::{
-    ActivityRouteState, ActivitySession, OptionsFilter, OptionsView, PaneFocus, ReconSnapshot,
-    ScanPanelState, ShellView, ThreatView,
+    ActivityRouteState, ActivitySession, OptionsFilter, OptionsView, PaneFocus, ScanPanelState,
+    ShellView, ThreatView,
 };

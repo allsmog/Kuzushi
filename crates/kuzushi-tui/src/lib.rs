@@ -29,8 +29,8 @@ pub mod ui_views;
 pub use app::{
     run_shell, run_shell_with_context, run_shell_with_context_and_config_diagnostics,
     run_shell_with_plain, ActivityRouteState, ActivitySession, ChatTurn, InputMode, OptionsFilter,
-    OptionsView, PaneFocus, ReconSnapshot, ScanPanelState, ShellApp, ShellLaunchContext,
-    ShellTargetSource, ShellView, ThreadContextKey, ThreatView,
+    OptionsView, PaneFocus, ScanPanelState, ShellApp, ShellLaunchContext, ShellTargetSource,
+    ShellView, ThreadContextKey, ThreatView,
 };
 pub(crate) use app::{
     BootSplashCheck, BootSplashCheckState, KeymapBindingRow, KeymapSection, QuitConfirmSection,
@@ -41,5 +41,4 @@ pub use build_provenance::{
     BuildProvenance,
 };
 pub use commands::{parse_command, AskAttachment, AskRequest, ShellCommand};
-pub use kuzushi_core::ScanProgress;
 pub use renderer::{render_app, render_plain_app};

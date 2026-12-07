@@ -141,29 +141,6 @@ fn shell_construction_leaves_run_history_for_async_hydration() {
     assert_eq!(state, ViewDataState::NotRequested);
 }
 
-#[cfg(unix)]
-#[test]
-fn directory_hydration_rejects_symlinked_prompt_roots() {
-    use std::os::unix::fs::symlink;
-
-    let target = tempfile::tempdir().unwrap();
-    let outside = tempfile::tempdir().unwrap();
-    std::fs::write(outside.path().join("secret.md"), "secret").unwrap();
-    let prompts = target.path().join(".kuzushi/prompts");
-    std::fs::create_dir_all(&prompts).unwrap();
-    let prompt_root = prompts.join("sast");
-    symlink(outside.path(), &prompt_root).unwrap();
-    let value = FsViewArtifactReader.read(
-        target.path(),
-        &ViewHydrationKey::DirectoryListing { path: prompt_root },
-    );
-
-    assert!(matches!(
-        value,
-        ViewHydrationValue::DirectoryListing(DirectoryListingState::Unreadable)
-    ));
-}
-
 #[test]
 fn scanned_snippet_hydration_slices_the_observation_blob_window() {
     let target = tempfile::tempdir().unwrap();

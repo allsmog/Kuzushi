@@ -637,7 +637,6 @@ fn every_shell_view_produces_non_empty_plain_output() {
         ("home", ShellView::Home, None, None),
         ("catalog", ShellView::Catalog, None, None),
         ("recommend", ShellView::Recommend, None, None),
-        ("module", ShellView::Module, None, None),
         ("workbench", ShellView::Workbench, None, None),
         ("tune", ShellView::Tune, None, None),
         (

@@ -12,7 +12,6 @@ fn primary_view_status(app: &ShellApp) -> Option<String> {
         ShellView::Home => Some("home".to_string()),
         ShellView::Catalog => Some("capabilities".to_string()),
         ShellView::Recommend => Some("recommend".to_string()),
-        ShellView::Module => Some(focused_or_default(app, "module")),
         ShellView::Workbench => Some("workbench".to_string()),
         ShellView::Setup => Some(setup_view_status(app)),
         ShellView::Report => Some("report".to_string()),
@@ -112,11 +111,6 @@ fn workspace_view_status(app: &ShellApp) -> String {
         ShellView::Pwn => "pwn".to_string(),
         _ => "modules".to_string(),
     }
-}
-
-fn focused_or_default(app: &ShellApp, default: &str) -> String {
-    app.focused_module_owned()
-        .unwrap_or_else(|| default.to_string())
 }
 
 fn threat_view_slug(view: ThreatView) -> &'static str {

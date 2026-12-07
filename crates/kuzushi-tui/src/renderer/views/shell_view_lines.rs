@@ -41,11 +41,6 @@ fn primary_shell_view_lines(
         ShellView::Home => home_lines(app, area),
         ShellView::Catalog => catalog_view_lines(app, area),
         ShellView::Recommend => default_scrolled_lines(app, area, recommend_lines(app, area)),
-        ShellView::Module => viewport_lines(
-            module_lines(app, area),
-            area.height,
-            default_scroll_offset(app),
-        ),
         ShellView::Workbench => workbench_lines(app, area),
         ShellView::Setup => match app.router.setup().editor() {
             Some(crate::app::SetupEditor::Model) => model_picker_lines(app, area),

@@ -68,7 +68,6 @@ fn core_shell_view_label(app: &ShellApp, view: &ShellView) -> Option<&'static st
         ShellView::Home => Some("Home"),
         ShellView::Catalog => Some("Capabilities"),
         ShellView::Recommend => Some("Recommend"),
-        ShellView::Module => Some("Module"),
         ShellView::Workbench => Some("Workbench"),
         ShellView::Setup => Some(setup_screen_label(app)),
         ShellView::Report => Some("Report"),

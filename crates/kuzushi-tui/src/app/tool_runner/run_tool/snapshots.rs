@@ -6,8 +6,7 @@ use trace_expansion::cache_trace_expansion_snapshot;
 
 impl ShellApp {
     /// Cache structured snapshot of a tool result for the renderer to read
-    /// instead of grepping the freeform `app.log` lines. Keeps recon /
-    /// offense-review / agentic-sast snapshots reachable across log truncation.
+    /// instead of grepping the freeform `app.log` lines.
     pub(crate) fn cache_tool_snapshot(
         &mut self,
         tool_name: &str,
@@ -101,13 +100,10 @@ const SNAPSHOT_CACHES: &[SnapshotCache] = &[
     ShellApp::cache_study_result,
     ShellApp::cache_scope_correction_result,
     ShellApp::cache_scope_review_result,
-    cache_recon_snapshot,
     cache_exploit_chain_snapshot,
     cache_taint_flow_snapshot,
     cache_worklist_snapshot,
     cache_trace_expansion_snapshot,
-    cache_threat_hunt_snapshot,
-    cache_agentic_sast_snapshot,
     cache_patch_snapshot,
 ];
 
@@ -115,27 +111,6 @@ const MAX_EXPLOIT_CHAIN_SNAPSHOTS: usize = 25;
 const MAX_EXPLOIT_CHAIN_STEPS: usize = 20;
 const MAX_EXPLOIT_CHAIN_PRECONDITIONS: usize = 10;
 const MAX_TAINT_FLOW_STAGES: usize = 25;
-const MAX_RECON_HOSTS: usize = 200;
-const MAX_RECON_SERVICES: usize = 500;
-const MAX_RECON_NOTES: usize = 200;
-
-fn cache_recon_snapshot(app: &mut ShellApp, tool_name: &str, data: &serde_json::Value) -> bool {
-    let Some(snapshot) = recon_snapshot_from_data(tool_name, data) else {
-        return false;
-    };
-    app.domain_mut().set_recon_snapshot(snapshot);
-    true
-}
-
-fn recon_snapshot_from_data(tool_name: &str, data: &serde_json::Value) -> Option<ReconSnapshot> {
-    tool_name.starts_with("recon:").then(|| ReconSnapshot {
-        hosts: recon_hosts(data),
-        services: recon_services(data),
-        notes: recon_notes(data),
-        last_tool: Some(data_string(data, "tool").unwrap_or_else(|| tool_name.to_string())),
-        last_target: data_string(data, "target"),
-    })
-}
 
 fn cache_exploit_chain_snapshot(
     app: &mut ShellApp,
@@ -349,34 +324,6 @@ fn chain_severity(value: &str) -> ChainSeverity {
     }
 }
 
-fn cache_threat_hunt_snapshot(
-    app: &mut ShellApp,
-    tool_name: &str,
-    data: &serde_json::Value,
-) -> bool {
-    if !is_threat_hunt_snapshot_tool(tool_name) {
-        return false;
-    }
-    if let Ok(report) = serde_json::from_value::<CarliniThreatHuntReport>(data.clone()) {
-        app.domain_mut().set_carlini_snapshot(report);
-    }
-    true
-}
-
-fn cache_agentic_sast_snapshot(
-    app: &mut ShellApp,
-    tool_name: &str,
-    data: &serde_json::Value,
-) -> bool {
-    if !tool_name.starts_with("agentic-sast:") {
-        return false;
-    }
-    if let Ok(report) = serde_json::from_value::<AgenticSastReport>(data.clone()) {
-        app.domain_mut().set_agentic_sast_snapshot(report);
-    }
-    true
-}
-
 fn cache_patch_snapshot(app: &mut ShellApp, tool_name: &str, data: &serde_json::Value) -> bool {
     if tool_name != "patch:run" && tool_name != "patch:finding" {
         return false;
@@ -390,43 +337,10 @@ fn cache_patch_snapshot(app: &mut ShellApp, tool_name: &str, data: &serde_json::
     true
 }
 
-fn is_threat_hunt_snapshot_tool(tool_name: &str) -> bool {
-    tool_name.starts_with("carlini-threat-hunt:") || tool_name == "offense-review:threat-hunt"
-}
-
-fn recon_hosts(data: &serde_json::Value) -> Vec<ReconHost> {
-    let hosts = data
-        .get("hosts")
-        .and_then(|value| serde_json::from_value(value.clone()).ok())
-        .unwrap_or_default();
-    capped_vec(hosts, MAX_RECON_HOSTS)
-}
-
-fn recon_services(data: &serde_json::Value) -> Vec<ReconService> {
-    let services = data
-        .get("services")
-        .and_then(|value| serde_json::from_value(value.clone()).ok())
-        .unwrap_or_default();
-    capped_vec(services, MAX_RECON_SERVICES)
-}
-
-fn recon_notes(data: &serde_json::Value) -> Vec<ReconNote> {
-    let notes = data
-        .get("notes")
-        .and_then(|value| serde_json::from_value(value.clone()).ok())
-        .unwrap_or_default();
-    capped_vec(notes, MAX_RECON_NOTES)
-}
-
 fn data_string(data: &serde_json::Value, key: &str) -> Option<String> {
     data.get(key)
         .and_then(serde_json::Value::as_str)
         .map(ToString::to_string)
-}
-
-fn capped_vec<T>(mut values: Vec<T>, limit: usize) -> Vec<T> {
-    values.truncate(limit);
-    values
 }
 
 #[cfg(test)]

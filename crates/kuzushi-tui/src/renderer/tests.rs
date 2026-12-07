@@ -1706,240 +1706,6 @@ fn catalog_next_hint_steers_through_context_then_findings() {
 }
 
 #[test]
-fn module_playbooks_name_supported_run_and_scan_commands() {
-    let cases = [
-        ("context", "context build", "run build"),
-        ("threat-model", "threats regen", "threats build"),
-        (
-            "sast",
-            "next opens guided Scan",
-            "scan runs configured scanners",
-        ),
-        ("cargo-audit", "RustSec advisories", "tool-specific options"),
-        (
-            "govulncheck",
-            "experimental Go advisory scanner",
-            "Go reachable vulnerabilities",
-        ),
-        ("agentic-sast", "run agentic-sast:scan", "run scan"),
-    ];
-    for (module, required, stale) in cases {
-        let primary_tool = match module {
-            "context" => "context:build",
-            "threat-model" => "threat-model:build",
-            "sast" => "sast:scan",
-            "cargo-audit" => "cargo-audit:scan",
-            "govulncheck" => "govulncheck:scan",
-            "agentic-sast" => "agentic-sast:scan",
-            _ => "demo:tool",
-        };
-        let text = module_playbook_lines(module, primary_tool, 120)
-            .into_iter()
-            .map(|line| line_text(&line))
-            .collect::<Vec<_>>()
-            .join("\n");
-        assert!(
-            text.contains(required),
-            "{module} missing {required}: {text}"
-        );
-        assert!(
-            !text.contains(stale),
-            "{module} still shows {stale}: {text}"
-        );
-        assert!(
-            text.contains(&format!("dispatches {primary_tool}")),
-            "{module} does not explain run . resolution: {text}"
-        );
-        assert!(
-            text.contains("terminal: kuzushi --target . run"),
-            "{module} does not distinguish terminal run syntax: {text}"
-        );
-        assert!(
-            text.contains("options .") || text.contains("options sast:scan"),
-            "{module} does not point at the options view: {text}"
-        );
-        if module == "sast" {
-            assert!(
-                text.contains("options sast:scan"),
-                "{module} does not name scan tuning command: {text}"
-            );
-            assert!(
-                text.contains(".kuzushi/v3/index.sqlite3"),
-                "{module} does not name the findings DB artifact: {text}"
-            );
-        }
-        if module == "context" {
-            assert!(
-                text.contains(context_snapshot_relative_path()),
-                "{module} does not name the shared context snapshot label: {text}"
-            );
-        }
-        if module == "threat-model" {
-            assert!(
-                text.contains(&threat_model_relative_path()),
-                "{module} does not name the shared threat-model label: {text}"
-            );
-        }
-    }
-
-    let codeql_text = module_playbook_lines("codeql", "codeql:scan", 120)
-        .into_iter()
-        .map(|line| line_text(&line))
-        .collect::<Vec<_>>()
-        .join("\n");
-    assert!(
-        codeql_text.contains(".kuzushi/v3/index.sqlite3 and optional SARIF"),
-        "codeql does not name findings DB plus optional SARIF: {codeql_text}"
-    );
-}
-
-#[test]
-fn recent_module_activity_uses_recon_snapshot_when_present() {
-    use crate::app::ReconSnapshot;
-    use kuzushi_core::{ReconHost, ReconService};
-
-    let mut app = ShellApp::new(V2Config::default(), None);
-    app.domain_mut().set_recon_snapshot(ReconSnapshot {
-        hosts: vec![ReconHost {
-            id: "h1".to_string(),
-            workspace_id: "ws".to_string(),
-            address: "192.0.2.10".to_string(),
-            hostname: Some("acme-checkout.com".to_string()),
-            state: "alive".to_string(),
-        }],
-        services: vec![ReconService {
-            id: "s1".to_string(),
-            host_id: "h1".to_string(),
-            port: 443,
-            proto: "tcp".to_string(),
-            name: Some("https".to_string()),
-            banner: Some("nginx/1.24 · TLS1.3".to_string()),
-            state: "open".to_string(),
-        }],
-        notes: Vec::new(),
-        last_tool: Some("recon:nmap".to_string()),
-        last_target: Some("acme-checkout.com".to_string()),
-    });
-
-    let lines = recent_module_activity_lines(&app, "recon", 8);
-    let rendered: String = lines
-        .iter()
-        .flat_map(|line| line.spans.iter().map(|sp| sp.content.as_ref()))
-        .collect::<Vec<_>>()
-        .join("");
-
-    assert!(
-        rendered.contains("acme-checkout.com"),
-        "expected snapshot host in output, got:\n{rendered}"
-    );
-    assert!(
-        rendered.contains("443"),
-        "expected snapshot port 443 in output, got:\n{rendered}"
-    );
-    assert!(
-        rendered.contains("nginx/1.24"),
-        "expected snapshot banner in output, got:\n{rendered}"
-    );
-}
-
-#[test]
-fn compact_recon_module_page_down_reaches_recent_evidence() {
-    use crate::app::ReconSnapshot;
-    use kuzushi_core::{ReconHost, ReconService};
-
-    let backend = TestBackend::new(60, 20);
-    let mut terminal = Terminal::new(backend).unwrap();
-    let mut app = ShellApp::new(V2Config::default(), None);
-    app.set_focused_module(Some("recon".to_string()));
-    app.set_shell_view(ShellView::Module);
-    app.domain_mut().set_recon_snapshot(ReconSnapshot {
-        hosts: vec![ReconHost {
-            id: "h1".to_string(),
-            workspace_id: "ws".to_string(),
-            address: "192.0.2.10".to_string(),
-            hostname: Some("compact-recon.example".to_string()),
-            state: "alive".to_string(),
-        }],
-        services: vec![ReconService {
-            id: "s1".to_string(),
-            host_id: "h1".to_string(),
-            port: 443,
-            proto: "tcp".to_string(),
-            name: Some("https".to_string()),
-            banner: Some("nginx/1.24".to_string()),
-            state: "open".to_string(),
-        }],
-        notes: Vec::new(),
-        last_tool: Some("recon:import-httpx".to_string()),
-        last_target: Some("compact-recon.example".to_string()),
-    });
-
-    terminal.draw(|frame| render_app(frame, &app)).unwrap();
-    let first_page = format!("{:?}", terminal.backend().buffer());
-    assert!(
-        !first_page.contains("RECENT RECON ACTIVITY"),
-        "{first_page}"
-    );
-
-    app.set_input_mode(crate::InputMode::Navigate);
-    press_key(
-        &mut app,
-        crossterm::event::KeyEvent::new(
-            crossterm::event::KeyCode::PageDown,
-            crossterm::event::KeyModifiers::empty(),
-        ),
-    );
-    let mut second_page = String::new();
-    for _ in 0..4 {
-        terminal.draw(|frame| render_app(frame, &app)).unwrap();
-        second_page = format!("{:?}", terminal.backend().buffer());
-        if second_page.contains("ALIASES") {
-            break;
-        }
-        press_key(
-            &mut app,
-            crossterm::event::KeyEvent::new(
-                crossterm::event::KeyCode::PageDown,
-                crossterm::event::KeyModifiers::empty(),
-            ),
-        );
-    }
-    assert!(
-        second_page.contains("RECENT RECON ACTIVITY"),
-        "{second_page}"
-    );
-    assert!(
-        second_page.contains("compact-recon.example"),
-        "{second_page}"
-    );
-}
-
-#[test]
-fn recent_module_activity_falls_back_to_log_when_no_snapshot() {
-    // No snapshot is populated → renderer must keep falling back to the
-    // legacy `app.log` grep, which is the pre-snapshot behaviour.
-    let mut app = ShellApp::new(V2Config::default(), None);
-    // Inject a recon-shaped log line that would be picked up by
-    // `recent_module_log` filter (prefix == "result", body contains "recon").
-    app.log(
-        "result",
-        "recon:nmap discovered 1 host and 2 open services for 192.0.2.10",
-    );
-
-    let lines = recent_module_activity_lines(&app, "recon", 8);
-    let rendered: String = lines
-        .iter()
-        .flat_map(|line| line.spans.iter().map(|sp| sp.content.as_ref()))
-        .collect::<Vec<_>>()
-        .join("");
-
-    assert!(
-        rendered.contains("recon:nmap discovered 1 host"),
-        "expected fallback log-grep line in output, got:\n{rendered}"
-    );
-}
-
-#[test]
 fn threat_story_model_from_doc_sorts_by_impact_severity() {
     let doc = serde_json::json!({
         "threats": [
@@ -3336,7 +3102,7 @@ fn renders_shell_module_plan_and_run_routing_modes() {
         ("Commands", "kuzushi>", |_| {}),
         ("Module selected", "kuzushi/sast>", |app| {
             app.set_focused_module(Some("sast".to_string()));
-            app.set_shell_view(ShellView::Module);
+            app.set_shell_view(ShellView::Tools);
         }),
         ("Plan", "kuzushi/plan>", |app| {
             app.set_pending_plan(crate::app::PlanProposal {
@@ -3404,7 +3170,6 @@ fn renders_all_ink_parity_shell_surfaces() {
         (ShellView::Home, "HOME", None, None),
         (ShellView::Catalog, "CAPABILITIES", None, None),
         (ShellView::Recommend, "GENERATED SUGGESTIONS", None, None),
-        (ShellView::Module, "MODULE DETAIL", None, None),
         (ShellView::Workbench, "FINDING", None, None),
         (ShellView::Tune, "TUNE", None, None),
         (
@@ -3640,12 +3405,6 @@ fn view_status_segment_reflects_actual_view_not_focused_module() {
 
     app.set_shell_view(ShellView::FailureHandoff);
     assert_eq!(view_status_segment(&app), "failure-handoff");
-
-    // Module view still surfaces the focused module so operators can
-    // see which module they're driving.
-    app.set_focused_module(Some("semgrep".to_string()));
-    app.set_shell_view(ShellView::Module);
-    assert_eq!(view_status_segment(&app), "semgrep");
 }
 
 fn line_text(line: &Line<'_>) -> String {
@@ -3931,48 +3690,6 @@ fn runs_view_tints_status_column_per_mockup() {
     }
     assert!(saw_run_accent, "run id should be accent: {row:?}");
     assert!(saw_status_success, "status should be success: {row:?}");
-}
-
-#[test]
-fn transcript_finding_line_tints_severity_per_mockup() {
-    // `design/mockups/findings.jsx::findingRow` puts the severity in a
-    // severity-tinted span, the rule-id in c-accent, and the location
-    // in c-muted.  Verify `transcript_finding_line` builds the same
-    // four-color split (warn glyph, severity tint, accent rule-id,
-    // muted location).
-    let line = transcript_finding_line(
-        SeverityTone::Critical,
-        "CRITICAL",
-        "demo.rule",
-        "src/x.rs:142",
-    );
-    let mut roles: Vec<&str> = Vec::new();
-    for span in &line.spans {
-        roles.push(if span.style == theme::warn() {
-            "warn"
-        } else if span.style == theme::severity_tone(SeverityTone::Critical) {
-            "sev-critical"
-        } else if span.style == theme::accent() {
-            "accent"
-        } else if span.style == theme::muted() {
-            "muted"
-        } else {
-            "other"
-        });
-    }
-    assert!(roles.contains(&"warn"), "warn glyph missing: {roles:?}");
-    assert!(
-        roles.contains(&"sev-critical"),
-        "critical severity tint missing: {roles:?}"
-    );
-    assert!(
-        roles.contains(&"accent"),
-        "accent rule-id missing: {roles:?}"
-    );
-    assert!(
-        roles.contains(&"muted"),
-        "muted location missing: {roles:?}"
-    );
 }
 
 #[test]
@@ -5153,58 +4870,6 @@ fn cost_cap_halt_renders_compact_fallback_on_short_terminals() {
 
     assert!(rendered.contains("COST CAP · Esc inspect"));
     assert!(rendered.contains("a abort"));
-}
-
-#[test]
-fn module_detail_renders_options_when_stored_values_exist() {
-    // `design/mockups/modules-detail.jsx::s2` shows OPTIONS · N as
-    // a section.  Verify storing a value through `option_store`
-    // surfaces the option in the panel.
-    let backend = TestBackend::new(120, 36);
-    let mut terminal = Terminal::new(backend).unwrap();
-    let mut app = ShellApp::new(V2Config::default(), None);
-    app.option_store_mut().set_value(
-        kuzushi_core::OptionScope::Session,
-        kuzushi_core::OptionTarget::Tool("sast:scan".to_string()),
-        "triage",
-        serde_json::json!(true),
-    );
-    app.set_focused_module(Some("sast".to_string()));
-    app.set_shell_view(ShellView::Module);
-
-    terminal.draw(|frame| render_app(frame, &app)).unwrap();
-    let rendered = format!("{:?}", terminal.backend().buffer());
-
-    assert!(rendered.contains("OPTIONS"));
-    assert!(rendered.contains("triage"));
-    assert!(rendered.contains("yes"));
-}
-
-#[test]
-fn module_detail_lists_prompt_overrides_from_disk() {
-    // `design/mockups/modules-detail.jsx::s4` shows PROMPTS · N
-    // pulled from `.kuzushi/prompts/<module>/`.  Seed two prompt
-    // files and verify both surface as detail rows.
-    let tmp = tempfile::tempdir().unwrap();
-    let prompts_root = tmp.path().join(".kuzushi/prompts/sast");
-    std::fs::create_dir_all(&prompts_root).unwrap();
-    std::fs::write(prompts_root.join("system.md"), "system prompt body").unwrap();
-    std::fs::write(prompts_root.join("triage.md"), "triage prompt body").unwrap();
-
-    let backend = TestBackend::new(120, 30);
-    let mut terminal = Terminal::new(backend).unwrap();
-    let mut app = ShellApp::new(V2Config::default(), None);
-    app.set_target(Some(tmp.path().to_path_buf()));
-    app.set_focused_module(Some("sast".to_string()));
-    app.set_shell_view(ShellView::Module);
-    app.hydrate_active_view_blocking();
-
-    terminal.draw(|frame| render_app(frame, &app)).unwrap();
-    let rendered = format!("{:?}", terminal.backend().buffer());
-
-    assert!(rendered.contains("PROMPTS"));
-    assert!(rendered.contains("system"));
-    assert!(rendered.contains("triage"));
 }
 
 #[test]
@@ -7239,67 +6904,6 @@ fn phase_three_overlay_views_render_plain_surfaces() {
             rendered.contains("KUZUSHI") || rendered.contains("break the form"),
             "{marker} missing shell identity: {rendered}"
         );
-    }
-}
-
-#[test]
-fn phase_five_committed_module_views_render_descriptor_details() {
-    let cases = [
-        ("agentic-sast", "agentic-sast:scan"),
-        ("codeql", "codeql:scan"),
-        ("dep-hygiene", "dep-hygiene:check"),
-        ("iac-scan", "iac-scan:scan"),
-        ("ndiff", "ndiff:fetch-cve"),
-        ("randori", "randori:pasta"),
-        ("recon", "recon:import"),
-        ("sast", "sast:scan"),
-        ("secret-scan", "secret-scan:scan"),
-        ("semgrep", "semgrep:scan"),
-        ("shinsa", "shinsa:scan"),
-        ("taint-iris-next", "taint-iris-next:dataflow-plan"),
-        ("tob", "tob:audit"),
-        ("triage", "triage:run"),
-        ("variant", "variant:hunt"),
-        ("verify", "verify:finding"),
-        ("vuln-scout", "vuln-scout:audit"),
-        ("x-ray", "x-ray:run"),
-    ];
-
-    for (module_id, expected_tool) in cases {
-        let mut app = ShellApp::new(V2Config::default(), None);
-        let hidden = app
-            .registry()
-            .all_modules()
-            .find(|module| module.metadata().id == module_id)
-            .unwrap_or_else(|| panic!("{module_id} should be registered"))
-            .is_hidden();
-        app.set_focused_module(Some(module_id.to_string()));
-        app.set_shell_view(ShellView::Module);
-
-        let rendered = render_plain_app(&app, 120);
-
-        assert!(
-            rendered.contains("MODULE DETAIL"),
-            "{module_id} fell back from module detail: {rendered}"
-        );
-        assert!(
-            rendered.contains(module_id),
-            "{module_id} missing from rendered module detail: {rendered}"
-        );
-        assert!(
-            rendered.contains(expected_tool),
-            "{expected_tool} missing from {module_id} module detail: {rendered}"
-        );
-        if hidden {
-            assert!(
-                rendered.contains("AVAILABILITY"),
-                "{module_id} hidden module did not explain availability: {rendered}"
-            );
-            assert!(
-                rendered.contains("deferred or gated"),
-                "{module_id} hidden module did not render the deferred/gated status: {rendered}"
-            );
-        }
     }
 }
 

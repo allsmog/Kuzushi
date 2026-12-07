@@ -119,8 +119,8 @@ use self::workspace_context::{default_context_snapshot_view, default_workspace_v
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use kuzushi_core::modules::ModuleKind;
 use kuzushi_core::{
-    AgenticSastReport, CarliniThreatHuntReport, ExecutionAuthorization, Finding, ModuleRegistry,
-    PreparedToolInput, ScanCancellation, ScanProgress, ToolOptionStore, V2Config, WorkspaceTarget,
+    ExecutionAuthorization, Finding, ModuleRegistry, PreparedToolInput, ScanCancellation,
+    ToolOptionStore, V2Config, WorkspaceTarget,
 };
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
@@ -226,8 +226,8 @@ pub use view_state::{
     BudgetHalt, CompletionCycle, ContextSnapshotView, DagTaskDetail, DagTaskDetailState,
     DagTaskRow, DagTaskState, ExploitChain, HistorySearch, InputMode, KnowledgeBaseView, Notice,
     NoticeSeverity, OptionsFilter, OptionsView, PaneFocus, PlanChange, PlanProposal,
-    PromptDocumentMode, PromptDocumentState, PromptsAction, PwnView, ReconSnapshot, ScanPanelState,
-    SetupEditor, SetupRouteState, SetupRowId, ShellView, SubsystemAggregate, ThreatPatch,
-    ThreatView, ThrottleAdvisory, TuneAction, WorkbenchPage, WorkbenchSurfaceScroll, WorkspaceView,
+    PromptDocumentMode, PromptDocumentState, PromptsAction, PwnView, ScanPanelState, SetupEditor,
+    SetupRouteState, SetupRowId, ShellView, SubsystemAggregate, ThreatPatch, ThreatView,
+    ThrottleAdvisory, TuneAction, WorkbenchPage, WorkbenchSurfaceScroll, WorkspaceView,
 };
 pub(crate) use view_state::{SastTaskMode, SastTaskRow};

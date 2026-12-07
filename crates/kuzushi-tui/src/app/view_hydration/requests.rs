@@ -69,7 +69,6 @@ fn append_view_hydration_keys(
         ShellView::Home => append_home_keys(app, keys),
         ShellView::Catalog => append_catalog_executable_key(app, keys),
         ShellView::Recommend => append_recommendation_keys(app, keys),
-        ShellView::Module => append_module_keys(app, keys),
         ShellView::Workbench => append_workbench_keys(app, workbench_page, keys),
         ShellView::Tune | ShellView::PromptsEditor => append_prompt_keys(app, keys),
         ShellView::Threat | ShellView::ThreatEditor | ShellView::Scene => {
@@ -245,15 +244,6 @@ fn cached_latest_run_id(app: &ShellApp) -> Option<String> {
         return None;
     };
     Some(run_id.as_str().to_string())
-}
-
-fn append_module_keys(app: &ShellApp, keys: &mut Vec<ViewHydrationKey>) {
-    let (Some(target), Some(module)) = (app.target(), app.focused_module()) else {
-        return;
-    };
-    keys.push(ViewHydrationKey::DirectoryListing {
-        path: kuzushi_core::module_prompt_root(target, module),
-    });
 }
 
 fn append_workbench_keys(

@@ -641,7 +641,6 @@ function tuiFindingsDbLabelFailures(root) {
   return [
     ...workspaceFindingsDbLabelChecks(readFileSync(workspacePath, "utf8")),
     ...emptyStateFindingsDbLabelChecks(readFileSync(emptyStatePath, "utf8")),
-    modulePlaybookFindingsDbLabelFailures(root),
   ].filter(Boolean);
 }
 
@@ -682,22 +681,6 @@ function emptyStateFindingsDbLabelChecks(emptyStateSource) {
       ? "TUI findings empty state must not hardcode .kuzushi/v3/index.sqlite3"
       : null,
   ];
-}
-
-function modulePlaybookFindingsDbLabelFailures(root) {
-  const file = "crates/kuzushi-tui/src/renderer/shared/catalog/module_playbook_lines.rs";
-  const sourcePath = path.join(root, file);
-  if (!existsSync(sourcePath)) return [`TUI module playbook findings DB label: missing ${file}`];
-  const source = readFileSync(sourcePath, "utf8");
-  const productionSource = source.split("#[cfg(test)]")[0];
-  return [
-    source.includes("findings_db_relative_path")
-      ? null
-      : "TUI module playbook findings DB label must use findings_db_relative_path",
-    productionSource.includes(".kuzushi/v3/index.sqlite3")
-      ? "TUI module playbook findings DB label must not hardcode .kuzushi/v3/index.sqlite3"
-      : null,
-  ].filter(Boolean);
 }
 
 function tuiKnowledgeBaseAttachmentStorePathFailures(root) {
@@ -1205,7 +1188,6 @@ function promptPathConsumerFailures(root) {
     "crates/kuzushi-tui/src/app/prompts/tune_action_count/prompt_paths.rs",
     "crates/kuzushi-tui/src/app/prompts/tune_action_count/prompt_list.rs",
     "crates/kuzushi-tui/src/app/prompts/tune_action_count/house_rules.rs",
-    "crates/kuzushi-tui/src/ui_view_models/module_detail.rs",
     "crates/kuzushi-tui/src/ui_view_models/prompt_tuning.rs",
   ];
   return consumers.flatMap((file) => promptPathConsumerFailure(root, file));
@@ -1410,7 +1392,6 @@ export function checkTuiThreatModelArtifactLeaf(root) {
       ? null
       : "TUI threat model missing-input label must use the persistent artifact file name",
     ...tuiThreatRendererPathFailures(root),
-    ...tuiModulePlaybookPathFailures(root),
     ...tuiLiveActivityThreatModelPathFailures(root),
   ].filter(Boolean);
 }
@@ -1478,45 +1459,6 @@ function tuiLiveActivityThreatModelPathFailures(root) {
       ];
     })
     .filter(Boolean);
-}
-
-function tuiModulePlaybookPathFailures(root) {
-  const file = "crates/kuzushi-tui/src/renderer/shared/catalog/module_playbook_lines.rs";
-  const sourcePath = path.join(root, file);
-  if (!existsSync(sourcePath)) return [`TUI module playbook path helpers: missing ${file}`];
-  const source = readFileSync(sourcePath, "utf8");
-  const productionSource = source.split("#[cfg(test)]")[0];
-  return [
-    source.includes("enum PlaybookText") ? null : "TUI module playbook paths must use PlaybookText",
-    source.includes("ContextSnapshotRun") && source.includes("ContextSnapshotPath")
-      ? null
-      : "TUI module playbook context rows must use context snapshot playbook variants",
-    source.includes("ThreatModelPath")
-      ? null
-      : "TUI module playbook threat-model rows must use threat-model playbook variant",
-    source.includes("FindingsDbPath") && source.includes("FindingsDbPathWithSarif")
-      ? null
-      : "TUI module playbook findings rows must use findings DB playbook variants",
-    source.includes("context_snapshot_relative_path()")
-      ? null
-      : "TUI module playbook context rows must use context_snapshot_relative_path",
-    source.includes("findings_db_relative_path()")
-      ? null
-      : "TUI module playbook findings rows must use findings_db_relative_path",
-    source.includes("threat_model_relative_path()")
-      ? null
-      : "TUI module playbook threat-model rows must use threat_model_relative_path",
-    productionSource.includes("context_snapshot_relative_path") &&
-    productionSource.includes("findings_db_relative_path") &&
-    productionSource.includes("threat_model_relative_path")
-      ? null
-      : "TUI module playbook path helpers must import view-model artifact labels",
-    countOccurrences(productionSource, ".kuzushi/context-snapshot.json") === 0 &&
-    countOccurrences(productionSource, ".kuzushi/v3/index.sqlite3") === 0 &&
-    countOccurrences(productionSource, ".kuzushi/threat-model.json") === 0
-      ? null
-      : "TUI module playbook production source must keep persistent artifact labels centralized",
-  ].filter(Boolean);
 }
 
 export function checkTuiRunTimelineArtifactLeaves(root) {
