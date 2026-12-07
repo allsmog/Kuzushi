@@ -965,6 +965,11 @@ impl SceneRouteState {
         self.dfd_detail_scroll = 0;
     }
 
+    pub(crate) fn jump_dfd_context_selection(&mut self, last: bool, len: usize) {
+        self.dfd_context_selection = if last { len.saturating_sub(1) } else { 0 };
+        self.dfd_detail_scroll = 0;
+    }
+
     pub(crate) fn scroll_dfd_detail(&mut self, direction: i32, amount: usize, maximum: usize) {
         self.dfd_detail_scroll = self.dfd_detail_scroll.min(maximum);
         if direction >= 0 {
