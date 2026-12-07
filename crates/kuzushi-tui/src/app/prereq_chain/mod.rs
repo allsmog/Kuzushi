@@ -263,10 +263,7 @@ enum PrereqChainKind {
 }
 
 fn prereq_chain_kind_for_tool(tool: &str) -> PrereqChainKind {
-    if matches!(
-        tool,
-        "carlini-threat-hunt:run" | "offense-review:threat-hunt"
-    ) {
+    if tool == "offense-review:threat-hunt" {
         return PrereqChainKind::ThreatModel;
     }
     if context_only_prereq_tool(tool) {
@@ -312,20 +309,6 @@ fn threat_model_step(target: &Path) -> PrereqStep {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn carlini_chain_includes_context_then_threat_model() {
-        let steps = prereq_steps_for("carlini-threat-hunt:run", Path::new("/tmp/repo"));
-        assert_eq!(steps.len(), 2);
-        assert_eq!(steps[0].tool, "context:build");
-        assert_eq!(steps[1].tool, "threat-model:build");
-        assert!(steps[0]
-            .artifact_path
-            .ends_with(".kuzushi/context-snapshot.json"));
-        assert!(steps[1]
-            .artifact_path
-            .ends_with(".kuzushi/threat-model.json"));
-    }
 
     #[test]
     fn offense_review_threat_hunt_uses_threat_model_chain() {

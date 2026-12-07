@@ -382,7 +382,7 @@ fn expert_toggle_keeps_default_surface_small_and_reveals_engines() {
 #[test]
 fn registered_internal_or_labs_tools_are_not_guided_capability_actions() {
     let app = ShellApp::new(V2Config::default(), None);
-    for tool in ["fuzz:status", "carlini-threat-hunt:run", "x-ray:run"] {
+    for tool in ["fuzz:status", "offense-review:threat-hunt", "x-ray:run"] {
         assert!(app.registry().resolve_tool(tool).is_some());
         let spec = CapabilityActionSpec {
             id: "fixture",

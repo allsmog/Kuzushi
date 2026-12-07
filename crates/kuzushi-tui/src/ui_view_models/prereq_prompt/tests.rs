@@ -20,7 +20,7 @@ fn context_snapshot_fixture_path() -> std::path::PathBuf {
 #[test]
 fn prereq_prompt_model_formats_step_details() {
     let prompt = PendingPrereqPrompt {
-        final_tool: "carlini-threat-hunt:run".to_string(),
+        final_tool: "offense-review:threat-hunt".to_string(),
         recommended_action: PrereqPlanAction::Reuse,
         steps: vec![PrereqPlanStep {
             tool: "context-lite:index".to_string(),
@@ -37,7 +37,7 @@ fn prereq_prompt_model_formats_step_details() {
 
     let model = PrereqPromptModel::from_prompt(&prompt);
 
-    assert_eq!(model.final_tool, "carlini-threat-hunt:run");
+    assert_eq!(model.final_tool, "offense-review:threat-hunt");
     assert_eq!(model.recommended_action, "reuse");
     assert_eq!(model.steps[0].state_label, "cached");
     assert!(model.steps[0].cached);
@@ -81,7 +81,7 @@ fn prereq_prompt_model_marks_invalid_artifacts_non_reusable() {
 #[test]
 fn plain_prereq_plan_model_formats_operator_rows() {
     let prompt = PendingPrereqPrompt {
-        final_tool: "carlini-threat-hunt:run".to_string(),
+        final_tool: "offense-review:threat-hunt".to_string(),
         recommended_action: PrereqPlanAction::Reuse,
         steps: vec![PrereqPlanStep {
             tool: "context-lite:index".to_string(),
@@ -102,7 +102,7 @@ fn plain_prereq_plan_model_formats_operator_rows() {
     assert_eq!(
         model.rows,
         vec![
-            "final tool: carlini-threat-hunt:run".to_string(),
+            "final tool: offense-review:threat-hunt".to_string(),
             "review required before prerequisites or final tool start".to_string(),
             "- cached context snapshot via context-lite:index".to_string(),
             "  writes: .kuzushi/context-snapshot.json".to_string(),

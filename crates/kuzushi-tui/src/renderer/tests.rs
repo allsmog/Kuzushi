@@ -3403,8 +3403,8 @@ fn prereq_plan_card_shows_cached_missing_writes_risk_cost_and_actions() {
     let mut terminal = Terminal::new(backend).unwrap();
     let mut app = ShellApp::new(V2Config::default(), None);
     let chain = PrereqChain::new(
-        prereq_steps_for("carlini-threat-hunt:run", tmp.path()),
-        "carlini-threat-hunt:run".to_string(),
+        prereq_steps_for("offense-review:threat-hunt", tmp.path()),
+        "offense-review:threat-hunt".to_string(),
         serde_json::json!({}),
         None,
     );
@@ -3414,7 +3414,7 @@ fn prereq_plan_card_shows_cached_missing_writes_risk_cost_and_actions() {
     let rendered = format!("{:?}", terminal.backend().buffer());
 
     assert!(rendered.contains("PREREQUISITE PLAN"));
-    assert!(rendered.contains("carlini-threat-hunt:run"));
+    assert!(rendered.contains("offense-review:threat-hunt"));
     assert!(rendered.contains("cached"));
     assert!(rendered.contains("missing"));
     assert!(rendered.contains("context snapshot"));
@@ -3461,8 +3461,8 @@ fn plain_prereq_plan_has_no_ansi_or_box_drawing() {
     std::fs::write(context_snapshot_path, "{}\n").unwrap();
     let mut app = ShellApp::new(V2Config::default(), None);
     let chain = PrereqChain::new(
-        prereq_steps_for("carlini-threat-hunt:run", tmp.path()),
-        "carlini-threat-hunt:run".to_string(),
+        prereq_steps_for("offense-review:threat-hunt", tmp.path()),
+        "offense-review:threat-hunt".to_string(),
         serde_json::json!({}),
         None,
     );

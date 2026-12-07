@@ -41,7 +41,6 @@ const CURATED_TOOL_LABELS: &[(&str, &str)] = &[
     ("campaign:allowance", "Show investigation allowance"),
     ("campaign:status", "Show campaign status"),
     ("cargo-audit:scan", "Audit Rust dependencies"),
-    ("carlini-threat-hunt:run", "Run adversarial threat hunt"),
     ("catalog:modules", "List modules"),
     ("catalog:tools", "List tools"),
     (

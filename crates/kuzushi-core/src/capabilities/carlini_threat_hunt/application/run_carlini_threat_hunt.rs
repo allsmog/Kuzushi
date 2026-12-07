@@ -385,7 +385,7 @@ fn emit_carlini_start_step(
                 "tool",
                 "run",
                 format!(
-                    "carlini-threat-hunt:run start · target={}",
+                    "offense-review:threat-hunt start · target={}",
                     target.display()
                 ),
             )
@@ -415,7 +415,7 @@ fn ensure_carlini_actors_present(
 
     emit_carlini_refusal(
         ctx,
-        "carlini-threat-hunt:run refused · no actors in threat model",
+        "offense-review:threat-hunt refused · no actors in threat model",
     );
     anyhow::bail!(
         "carlini-threat-hunt: threat model at {} has no actors to hunt. \
@@ -448,7 +448,7 @@ fn ensure_carlini_prioritized_actors(
 
     emit_carlini_refusal(
         ctx,
-        "carlini-threat-hunt:run refused · no high-priority actor threats",
+        "offense-review:threat-hunt refused · no high-priority actor threats",
     );
     anyhow::bail!(
         "carlini-threat-hunt: threat model at {} has {} actor(s) but no \
@@ -575,7 +575,7 @@ fn emit_carlini_completion(
                 "done",
                 "run",
                 format!(
-                    "carlini-threat-hunt:run complete · {finding_count} findings · {rejected_count} rejected by schema"
+                    "offense-review:threat-hunt complete · {finding_count} findings · {rejected_count} rejected by schema"
                 ),
             )
             .emit();
@@ -605,12 +605,12 @@ pub(crate) fn require_carlini_runtime(
     runtime: Option<&dyn AgentRuntime>,
 ) -> Result<&dyn AgentRuntime> {
     runtime.context(
-        "carlini-threat-hunt:run requires the LangGraph runtime. Configure runtime.langgraph_bridge_command or install the bundled Node bridge dependencies.",
+        "offense-review:threat-hunt requires the LangGraph runtime. Configure runtime.langgraph_bridge_command or install the bundled Node bridge dependencies.",
     )
 }
 
 pub(crate) fn require_carlini_model(options: &CarliniInput) -> Result<String> {
-    crate::runtime::resolve_explicit_model("carlini-threat-hunt:run", options.model.clone(), None)
+    crate::runtime::resolve_explicit_model("offense-review:threat-hunt", options.model.clone(), None)
 }
 
 #[cfg(test)]

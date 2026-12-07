@@ -2942,11 +2942,6 @@ process.stdin.on("end", () => {
             .unwrap()
             .iter()
             .all(|tool| tool["name"] != "offense-review:threat-hunt"));
-        assert!(tools
-            .as_array()
-            .unwrap()
-            .iter()
-            .all(|tool| tool["name"] != "carlini-threat-hunt:run"));
         for hidden_tool in [
             "taint-iris-next:hunt",
             "taint-iris-next:catalog",
@@ -3004,7 +2999,6 @@ process.stdin.on("end", () => {
 
         for expected in [
             "catalog",
-            "carlini-threat-hunt",
             "classifier-gate",
             "chrome-rce",
             "context-lite",
@@ -3047,7 +3041,6 @@ process.stdin.on("end", () => {
         for hidden_tool in [
             "catalog:modules",
             "catalog:tools",
-            "carlini-threat-hunt:run",
             "classifier-gate:score",
             "chrome-rce:review-trigger",
             "chrome-rce:scan",
@@ -3206,7 +3199,6 @@ process.stdin.on("end", () => {
             "sast:scan",
             "x-ray:run",
             "offense-review:threat-hunt",
-            "carlini-threat-hunt:run",
             "threat-model:build",
             "variant:hunt",
             "ndiff:hunt-variants",
@@ -3355,11 +3347,7 @@ process.stdin.on("end", () => {
     fn guided_discovery_uses_the_same_core_visibility_as_the_catalog() {
         let registry = ModuleRegistry::with_v2_builtins();
         assert!(registry.tool_is_discoverable("report:build"));
-        for name in [
-            "fuzz:status",
-            "systems-hunt:systems-hunt",
-            "carlini-threat-hunt:run",
-        ] {
+        for name in ["fuzz:status", "systems-hunt:systems-hunt"] {
             assert!(
                 registry.resolve_tool(name).is_some(),
                 "exact dispatch remains registered: {name}"
@@ -3380,7 +3368,7 @@ process.stdin.on("end", () => {
         let registry = ModuleRegistry::with_v2_builtins_without_optional_adapters();
         assert_eq!(
             registry.tools.len(),
-            187,
+            186,
             "reviewed built-in policy tuple count"
         );
         let rows = registry
@@ -3412,13 +3400,13 @@ process.stdin.on("end", () => {
             .join("\n");
         assert_eq!(
             blake3::hash(prior_rows.as_bytes()).to_hex().as_str(),
-            "929ff636e74698a288be2e588181ad9a9d3f6c1a9e183b748b6d460ca5734f59",
+            "6b1387710a2785c194391c546ff67021c3200c7e13fc2bed0c5016dbf1968ca9",
             "Existing policy tuples must remain unchanged apart from reviewed declarations. Current fingerprint: {fingerprint}. Prior-compatible rows:\n{prior_rows}"
         );
 
         assert_eq!(
             fingerprint,
-            "3e2c9bc9a8204345cf62345eb00dc5ff4d45d2d717b1d5ae2197d513cd1650bb",
+            "664ad2762ccb01438161b9686f77904c0688c7c9d319fdd996a3810a7f694f07",
             "built-in policy inventory changed; review every added/renamed tuple before updating the fingerprint:\n{rows}"
         );
     }

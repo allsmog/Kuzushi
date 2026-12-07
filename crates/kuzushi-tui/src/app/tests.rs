@@ -976,7 +976,7 @@ fn threat_dependent_run_waits_for_pending_threat_review_decision() {
     run_command(
         &mut app,
         ShellCommand::RunTool {
-            tool: Some("carlini-threat-hunt:run".to_string()),
+            tool: Some("offense-review:threat-hunt".to_string()),
             input: Some(r#"{"maxActors":1}"#.to_string()),
         },
     );
@@ -23016,7 +23016,7 @@ fn advance_steer_queue_yields_to_a_pending_prereq_chain() {
     // item must stay queued for the chain to finish first.
     app.engagement.set_pending_chain(PrereqChain::new(
         Vec::new(),
-        "carlini-threat-hunt:run".to_string(),
+        "offense-review:threat-hunt".to_string(),
         serde_json::Value::Null,
         None,
     ));

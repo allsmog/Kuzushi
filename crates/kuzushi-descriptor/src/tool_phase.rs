@@ -140,7 +140,6 @@ pub fn canonical_tool_phase(module_id: &str, kind: ModuleKind, tool_name: &str) 
         | "dep-hygiene"
         | "android-apk"
         | "chrome-rce"
-        | "carlini-threat-hunt"
         | "uaf-hunt"
         | "exploit-chain"
         | "systems-hunt"

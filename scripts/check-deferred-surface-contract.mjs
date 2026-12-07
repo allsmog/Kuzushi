@@ -16,7 +16,6 @@ const readmeFile = "README.md";
 const portPlanFile = "docs/PORT_PLAN.md";
 
 const deferredRegistrations = [
-  "carlini_threat_hunt_module()",
   "full_mode_module()",
   "deep_audit_module()",
   "pwn_module()",
@@ -38,7 +37,6 @@ const pluginDeferredRegistrations = [
 ];
 
 const hiddenModuleNeedles = [
-  '"carlini-threat-hunt"',
   '"classifier-gate"',
   '"chrome-rce"',
   '"context-lite"',
@@ -60,7 +58,6 @@ const hiddenModuleNeedles = [
 ];
 
 const exactOnlyToolNeedles = [
-  '"carlini-threat-hunt:run"',
   '"classifier-gate:score"',
   '"chrome-rce:scan"',
   '"chrome-rce:review-trigger"',

@@ -369,7 +369,6 @@ fn selected_context_options_survive_sast_engine_preparation() {
     for name in [
         "agentic-sast:scan",
         "offense-review:threat-hunt",
-        "carlini-threat-hunt:run",
         "taint-iris-next:hunt",
         "systems-hunt:systems-hunt",
         "triage:run",

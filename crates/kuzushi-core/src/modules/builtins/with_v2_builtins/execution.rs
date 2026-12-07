@@ -1154,8 +1154,7 @@ fn enforce_descriptor_approval(
 fn runtime_requirement_is_deferred_to_executor(name: &str) -> bool {
     matches!(
         name,
-        "carlini-threat-hunt:run"
-            | "offense-review:threat-hunt"
+        "offense-review:threat-hunt"
             | "patch:finding"
             | "prompt-armor:analyze"
             | "prompt-armor:attack"

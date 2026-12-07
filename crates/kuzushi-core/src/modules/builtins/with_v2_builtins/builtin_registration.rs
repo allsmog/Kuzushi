@@ -345,11 +345,6 @@ fn register_agentic_security_modules(registry: &mut ModuleRegistry) {
     registry.register(agentic_sast_module().with_executor(execute_agentic_security_tool));
     registry.register(offense_review_module().with_executor(execute_agentic_security_tool));
     registry.register(
-        carlini_threat_hunt_module()
-            .with_executor(execute_agentic_security_tool)
-            .deferred(),
-    );
-    registry.register(
         taint_iris_module()
             .with_executor(execute_agentic_security_tool)
             .deferred(),
@@ -522,11 +517,6 @@ mod tests {
         assert!(!module("fuzz").is_hidden());
         assert_eq!(module("pwn").maturity(), ModuleMaturity::Labs);
         assert!(module("pwn").is_hidden());
-        assert_eq!(
-            module("carlini-threat-hunt").maturity(),
-            ModuleMaturity::Compatibility
-        );
-        assert!(module("carlini-threat-hunt").is_hidden());
         assert_eq!(
             module("taint-iris").maturity(),
             ModuleMaturity::Compatibility

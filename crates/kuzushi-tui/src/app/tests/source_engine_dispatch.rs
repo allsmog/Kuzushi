@@ -303,7 +303,7 @@ fn run_command_dispatches_carlini_threat_hunt_through_langgraph_runtime_bridge_a
     run_command(
         &mut app,
         ShellCommand::RunTool {
-            tool: Some("carlini-threat-hunt:run".into()),
+            tool: Some("offense-review:threat-hunt".into()),
             input: fixture.input(json!({"maxActors":1,"runsPerActor":1})),
         },
     );

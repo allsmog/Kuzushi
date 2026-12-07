@@ -632,9 +632,7 @@ pub(in crate::modules) fn dispatch_agentic_security_tool(
             Some(run_ndiff_extract_fix_pattern(input.clone(), ctx, runtime))
         }
         "ndiff:hunt-variants" => Some(run_ndiff_hunt_variants(input.clone(), ctx, runtime)),
-        "carlini-threat-hunt:run" | "offense-review:threat-hunt" => {
-            Some(run_carlini_threat_hunt(input.clone(), ctx, runtime))
-        }
+        "offense-review:threat-hunt" => Some(run_carlini_threat_hunt(input.clone(), ctx, runtime)),
         "pipeline:taint-cwe-select" => Some(run_taint_cwe_select(input.clone(), ctx, runtime)),
         "taint-iris:hunt" => Some(run_taint_iris_tool(input, ctx, runtime)),
         name if name.starts_with("taint-iris-next:") => {
