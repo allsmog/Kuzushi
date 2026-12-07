@@ -85,7 +85,6 @@ const expectedPackageIdentity = {
   type: "module",
   license: "MIT",
 };
-const expectedAllowedBuildPackages = ["esbuild"];
 // devDependencies must never reintroduce the retired TypeScript toolchain.
 const forbiddenDevDependencyPatterns = [
   /^typescript$/,
@@ -590,11 +589,9 @@ function workspaceBuildPolicyFailures(workspace) {
     .filter(([, enabled]) => enabled === true)
     .map(([packageName]) => packageName)
     .sort();
-  return JSON.stringify(allowed) === JSON.stringify(expectedAllowedBuildPackages)
+  return allowed.length === 0
     ? []
-    : [
-        `pnpm-workspace allowBuilds must enable only ${JSON.stringify(expectedAllowedBuildPackages)}`,
-      ];
+    : [`pnpm-workspace allowBuilds must not run dependency build scripts: ${allowed.join(", ")}`];
 }
 
 function packageTypesRuntimePolicyFailures(types) {
