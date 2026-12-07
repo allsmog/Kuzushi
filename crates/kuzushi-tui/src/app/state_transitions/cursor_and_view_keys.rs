@@ -867,7 +867,12 @@ mod tests {
             ["services/api/src/routes.rs"]
         );
 
-        let key = KeyEvent::new(KeyCode::Char('g'), KeyModifiers::empty());
+        let nav_key = KeyEvent::new(KeyCode::Char('g'), KeyModifiers::empty());
+        let nav_update = app.handle_frame_scene_key(nav_key, false, true, false);
+        assert!(nav_update.handled);
+        assert!(app.context_generation().is_none());
+
+        let key = KeyEvent::new(KeyCode::Char('c'), KeyModifiers::empty());
         let update = app.handle_frame_scene_key(key, false, true, false);
         assert!(update.handled);
         assert!(
@@ -876,7 +881,7 @@ mod tests {
         );
         let generation = app
             .context_generation()
-            .expect("DFD g must open a context plan");
+            .expect("DFD c must open a context plan");
         assert_eq!(
             generation.generation_tool.as_deref(),
             Some("threat-model:build")
