@@ -134,7 +134,7 @@ fn git_stdout(target: &Path, args: &[&str]) -> Option<String> {
 }
 
 fn git_stdout_allow_empty(target: &Path, args: &[&str]) -> Option<String> {
-    let mut command = Command::new("git");
+    let mut command = crate::git_command::safe_git_command();
     // Metadata probes must not refresh `.git/index`: the workspace watcher
     // would treat that optional write as an external change and reschedule us.
     command
@@ -150,7 +150,7 @@ fn git_stdout_allow_empty(target: &Path, args: &[&str]) -> Option<String> {
 }
 
 fn git_ancestor_status(target: &Path, accepted: &str, current: &str) -> Option<bool> {
-    let mut command = Command::new("git");
+    let mut command = crate::git_command::safe_git_command();
     command
         .env("GIT_OPTIONAL_LOCKS", "0")
         .arg("-C")
@@ -167,7 +167,7 @@ fn git_ancestor_status(target: &Path, accepted: &str, current: &str) -> Option<b
 }
 
 fn run_git_checked(target: &Path, args: &[&str]) -> Result<()> {
-    let mut command = Command::new("git");
+    let mut command = crate::git_command::safe_git_command();
     command.arg("-C").arg(target).args(args);
     let output = bounded_git_output(&mut command, GIT_MUTATION_TIMEOUT)
         .with_context(|| format!("failed to run git {}", args.join(" ")))?;

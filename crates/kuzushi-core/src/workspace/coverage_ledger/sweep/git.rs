@@ -3,7 +3,7 @@ use super::SourceComparisonBudget;
 use crate::run_artifacts::RunTargetGitMetadata;
 use anyhow::{Context, Result};
 use std::path::Path;
-use std::process::{Command, Output};
+use std::process::Output;
 use std::time::Duration;
 
 const MAX_GIT_OUTPUT_BYTES: usize = 2 * 1024 * 1024;
@@ -105,12 +105,11 @@ fn limited_output(
     cancellation: Option<&crate::ScanCancellation>,
     max_stdout_bytes: usize,
 ) -> Result<Output> {
-    let mut command = Command::new("git");
+    let mut command = crate::git_command::safe_git_command();
     command
         .env("GIT_OPTIONAL_LOCKS", "0")
         .arg("-C")
         .arg(target)
-        .args(["-c", "core.fsmonitor=false"])
         .args(args);
     crate::bounded_subprocess::output_with_limits_and_cancellation(
         &mut command,

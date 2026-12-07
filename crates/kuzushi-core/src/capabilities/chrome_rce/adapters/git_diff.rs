@@ -129,14 +129,9 @@ impl<'a> ComparisonGit<'a> {
 }
 
 fn comparison_command(target: &Path, args: &[&str]) -> Command {
-    let mut command = Command::new("git");
+    let mut command = crate::git_command::safe_git_command();
     command
-        .args([
-            "--no-pager",
-            "--no-optional-locks",
-            "-c",
-            "core.fsmonitor=false",
-        ])
+        .args(["--no-pager", "--no-optional-locks"])
         .args(args)
         .current_dir(target);
     for key in [

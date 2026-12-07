@@ -8,7 +8,6 @@ use crate::git_rev::ensure_safe_git_rev;
 use crate::text::truncate::utf8_prefix;
 use anyhow::{Context, Result};
 use std::path::Path;
-use std::process::Command;
 use std::time::Duration;
 
 #[derive(Debug, Clone)]
@@ -186,7 +185,7 @@ fn truncate_to_bytes(text: &str, max_bytes: usize) -> String {
 }
 
 fn run_git(target: &Path, args: &[&str], timeout: Duration) -> Result<std::process::Output> {
-    let mut command = Command::new("git");
+    let mut command = crate::git_command::safe_git_command();
     command.arg("-C").arg(target).args(args);
     crate::bounded_subprocess::output_with_control(
         &mut command,

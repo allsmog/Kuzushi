@@ -65,7 +65,7 @@ pub(crate) fn collect_changed_files(root: &Path, diff_base: &str) -> Result<Vec<
 
 pub(crate) fn verify_diff_base(root: &Path, diff_base: &str) -> Result<()> {
     crate::git_rev::ensure_safe_git_rev(diff_base, "whitebox-static diffBase")?;
-    let mut command = Command::new("git");
+    let mut command = crate::git_command::safe_git_command();
     command
         .args(["rev-parse", "--verify", diff_base])
         .current_dir(root);
@@ -95,7 +95,7 @@ pub(crate) fn git_output(root: &Path, args: &[&str]) -> Result<String> {
 }
 
 fn git_stdout(root: &Path, args: &[&str]) -> Result<Vec<u8>> {
-    let mut command = Command::new("git");
+    let mut command = crate::git_command::safe_git_command();
     command.args(args).current_dir(root);
     let output = crate::bounded_subprocess::output(&mut command, "git diff")
         .with_context(|| {

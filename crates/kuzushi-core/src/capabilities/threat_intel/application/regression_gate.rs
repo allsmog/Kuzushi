@@ -2,7 +2,6 @@ use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::path::Path;
-use std::process::Command;
 
 /// Outcome of running the regression gate on a single harvested entry.
 ///
@@ -330,7 +329,7 @@ fn git_show_file(target: &Path, rev: &str, file: &str) -> Result<String> {
 }
 
 fn run_git(target: &Path, args: &[&str]) -> Result<std::process::Output> {
-    let mut command = Command::new("git");
+    let mut command = crate::git_command::safe_git_command();
     command.arg("-C").arg(target).args(args);
     crate::bounded_subprocess::output(&mut command, "git").with_context(|| {
         format!(

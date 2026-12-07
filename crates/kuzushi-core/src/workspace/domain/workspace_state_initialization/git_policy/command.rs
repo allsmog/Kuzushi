@@ -1,6 +1,6 @@
 use anyhow::{Context, Result};
 use std::path::{Path, PathBuf};
-use std::process::{Command, Output};
+use std::process::Output;
 use std::time::Duration;
 
 const GIT_PROOF_TIMEOUT: Duration = Duration::from_secs(5);
@@ -62,7 +62,7 @@ fn parse_git_path(root: &Path, bytes: &[u8]) -> Result<PathBuf> {
 }
 
 pub(super) fn git_output(root: &Path, arguments: &[&str], label: &str) -> Result<Output> {
-    let mut command = Command::new("git");
+    let mut command = crate::git_command::safe_git_command();
     command.arg("-C").arg(root).args(arguments);
     crate::bounded_subprocess::output_with_limits_and_control(
         &mut command,

@@ -62,8 +62,7 @@ impl<'a> PatchProcessControl<'a> {
 
     pub(crate) fn run_git(self, cwd: &Path, args: &[&str], label: &str) -> Result<Output> {
         self.ensure_active()?;
-        let mut command = Command::new("git");
-        configure_safe_git_command(&mut command);
+        let mut command = crate::git_command::safe_git_command();
         command.args(args).current_dir(cwd).stdin(Stdio::null());
         configure_minimal_environment(&mut command, cwd);
         self.output(&mut command, label)
@@ -77,8 +76,7 @@ impl<'a> PatchProcessControl<'a> {
         label: &str,
     ) -> Result<Output> {
         self.ensure_active()?;
-        let mut command = Command::new("git");
-        configure_safe_git_command(&mut command);
+        let mut command = crate::git_command::safe_git_command();
         command.args(args).current_dir(cwd);
         configure_minimal_environment(&mut command, cwd);
         crate::bounded_subprocess::output_with_input_and_control(
@@ -100,8 +98,7 @@ impl<'a> PatchProcessControl<'a> {
         label: &str,
     ) -> Result<Output> {
         self.ensure_active()?;
-        let mut command = Command::new("git");
-        configure_safe_git_command(&mut command);
+        let mut command = crate::git_command::safe_git_command();
         command.args(args).current_dir(cwd);
         configure_minimal_environment(&mut command, cwd);
         crate::bounded_subprocess::output_with_input_to_file_and_control(
@@ -594,15 +591,6 @@ fn configure_minimal_environment(command: &mut Command, cwd: &Path) {
         .env("GIT_OPTIONAL_LOCKS", "0")
         .env("GIT_LFS_SKIP_SMUDGE", "1")
         .env("GIT_TERMINAL_PROMPT", "0");
-}
-
-fn configure_safe_git_command(command: &mut Command) {
-    command.args([
-        "-c",
-        "core.hooksPath=/dev/null",
-        "-c",
-        "core.fsmonitor=false",
-    ]);
 }
 
 fn configure_validation_environment(command: &mut Command, cwd: &Path) -> Result<()> {
