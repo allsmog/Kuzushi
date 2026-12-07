@@ -6,7 +6,6 @@ use crate::ui_view_models::{
 use ratatui::layout::{Constraint, Direction, Layout};
 use ratatui::widgets::{Block, Borders, Clear, Paragraph, Wrap};
 
-mod confirm_dialog;
 mod keymap;
 mod keymap_reader;
 pub(crate) use keymap_reader::keymap_reader_scroll;
@@ -24,10 +23,6 @@ pub(crate) fn quit_confirm_lines(app: &ShellApp, area: Rect) -> Vec<Line<'static
         return quit_confirm_model_lines(quit_confirm_model(app), area.width as usize);
     }
     quit_confirmation::quit_page_lines(app, area)
-}
-
-pub(crate) fn confirm_dialog_lines(app: &ShellApp, area: Rect) -> Vec<Line<'static>> {
-    confirm_dialog::confirm_dialog_lines(app, area)
 }
 
 pub(crate) fn theme_picker_lines(app: &ShellApp, area: Rect) -> Vec<Line<'static>> {
@@ -92,7 +87,6 @@ fn contextual_overlay_lines(app: &ShellApp, area: Rect) -> Vec<Line<'static>> {
     let body_area = contextual_overlay_body_area(area);
     let lines = match app.shell_view() {
         ShellView::Catalog => return catalog_overlay_lines(app, body_area),
-        ShellView::ConfirmDialog => confirm_dialog_lines(app, body_area),
         ShellView::QuitConfirm => return quit_confirmation::quit_overlay_lines(app, body_area),
         ShellView::ThemePicker => theme_picker_lines(app, body_area),
         ShellView::Keymap => keymap_lines(app, body_area),
@@ -418,7 +412,6 @@ fn centered_rect(area: Rect, width: u16, height: u16) -> Rect {
 fn overlay_title(app: &ShellApp) -> &'static str {
     match app.shell_view() {
         ShellView::Catalog => " CAPABILITIES ",
-        ShellView::ConfirmDialog => " CONFIRM ",
         ShellView::QuitConfirm => " QUIT ",
         ShellView::ThemePicker => " THEME ",
         ShellView::Keymap => " KEYMAP ",

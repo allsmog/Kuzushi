@@ -1399,7 +1399,6 @@ pub(crate) fn contextual_surface_view(view: ShellView) -> bool {
             | ShellView::Relationships
             | ShellView::Lessons
             | ShellView::CommandPalette
-            | ShellView::ConfirmDialog
             | ShellView::QuitConfirm
             | ShellView::ThemePicker
             | ShellView::Keymap

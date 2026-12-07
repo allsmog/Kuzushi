@@ -87,7 +87,6 @@ fn system_view_status(app: &ShellApp) -> Option<String> {
         ShellView::Tools => Some("tools".to_string()),
         ShellView::BootSplash => Some("boot".to_string()),
         ShellView::QuitConfirm => Some("quit".to_string()),
-        ShellView::ConfirmDialog => Some("confirm".to_string()),
         ShellView::ThemePicker => Some("theme".to_string()),
         ShellView::Keymap => Some("keymap".to_string()),
         ShellView::UpdateAvailable => Some("update".to_string()),

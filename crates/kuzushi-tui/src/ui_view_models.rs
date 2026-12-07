@@ -65,7 +65,6 @@ mod chrome_layout;
 mod command_palette;
 mod config;
 mod confirm_card;
-mod confirm_dialog;
 pub(crate) mod context_edit;
 pub(crate) mod context_history;
 mod context_snapshot;
@@ -200,7 +199,6 @@ pub(crate) use config::{
     ConfigSummaryRow, PlainConfigModel, PlainConfigModelRow,
 };
 pub(crate) use confirm_card::{confirm_card_model, ConfirmCardModel};
-pub(crate) use confirm_dialog::{confirm_dialog_model, ConfirmDialogModel};
 pub(crate) use context_snapshot::{
     context_snapshot_model, context_snapshot_relative_path, context_snapshot_state,
     plain_context_model, ContextSnapshotDetails, ContextSnapshotModel, ContextSnapshotRunning,

@@ -192,7 +192,6 @@ fn system_overlay_shell_view_lines(
     Some(match view {
         ShellView::BootSplash => boot_splash_lines(app, area),
         ShellView::QuitConfirm => quit_confirm_lines(app, area),
-        ShellView::ConfirmDialog => confirm_dialog_lines(app, area),
         ShellView::ThemePicker => theme_picker_lines(app, area),
         ShellView::Keymap => keymap_lines(app, area),
         ShellView::UpdateAvailable => update_available_lines(app, area),

@@ -26,7 +26,6 @@ pub(super) fn keybindings(app: &ShellApp) -> Option<Vec<FooterKeybinding>> {
         ShellView::Health => Some(health_keybindings(app)),
         ShellView::BootSplash => Some(boot_splash_keybindings()),
         ShellView::QuitConfirm => Some(quit_confirm_keybindings(app.has_running_work())),
-        ShellView::ConfirmDialog => Some(pending_confirm_keybindings(app)),
         ShellView::ThemePicker => Some(theme_picker_keybindings()),
         ShellView::Keymap => Some(keymap_keybindings()),
         ShellView::UpdateAvailable => Some(update_available_keybindings()),

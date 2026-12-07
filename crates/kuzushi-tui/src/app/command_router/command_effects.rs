@@ -1328,10 +1328,7 @@ impl ShellApp {
             || self.engagement.has_pending_prereq_prompt()
             || !self.engagement.planning_queues_empty()
             || self.should_quit()
-            || matches!(
-                self.shell_view(),
-                ShellView::QuitConfirm | ShellView::ConfirmDialog
-            )
+            || matches!(self.shell_view(), ShellView::QuitConfirm)
     }
 
     pub(crate) fn open_run_diff_view(&mut self, left: String, right: String) {

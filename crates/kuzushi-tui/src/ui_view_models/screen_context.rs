@@ -124,7 +124,6 @@ fn system_shell_view_label(view: &ShellView) -> Option<&'static str> {
         ShellView::Cost => Some("Cost"),
         ShellView::BootSplash => Some("BootSplash"),
         ShellView::QuitConfirm => Some("QuitConfirm"),
-        ShellView::ConfirmDialog => Some("ConfirmDialog"),
         ShellView::ThemePicker => Some("ThemePicker"),
         ShellView::Keymap => Some("Keymap"),
         ShellView::UpdateAvailable => Some("UpdateAvailable"),

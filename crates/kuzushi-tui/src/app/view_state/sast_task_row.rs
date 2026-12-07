@@ -177,9 +177,6 @@ pub enum ShellView {
     /// Exit confirmation surface for dirty/in-flight sessions. See
     /// `design/mockups/quit-confirm.jsx`.
     QuitConfirm,
-    /// Approval/refusal queue for runtime tool gates. See
-    /// `design/mockups/confirm-dialog.jsx`.
-    ConfirmDialog,
     /// Theme and accessibility preview surface. See
     /// `design/mockups/theme-picker.jsx`.
     ThemePicker,

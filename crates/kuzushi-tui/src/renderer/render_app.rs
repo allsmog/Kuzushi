@@ -273,7 +273,6 @@ fn contextual_overlay_origin(app: &ShellApp) -> Option<ShellView> {
         app.shell_view(),
         ShellView::Catalog
             | ShellView::CommandPalette
-            | ShellView::ConfirmDialog
             | ShellView::QuitConfirm
             | ShellView::ThemePicker
             | ShellView::Keymap
