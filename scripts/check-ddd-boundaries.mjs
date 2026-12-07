@@ -322,11 +322,6 @@ const rules = [
   {
     name: "TUI findings renderers read findings view models",
     roots: ["crates/kuzushi-tui/src/renderer/views/workbench"],
-    allowed: [
-      "crates/kuzushi-tui/src/renderer/views/workbench/panes/center.rs",
-      "crates/kuzushi-tui/src/renderer/views/workbench/panes/hunt.rs",
-      "crates/kuzushi-tui/src/renderer/views/workbench/panes/phase.rs",
-    ],
     forbidden:
       /\bkuzushi_core::Finding\b|sorted_finding_aliases|stable_finding_alias|project_finding|proof_state_label|runtime_validation_label|finding_(?:location|verdict_label|confidence_label|cwe_label|source_label|evidence_preview)|app\.findings|app\.selected_finding|findings_cursor|context_view/,
   },
