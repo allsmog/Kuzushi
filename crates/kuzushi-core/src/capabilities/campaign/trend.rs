@@ -215,12 +215,6 @@ pub fn latest_confirmed_finding_ids(
         .collect()
 }
 
-/// Summed job spend across every readable campaign. Unreadable campaign
-/// directories are skipped — one corrupt plan must not blind the trend.
-pub fn workspace_campaign_spend(root: &Path) -> f64 {
-    workspace_campaign_spend_report(root).observed_usd
-}
-
 pub fn workspace_campaign_spend_report(root: &Path) -> WorkspaceCampaignSpend {
     let Ok(Some(history)) = super::history::load_campaign_history(root, None, &|| false) else {
         return WorkspaceCampaignSpend {

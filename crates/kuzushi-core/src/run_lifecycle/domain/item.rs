@@ -4,7 +4,6 @@ use crate::WorkflowPhase;
 use serde::{Deserialize, Deserializer, Serialize};
 
 pub const MAX_PREVIEW_LINES: usize = 12;
-pub const MAX_WARNING_OR_ERROR_COUNT: usize = 8;
 pub const MAX_ARTIFACT_REFERENCES: usize = 16;
 pub const MAX_FINDING_ID_SAMPLES: usize = 64;
 

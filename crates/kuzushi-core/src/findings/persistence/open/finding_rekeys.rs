@@ -43,17 +43,6 @@ impl ModelRekeyRequest {
 }
 
 impl FindingStore {
-    /// Stable keys that already carry an outgoing rekey edge — these rows are
-    /// settled duplicates and drop out of dedupe candidate selection.
-    pub fn rekeyed_stable_keys(&self) -> Result<BTreeSet<String>> {
-        let mut stmt = self
-            .conn
-            .prepare("select distinct old_fp from rekey_edges")?;
-        let rows = stmt.query_map([], |row| row.get::<_, String>(0))?;
-        rows.collect::<rusqlite::Result<BTreeSet<_>>>()
-            .context("Could not list rekeyed stable keys")
-    }
-
     /// Distinct direct rekey targets recorded for a stable key.
     pub fn rekey_targets_for(&self, stable_key: &str) -> Result<Vec<String>> {
         let mut stmt = self

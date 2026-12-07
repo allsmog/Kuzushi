@@ -180,13 +180,6 @@ impl TraceHandle {
         }
     }
 
-    pub async fn with_parent_scope<F, T>(&self, parent: RunItemId, future: F) -> T
-    where
-        F: std::future::Future<Output = T>,
-    {
-        with_parent_step(parent, future).await
-    }
-
     pub fn run_artifact_location(&self) -> Option<(PathBuf, String)> {
         self.inner.artifact_location.clone()
     }
@@ -366,13 +359,6 @@ impl RunActivityBuilder<'_> {
         if let Some(pending) = self.pending.as_mut() {
             pending.completed = Some(completed);
             pending.total = Some(total);
-        }
-        self
-    }
-
-    pub fn with_label(mut self, label: impl Into<String>) -> Self {
-        if let Some(pending) = self.pending.as_mut() {
-            pending.label = label.into();
         }
         self
     }

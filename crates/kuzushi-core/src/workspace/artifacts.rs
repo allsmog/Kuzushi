@@ -27,12 +27,6 @@ impl ArtifactState {
     pub fn is_cached(self) -> bool {
         matches!(self, ArtifactState::Cached)
     }
-
-    /// Probe `path` and report what state it is in. Symlinks are invalid:
-    /// workspace artifacts must be owned files or directories.
-    pub fn for_path(path: &Path) -> Self {
-        artifact_state(path)
-    }
 }
 
 pub fn artifact_state(path: &Path) -> ArtifactState {

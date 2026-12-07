@@ -78,10 +78,6 @@ pub fn write_engagement_harness(
     Ok(EngagementHarnessReport { harness, path })
 }
 
-pub fn engagement_harness_path(workspace: &WorkspaceTarget) -> PathBuf {
-    workspace.root().join(ENGAGEMENT_DIR).join(HARNESS_FILE)
-}
-
 fn build_engagement_harness(
     workspace: &WorkspaceTarget,
     request: EngagementHarnessRequest,

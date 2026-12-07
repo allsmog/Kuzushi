@@ -594,52 +594,6 @@ pub fn coverage_findings_from_review_state(
         .collect()
 }
 
-/// Compatibility summary for callers that need only the row ids whose latest
-/// recorded review decision is confirming. Campaign coverage itself must use
-/// `coverage_findings_from_review_state` so negative human decisions and
-/// durable-identity decisions are not lost before triage fallback is applied.
-pub fn confirmed_finding_ids_from_decisions(
-    records: &[crate::findings::ReviewDecisionRecord],
-) -> std::collections::BTreeSet<i64> {
-    let mut latest: BTreeMap<i64, (i64, bool)> = BTreeMap::new();
-    for record in records {
-        let confirmed = matches!(
-            record.decision.verdict,
-            crate::findings::ReviewDecisionVerdict::Confirmed
-                | crate::findings::ReviewDecisionVerdict::ToFix
-        );
-        let entry = latest
-            .entry(record.finding_id)
-            .or_insert((record.id, confirmed));
-        if record.id >= entry.0 {
-            *entry = (record.id, confirmed);
-        }
-    }
-    latest
-        .into_iter()
-        .filter_map(|(finding_id, (_, confirmed))| confirmed.then_some(finding_id))
-        .collect()
-}
-
-/// Compatibility projection for callers that already resolved the effective
-/// confirmed set. Raw review ledgers should use
-/// `coverage_findings_from_review_state` so a negative review can override a
-/// cached positive triage verdict.
-pub fn coverage_finding(
-    finding: &crate::findings::Finding,
-    confirmed_ids: &std::collections::BTreeSet<i64>,
-) -> CoverageFinding {
-    let reviewed_confirmed = finding.id.is_some_and(|id| confirmed_ids.contains(&id));
-    let triaged_confirmed = finding
-        .triage
-        .as_ref()
-        .is_some_and(|triage| triage.verdict == crate::findings::TriageVerdict::TruePositive);
-    CoverageFinding {
-        file_path: finding.file_path.clone(),
-        confirmed: reviewed_confirmed || triaged_confirmed,
-    }
-}
-
 fn coverage_report_json(report: &CoverageReport, ledger: FindingLedgerRead) -> serde_json::Value {
     serde_json::json!({
         "columns": report.columns,

@@ -42,16 +42,4 @@ pub struct MapRunbookOutput {
 }
 
 impl MapRunbookOutput {
-    pub fn partial_with_question(question: OpenQuestion) -> Self {
-        Self {
-            schema_version: "map.output.v1".to_string(),
-            focus_areas: Vec::new(),
-            entry_points: Vec::new(),
-            assets: Vec::new(),
-            trust_boundaries: Vec::new(),
-            threats: Vec::new(),
-            open_questions: vec![question],
-            partial: true,
-        }
-    }
 }

@@ -38,21 +38,6 @@ impl<'a> RunbookRuntime<'a> {
         self.manifest
     }
 
-    /// Emit a manifest-checked step. Runbooks are implemented as Rust code;
-    /// the manifest provides stable labels for Activity and snapshot tests.
-    pub fn enter_step(&self, step_id: &str) -> Result<Option<crate::run_lifecycle::RunItemId>> {
-        self.manifest.assert_step(step_id)?;
-        let Some(trace) = self.trace else {
-            return Ok(None);
-        };
-        let label = self.manifest.step_label(step_id).unwrap_or(step_id);
-        Ok(Some(
-            trace
-                .step("reasoning", self.manifest.owner_tool, label)
-                .emit(),
-        ))
-    }
-
     pub fn parent_scope(&self, parent: Option<crate::run_lifecycle::RunItemId>) -> Option<ParentScope> {
         match (self.trace, parent) {
             (Some(trace), Some(parent)) => Some(trace.parent_scope(parent)),

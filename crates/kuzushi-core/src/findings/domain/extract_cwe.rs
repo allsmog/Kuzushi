@@ -64,14 +64,6 @@ impl Finding {
         })
     }
 
-    /// Override the auto-detected vuln source (e.g. when reusing
-    /// `new_tool` for a finding that should belong to a non-default
-    /// channel).
-    pub fn with_vuln_source(mut self, source: VulnSource) -> Self {
-        self.vuln_source = Some(source);
-        self
-    }
-
     /// Override the auto-computed dedup key.
     pub fn with_dedup_key(mut self, key: impl Into<String>) -> Self {
         self.dedup_key = Some(key.into());
@@ -147,11 +139,6 @@ impl Finding {
 
     pub fn set_static_proof_state(&mut self, state: StaticProofState) {
         self.static_proof_state = Some(state);
-    }
-
-    pub fn set_static_proof_state_from_str(&mut self, state: &str) -> Result<()> {
-        self.static_proof_state = Some(StaticProofState::try_from(state)?);
-        Ok(())
     }
 }
 
