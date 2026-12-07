@@ -9,16 +9,16 @@ macro_rules! public_modules {
 #[rustfmt::skip]
 public_modules!(
     agent_router, artifact_kb, attachments, attack_surface, capabilities, carlini_threat_hunt,
-    classifier_gate, code_nav, concurrency, config, content_store, context, deep_auditor, demo, dep_hygiene, diff_scope,
-    engagement, event_log, events, evidence, findings, fleet, full_mode_multi, iac_scan, identity, incremental_index,
-    license_scan, modules, offense, options, patch, plugin_sandbox, pr_comment, prompt_stack, prompts, proof, query, recon,
-    progress, recovered_panic, remediation, report, repository_inventory, review_yield, run_artifacts, run_lifecycle,
-    session_transcript,
-    run_trace, runbooks, runtime, sbom_scan, scan, scanners, secret_scan, semantic_cache, semgrep_rule_synthesis, source_span, spend, static_context,
-    static_evidence, static_narrative, static_proof_validator, static_ranking, static_registry, storage_v3,
-    strategy, suppressions, systems_hunt, text, threat_leads, threat_model, triage, variant_ndiff, verification, verify,
-    workflow_attempts,
-    whitebox_static, whitebox_suppressions, worker_protocol, workspace, x_ray,
+    code_nav, concurrency, config, content_store, context, demo, dep_hygiene, diff_scope,
+    engagement, event_log, events, evidence, findings, fleet, iac_scan, identity, incremental_index,
+    license_scan, modules, offense, options, patch, plugin_sandbox, pr_comment, progress,
+    prompt_stack, prompts, proof, query, recon, recovered_panic, remediation, report,
+    repository_inventory, review_yield, run_artifacts, run_lifecycle, runbooks, runtime, sbom_scan,
+    scan, secret_scan, semantic_cache, session_transcript, source_span, spend, static_context,
+    static_evidence, static_narrative, static_proof_validator, static_ranking, static_registry,
+    storage_v3, strategy, suppressions, text, threat_leads, threat_model, triage, variant_ndiff,
+    verification, whitebox_static, whitebox_suppressions, worker_protocol, workflow_attempts,
+    workspace, x_ray,
 );
 
 pub(crate) mod append_file;

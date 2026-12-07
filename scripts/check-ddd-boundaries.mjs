@@ -15,10 +15,10 @@ const boundaries = [
   ["recommender", ["crates/kuzushi-core/src/capabilities/module_recommender"]],
   ["findings", ["crates/kuzushi-core/src/findings"]],
   ["proof", ["crates/kuzushi-core/src/proof"]],
-  ["run_trace", ["crates/kuzushi-core/src/run_trace.rs"]],
-  ["scanners", ["crates/kuzushi-core/src/scanners.rs"]],
+  ["run_trace", ["crates/kuzushi-core/src/run_artifacts"]],
+  ["scanners", ["crates/kuzushi-core/src/scan"]],
   ["triage", ["crates/kuzushi-core/src/triage.rs"]],
-  ["verify", ["crates/kuzushi-core/src/verify.rs"]],
+  ["verify", ["crates/kuzushi-core/src/verification"]],
   ["patch", ["crates/kuzushi-core/src/patch.rs", "crates/kuzushi-core/src/remediation/patch"]],
   ["report", ["crates/kuzushi-core/src/report.rs", "crates/kuzushi-core/src/report"]],
   ["failure", ["crates/kuzushi-core/src/run_artifacts/run_failures.rs"]],
@@ -77,7 +77,6 @@ const rules = [
   {
     name: "scanners normalize findings without triage or verification",
     roots: [
-      "crates/kuzushi-core/src/scanners.rs",
       "crates/kuzushi-core/src/scan",
       "crates/kuzushi-core/src/dep_hygiene.rs",
       "crates/kuzushi-core/src/secret_scan.rs",
@@ -154,7 +153,7 @@ const rules = [
   },
   {
     name: "verify attaches proof without scanner triage patch report or tool dispatch",
-    roots: ["crates/kuzushi-core/src/verify.rs", "crates/kuzushi-core/src/verification"],
+    roots: ["crates/kuzushi-core/src/verification"],
     forbidden:
       /\b(crate::(?:scan|scanners|modules::triage|triage|remediation|patch|report)|execute_tool|execute_tool_with_runtime)\b/,
   },
@@ -193,7 +192,7 @@ const rules = [
   },
   {
     name: "run trace records artifacts without scanner runtime or tool execution",
-    roots: ["crates/kuzushi-core/src/run_trace.rs", "crates/kuzushi-core/src/run_artifacts"],
+    roots: ["crates/kuzushi-core/src/run_artifacts"],
     forbidden:
       /\b(crate::(?:scan|scanners|verification|verify|triage|remediation|patch|report|modules::registry|capabilities::module_recommender)|AgentRuntime|AgentQueryRequest|TracedRuntime|Command::new|std::process::Command|execute_tool|execute_tool_with_runtime)\b/,
   },
