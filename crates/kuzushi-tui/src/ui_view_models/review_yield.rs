@@ -15,6 +15,15 @@ use kuzushi_core::review_yield::domain::{
 };
 use kuzushi_core::Finding;
 
+#[cfg_attr(not(test), allow(dead_code))]
+pub(crate) mod human_summary;
+
+#[cfg_attr(not(test), allow(dead_code))]
+pub(crate) use human_summary::{
+    closest_prior_comparison_line, past_review_summary_for_signal, past_review_summary_from_counts,
+    ClosestPriorDecision, PriorReviewVerdict,
+};
+
 /// Required wording next to every rendering of the signal, in both states.
 pub(crate) const REVIEW_YIELD_ADVISORY_LINE_1: &str =
     "Advisory historical reviewer-outcome signal.";
@@ -53,6 +62,15 @@ pub(crate) struct ReviewYieldSignalViewModel {
     /// Why the entropy and support above are the numbers ordering the queue.
     /// Present only while Learn mode is actually ranking a band of it.
     pub(crate) learn_context: Option<&'static str>,
+}
+
+impl ReviewYieldSignalViewModel {
+    /// Plain-English 1-line summary of prior human review outcomes for similar
+    /// issues, backed by `review_yield/human_summary.rs`.
+    #[cfg_attr(not(test), allow(dead_code))]
+    pub(crate) fn human_summary(&self) -> String {
+        human_summary::past_review_summary_from_support_label(&self.support_label)
+    }
 }
 
 /// What Learn mode is doing to the queue, said beside the numbers it orders

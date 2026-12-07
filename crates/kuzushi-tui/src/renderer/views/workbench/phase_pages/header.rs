@@ -3,6 +3,33 @@ use crate::ui_view_models::{EngagementHeaderModel, JourneyPhaseStatus, Workbench
 use ratatui::style::Modifier;
 use std::time::{SystemTime, UNIX_EPOCH};
 
+#[cfg_attr(not(test), allow(dead_code))]
+pub(in crate::renderer::views) mod async_updates;
+#[cfg_attr(not(test), allow(dead_code))]
+pub(in crate::renderer::views) mod focus_strip;
+
+#[cfg_attr(not(test), allow(dead_code))]
+pub(in crate::renderer::views) use async_updates::{
+    background_updates_banner_line, BackgroundUpdateItem, BackgroundUpdatesQueue,
+    MAX_PENDING_BACKGROUND_UPDATES,
+};
+#[cfg_attr(not(test), allow(dead_code))]
+pub(in crate::renderer::views) use focus_strip::{focus_strip_line, FocusStripModel};
+
+/// Optional plain-English orientation lines (`Focus:` strip and calm
+/// background-updates banner) ready to slot below the phase identity line.
+#[cfg_attr(not(test), allow(dead_code))]
+pub(in crate::renderer::views) fn phase_header_orientation_lines(
+    focus: Option<&FocusStripModel>,
+    updates: Option<&BackgroundUpdatesQueue>,
+    width: usize,
+) -> Vec<Line<'static>> {
+    let mut lines = Vec::new();
+    lines.extend(focus.and_then(|model| focus_strip_line(model, width)));
+    lines.extend(updates.and_then(|queue| background_updates_banner_line(queue, width)));
+    lines
+}
+
 pub(in crate::renderer::views) fn compact_review_header_lines(
     header: &EngagementHeaderModel,
     width: usize,
