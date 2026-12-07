@@ -22,6 +22,7 @@ tempfile.workspace = true
 tokio.workspace = true
 url.workspace = true
 libc.workspace = true
+kuzushi-workspace-hack.workspace = true
 
 [lints]
 workspace = true

@@ -101,6 +101,29 @@ pnpm build:native                   # assemble the native npm runtime
 cargo build --workspace --locked    # build the native product and MCP servers
 ```
 
+### Workspace `default-members` and `cargo-hakari`
+
+Plain `cargo build` and `cargo test` (without `--workspace` or `-p`) compile
+only `default-members` in `Cargo.toml`, skipping the opt-in `kuzushi-bdd-tui`
+harness and `kuzushi-eval` recall scorer. Pass `-p <crate>` or `--workspace`
+when working on those crates.
+
+Shared third-party dependency features across the product crates are unified by
+`crates/kuzushi-workspace-hack` (configured in `.config/hakari.toml`), so
+switching between `-p <crate>` and `--workspace` builds reuses one compiled
+dependency set instead of rebuilding per-crate feature splits.
+`kuzushi-build-info` is intentionally excluded (zero dependencies so commits
+only rebuild build provenance), and `kuzushi-bdd-tui` / `kuzushi-eval` stay in
+`traversal-excludes` so test-only dependencies do not leak into product builds.
+
+Whenever you add, remove, or change dependencies or workspace crates, refresh
+the workspace-hack crate:
+
+```sh
+cargo hakari generate && cargo hakari manage-deps
+cargo hakari verify
+```
+
 Benchmark corpus setup:
 
 ```sh

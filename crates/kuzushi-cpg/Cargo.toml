@@ -28,6 +28,7 @@ cpg-core = { workspace = true, optional = true }
 cpg-incremental = { workspace = true, optional = true }
 regex.workspace = true
 tempfile.workspace = true
+kuzushi-workspace-hack.workspace = true
 
 [dev-dependencies]
 

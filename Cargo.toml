@@ -24,6 +24,7 @@ members = [
   "crates/kuzushi-openai",
   "crates/kuzushi-sandbox",
   "crates/kuzushi-tui",
+  "crates/kuzushi-workspace-hack",
 ]
 # Plain `cargo build`/`cargo test` (no `--workspace`/`-p`) cover the product
 # crates only. The tmux cucumber harness (kuzushi-bdd-tui) and the recall
@@ -52,6 +53,7 @@ default-members = [
   "crates/kuzushi-openai",
   "crates/kuzushi-sandbox",
   "crates/kuzushi-tui",
+  "crates/kuzushi-workspace-hack",
 ]
 resolver = "2"
 exclude = ["third-party/crossterm"]
@@ -170,6 +172,10 @@ crossterm = "=0.29.0"
 ctor = "1.0"
 dirs = "6.0"
 futures = "0.3"
+# Workspace-hack crate managed by cargo-hakari (.config/hakari.toml). The caret
+# prefix matches the current prerelease line for cargo-hakari while leaving
+# `[workspace.package].version` as the single literal version entry in this file.
+kuzushi-workspace-hack = { version = "^0.24.0-alpha.14", path = "crates/kuzushi-workspace-hack" }
 libc = "0.2"
 rustix = { version = "1.1.4", features = ["fs"] }
 ratatui = { version = "0.30.2", default-features = false, features = ["crossterm_0_29", "layout-cache", "underline-color"] }

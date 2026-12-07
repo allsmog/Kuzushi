@@ -94,6 +94,7 @@ uuid.workspace = true
 url.workspace = true
 wasmtime.workspace = true
 notify = "8.2.0"
+kuzushi-workspace-hack.workspace = true
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { workspace = true, features = [

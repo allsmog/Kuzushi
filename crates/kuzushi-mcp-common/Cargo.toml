@@ -23,6 +23,7 @@ sha2.workspace = true
 tempfile.workspace = true
 tokio.workspace = true
 url.workspace = true
+kuzushi-workspace-hack.workspace = true
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { workspace = true, features = [

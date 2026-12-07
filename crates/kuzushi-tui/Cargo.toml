@@ -21,6 +21,7 @@ uuid.workspace = true
 unicode-width.workspace = true
 unicode-segmentation.workspace = true
 pulldown-cmark.workspace = true
+kuzushi-workspace-hack.workspace = true
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { workspace = true, features = ["Win32_System_Threading"] }

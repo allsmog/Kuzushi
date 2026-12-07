@@ -55,6 +55,29 @@ other's caches, and a shared root could not be pruned safely while any
 worktree builds. Each worktree keeps its own bounded root, and the tooling
 below reports and prunes all of them together.
 
+## Workspace `default-members` and `cargo-hakari` feature unification
+
+Two workspace controls keep ordinary Cargo invocations from multiplying
+compiled dependency variants inside `target/`:
+
+- **`default-members` in `Cargo.toml`**: plain `cargo build` and `cargo test`
+  compile only the product crates and skip the opt-in `kuzushi-bdd-tui` and
+  `kuzushi-eval` crates (build those with `-p <crate>` or `--workspace`).
+- **`crates/kuzushi-workspace-hack` (`.config/hakari.toml`)**: `cargo-hakari`
+  unifies third-party dependency features across product crates so `-p <crate>`
+  and `--workspace` builds share the same compiled dependency hashes instead of
+  rebuilding split feature sets. `kuzushi-build-info` is excluded in both
+  directions (preserving its zero-dependency isolation), and
+  `kuzushi-bdd-tui`/`kuzushi-eval` stay in `traversal-excludes`.
+
+After adding, removing, or changing Rust dependencies or workspace crates,
+refresh and verify the workspace-hack crate:
+
+```bash
+cargo hakari generate && cargo hakari manage-deps
+cargo hakari verify
+```
+
 ## Find where the disk went
 
 Run this from any Kuzushi worktree:

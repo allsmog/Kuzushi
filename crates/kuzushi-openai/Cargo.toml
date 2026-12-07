@@ -17,6 +17,7 @@ reqwest.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 tokio.workspace = true
+kuzushi-workspace-hack.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true

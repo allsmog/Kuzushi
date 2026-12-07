@@ -1,0 +1,39 @@
+# This file contains settings for `cargo hakari`.
+# See https://docs.rs/cargo-hakari/latest/cargo_hakari/config for a full list of options.
+
+hakari-package = "kuzushi-workspace-hack"
+
+# Format version for hakari's output. Version 4 requires cargo-hakari 0.9.22 or above.
+dep-format-version = "4"
+
+# Setting workspace.resolver = "2" or higher in the root Cargo.toml is HIGHLY recommended.
+# Hakari works much better with the v2 resolver.
+resolver = "2"
+
+# Emit `kuzushi-workspace-hack.workspace = true` in workspace crate manifests.
+workspace-hack-line-style = "workspace-dotted"
+
+# Supported developer and release target triples.
+platforms = [
+  "x86_64-unknown-linux-gnu",
+  "aarch64-unknown-linux-gnu",
+  "x86_64-apple-darwin",
+  "aarch64-apple-darwin",
+  "x86_64-pc-windows-msvc",
+]
+
+# Opt-in harnesses excluded from `default-members` so plain `cargo build`/`test`
+# stays lean and does not pull cucumber or eval-only dependencies into product crates.
+[traversal-excludes]
+workspace-members = [
+  "kuzushi-bdd-tui",
+  "kuzushi-eval",
+]
+
+# `kuzushi-build-info` is intentionally isolated with zero dependencies so git
+# commits rebuild only `kuzushi-build-info` and never invalidate `kuzushi-core`
+# or `kuzushi-tui`. Keep it out of the workspace-hack in both directions.
+[final-excludes]
+workspace-members = [
+  "kuzushi-build-info",
+]
