@@ -134,14 +134,11 @@ fn git_stdout(target: &Path, args: &[&str]) -> Option<String> {
 }
 
 fn git_stdout_allow_empty(target: &Path, args: &[&str]) -> Option<String> {
-    let mut command = crate::git_command::safe_git_command();
+    let mut command = crate::git_command::safe_git_command_for_repo(target);
     // Metadata probes must not refresh `.git/index`: the workspace watcher
     // would treat that optional write as an external change and reschedule us.
-    command
-        .env("GIT_OPTIONAL_LOCKS", "0")
-        .arg("-C")
-        .arg(target)
-        .args(args);
+    command.env("GIT_OPTIONAL_LOCKS", "0").arg("-C").arg(target);
+    crate::git_command::append_safe_git_args(&mut command, args);
     let output = bounded_git_output(&mut command, GIT_METADATA_TIMEOUT).ok()?;
     output
         .status
@@ -150,7 +147,7 @@ fn git_stdout_allow_empty(target: &Path, args: &[&str]) -> Option<String> {
 }
 
 fn git_ancestor_status(target: &Path, accepted: &str, current: &str) -> Option<bool> {
-    let mut command = crate::git_command::safe_git_command();
+    let mut command = crate::git_command::safe_git_command_for_repo(target);
     command
         .env("GIT_OPTIONAL_LOCKS", "0")
         .arg("-C")
@@ -167,8 +164,9 @@ fn git_ancestor_status(target: &Path, accepted: &str, current: &str) -> Option<b
 }
 
 fn run_git_checked(target: &Path, args: &[&str]) -> Result<()> {
-    let mut command = crate::git_command::safe_git_command();
-    command.arg("-C").arg(target).args(args);
+    let mut command = crate::git_command::safe_git_command_for_repo(target);
+    command.arg("-C").arg(target);
+    crate::git_command::append_safe_git_args(&mut command, args);
     let output = bounded_git_output(&mut command, GIT_MUTATION_TIMEOUT)
         .with_context(|| format!("failed to run git {}", args.join(" ")))?;
     if output.status.success() {

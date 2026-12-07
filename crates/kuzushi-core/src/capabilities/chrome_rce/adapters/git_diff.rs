@@ -129,11 +129,12 @@ impl<'a> ComparisonGit<'a> {
 }
 
 fn comparison_command(target: &Path, args: &[&str]) -> Command {
-    let mut command = crate::git_command::safe_git_command();
-    command
-        .args(["--no-pager", "--no-optional-locks"])
-        .args(args)
-        .current_dir(target);
+    let mut command = crate::git_command::safe_git_command_for_repo(target);
+    command.args(["--no-pager", "--no-optional-locks"]);
+    crate::git_command::append_safe_git_args(&mut command, args);
+    command.current_dir(target);
+    // `GIT_CONFIG_COUNT` is owned by `safe_git_command_for_repo`, which scrubs
+    // inherited values and only sets it for `=`-containing repo driver names.
     for key in [
         "GIT_DIR",
         "GIT_WORK_TREE",
@@ -141,7 +142,6 @@ fn comparison_command(target: &Path, args: &[&str]) -> Command {
         "GIT_INDEX_FILE",
         "GIT_OBJECT_DIRECTORY",
         "GIT_ALTERNATE_OBJECT_DIRECTORIES",
-        "GIT_CONFIG_COUNT",
     ] {
         command.env_remove(key);
     }

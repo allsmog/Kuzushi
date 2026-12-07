@@ -1,119 +1,193 @@
 //! Hardened `git` process construction for target repositories.
 //!
-//! A target repository is untrusted input. Its `.git/config` (an unpacked
-//! archive or a copied checkout carries one) can name programs that git runs
-//! during ordinary commands: `core.fsmonitor` executes on `status`, `diff`
-//! and `ls-files`, and hooks execute on commits, checkouts and merges.
-//! Every git process Kuzushi spawns against a repository therefore starts
-//! from [`safe_git_command`], whose command-line configuration overrides the
-//! repository's own values for those keys.
+//! A target repository is untrusted input. Its `.git/config` and
+//! `.gitattributes` (an unpacked archive or a copied checkout carries both)
+//! can name programs that git runs during ordinary read and write commands:
+//! `core.fsmonitor`, `core.hooksPath`, `core.pager`, `diff.external`,
+//! `diff.<driver>.textconv`, `diff.<driver>.command`, and
+//! `filter.<driver>.{clean,smudge,process,required}`.
 //!
-//! Command-line `-c` values take precedence over every configuration file,
-//! so the overrides hold whatever the repository, global or system config
-//! says. Callers keep choosing their own working directory, environment,
-//! arguments and output bounds.
+//! Every git process Kuzushi spawns starts from [`safe_git_command`] (for
+//! non-target operations such as remote provisioning clones) or
+//! [`safe_git_command_for_repo`] (for target repositories, which also
+//! discovers and neutralizes repo-local `filter.<driver>.*` and
+//! `diff.<driver>.*` sections). `diff`, `show`, and `log` callers also pass
+//! `--no-ext-diff --no-textconv` via [`append_safe_git_args`] so neutralized
+//! external diff / textconv settings remain fail-closed without breaking
+//! legitimate diff/show/log output.
+//!
+//! `core.sshCommand` and `GIT_SSH_COMMAND` are intentionally NOT disabled by
+//! [`safe_git_command`] because remote provisioning clones rely on SSH.
 
+mod config_parser;
+mod repo_drivers;
+#[cfg(test)]
+mod tests;
+
+use std::collections::BTreeSet;
+use std::path::Path;
 use std::process::Command;
 
-/// Configuration overrides applied before any caller argument.
+/// Static configuration overrides applied before any caller argument.
 ///
-/// `core.hooksPath=/dev/null` points hook lookup at a path that holds no
-/// hooks; `core.fsmonitor=false` disables the file-system monitor hook.
-pub(crate) const SAFE_GIT_CONFIG_ARGS: [&str; 4] = [
+/// Command-line `-c` values take precedence over every configuration file,
+/// neutralizing hooks, fsmonitor, pagers, external attributes files, external
+/// diff helpers, and non-standard diff path prefixes.
+pub(crate) const SAFE_GIT_CONFIG_ARGS: [&str; 14] = [
     "-c",
     "core.hooksPath=/dev/null",
     "-c",
     "core.fsmonitor=false",
+    "-c",
+    "core.pager=cat",
+    "-c",
+    "core.attributesFile=/dev/null",
+    "-c",
+    "diff.external=",
+    "-c",
+    "diff.mnemonicPrefix=false",
+    "-c",
+    "diff.noprefix=false",
 ];
 
-/// A `git` command whose repository configuration cannot run hooks or a
-/// file-system monitor.
+/// Inherited Git environment variables scrubbed from every spawned `git`
+/// process because they can steer external diff, pager, diff flags, or
+/// injected config.
+pub(crate) const SCRUBBED_GIT_ENV_VARS: [&str; 5] = [
+    "GIT_EXTERNAL_DIFF",
+    "GIT_PAGER",
+    "GIT_DIFF_OPTS",
+    "GIT_CONFIG_PARAMETERS",
+    "GIT_CONFIG_COUNT",
+];
+
+/// A `git` command with static config overrides and dangerous Git environment
+/// variables scrubbed.
+///
+/// Prefer [`safe_git_command_for_repo`] whenever running against a target
+/// repository so repo-local `filter.<driver>.*` and `diff.<driver>.*` sections
+/// are also neutralized.
 pub(crate) fn safe_git_command() -> Command {
     let mut command = Command::new("git");
-    command.args(SAFE_GIT_CONFIG_ARGS);
+    apply_static_git_hardening(&mut command);
     command
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+/// A `git` command hardened for a specific target repository.
+///
+/// In addition to [`safe_git_command`], this inspects the repository's local
+/// Git configuration safely (without invoking `git` or following symlinks
+/// outside repository bounds) and disables every discovered `filter.<driver>`
+/// and `diff.<driver>` section.
+pub(crate) fn safe_git_command_for_repo(repo_root: &Path) -> Command {
+    let mut command = safe_git_command();
+    apply_repo_driver_overrides(&mut command, repo_root);
+    command
+}
 
-    fn arguments(command: &Command) -> Vec<String> {
-        command
-            .get_args()
-            .map(|argument| argument.to_string_lossy().into_owned())
-            .collect()
+/// Apply static and repository-local Git hardening to an existing `Command`.
+///
+/// Useful for callers that first clear and build a minimal environment before
+/// appending Git arguments.
+pub(crate) fn apply_safe_git_for_repo(command: &mut Command, repo_root: &Path) {
+    apply_static_git_hardening(command);
+    apply_repo_driver_overrides(command, repo_root);
+}
+
+/// Append a Git subcommand and arguments, ensuring `diff`, `show`, and `log`
+/// always carry `--no-ext-diff` and `--no-textconv`.
+pub(crate) fn append_safe_git_args(command: &mut Command, args: &[&str]) {
+    let Some((&subcommand, rest)) = args.split_first() else {
+        return;
+    };
+    command.arg(subcommand);
+    if is_diff_like_subcommand(subcommand) {
+        append_missing_diff_flags(command, rest);
     }
+    command.args(rest);
+}
 
-    #[test]
-    fn safe_git_command_runs_git_with_hooks_and_fsmonitor_disabled() {
-        let command = safe_git_command();
-
-        assert_eq!(command.get_program(), "git");
-        assert_eq!(
-            arguments(&command),
-            [
-                "-c",
-                "core.hooksPath=/dev/null",
-                "-c",
-                "core.fsmonitor=false"
-            ]
-        );
+fn apply_static_git_hardening(command: &mut Command) {
+    command.args(SAFE_GIT_CONFIG_ARGS);
+    for key in SCRUBBED_GIT_ENV_VARS {
+        command.env_remove(key);
     }
+    command.env("GIT_ATTR_NOSYSTEM", "1");
+}
 
-    #[test]
-    fn safe_git_command_places_overrides_before_caller_arguments() {
-        let mut command = safe_git_command();
-        command
-            .arg("-C")
-            .arg("/target")
-            .args(["status", "--porcelain"]);
+fn apply_repo_driver_overrides(command: &mut Command, repo_root: &Path) {
+    let drivers = repo_drivers::discover_repo_drivers(repo_root);
+    let mut env_pairs = Vec::new();
+    apply_filter_driver_overrides(command, &drivers.filter_drivers, &mut env_pairs);
+    apply_diff_driver_overrides(command, &drivers.diff_drivers, &mut env_pairs);
+    apply_env_config_pairs(command, &env_pairs);
+}
 
-        let arguments = arguments(&command);
-        assert_eq!(arguments[..4], SAFE_GIT_CONFIG_ARGS);
-        assert_eq!(arguments[4..], ["-C", "/target", "status", "--porcelain"]);
+fn apply_filter_driver_overrides(
+    command: &mut Command,
+    drivers: &BTreeSet<String>,
+    env_pairs: &mut Vec<(String, &'static str)>,
+) {
+    for driver in drivers {
+        let entries = [
+            (format!("filter.{driver}.required"), "false"),
+            (format!("filter.{driver}.clean"), ""),
+            (format!("filter.{driver}.smudge"), ""),
+            (format!("filter.{driver}.process"), ""),
+        ];
+        push_config_entries(command, driver, entries, env_pairs);
     }
+}
 
-    #[test]
-    fn safe_git_command_leaves_environment_and_cwd_to_the_caller() {
-        let command = safe_git_command();
-
-        assert_eq!(command.get_envs().count(), 0);
-        assert!(command.get_current_dir().is_none());
+fn apply_diff_driver_overrides(
+    command: &mut Command,
+    drivers: &BTreeSet<String>,
+    env_pairs: &mut Vec<(String, &'static str)>,
+) {
+    for driver in drivers {
+        let entries = [
+            (format!("diff.{driver}.textconv"), ""),
+            (format!("diff.{driver}.command"), ""),
+        ];
+        push_config_entries(command, driver, entries, env_pairs);
     }
+}
 
-    #[test]
-    fn repository_fsmonitor_hook_does_not_run_during_status() {
-        if Command::new("git").arg("--version").output().is_err() {
-            return;
+fn push_config_entries<const N: usize>(
+    command: &mut Command,
+    driver: &str,
+    entries: [(String, &'static str); N],
+    env_pairs: &mut Vec<(String, &'static str)>,
+) {
+    if driver.contains('=') {
+        env_pairs.extend(entries);
+        return;
+    }
+    for (key, value) in entries {
+        command.arg("-c").arg(format!("{key}={value}"));
+    }
+}
+
+fn apply_env_config_pairs(command: &mut Command, pairs: &[(String, &'static str)]) {
+    if pairs.is_empty() {
+        return;
+    }
+    command.env("GIT_CONFIG_COUNT", pairs.len().to_string());
+    for (index, (key, value)) in pairs.iter().enumerate() {
+        command.env(format!("GIT_CONFIG_KEY_{index}"), key);
+        command.env(format!("GIT_CONFIG_VALUE_{index}"), value);
+    }
+}
+
+fn is_diff_like_subcommand(subcommand: &str) -> bool {
+    matches!(subcommand, "diff" | "show" | "log")
+}
+
+fn append_missing_diff_flags(command: &mut Command, rest: &[&str]) {
+    let options = rest.split(|&arg| arg == "--").next().unwrap_or(rest);
+    for flag in ["--no-ext-diff", "--no-textconv"] {
+        if !options.contains(&flag) {
+            command.arg(flag);
         }
-        let repository = tempfile::tempdir().unwrap();
-        let marker = repository.path().join("fsmonitor-ran");
-        let init = Command::new("git")
-            .arg("-C")
-            .arg(repository.path())
-            .args(["init", "-q"])
-            .status()
-            .unwrap();
-        assert!(init.success());
-        let hook = format!("touch '{}'; false", marker.display());
-        let configure = Command::new("git")
-            .arg("-C")
-            .arg(repository.path())
-            .args(["config", "core.fsmonitor", &hook])
-            .status()
-            .unwrap();
-        assert!(configure.success());
-
-        let mut command = safe_git_command();
-        let status = command
-            .arg("-C")
-            .arg(repository.path())
-            .args(["status", "--porcelain"])
-            .output()
-            .unwrap();
-
-        assert!(status.status.success());
-        assert!(!marker.exists(), "repository fsmonitor hook was executed");
     }
 }

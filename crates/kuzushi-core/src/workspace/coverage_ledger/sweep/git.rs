@@ -105,12 +105,9 @@ fn limited_output(
     cancellation: Option<&crate::ScanCancellation>,
     max_stdout_bytes: usize,
 ) -> Result<Output> {
-    let mut command = crate::git_command::safe_git_command();
-    command
-        .env("GIT_OPTIONAL_LOCKS", "0")
-        .arg("-C")
-        .arg(target)
-        .args(args);
+    let mut command = crate::git_command::safe_git_command_for_repo(target);
+    command.env("GIT_OPTIONAL_LOCKS", "0").arg("-C").arg(target);
+    crate::git_command::append_safe_git_args(&mut command, args);
     crate::bounded_subprocess::output_with_limits_and_cancellation(
         &mut command,
         "coverage Git inspection",

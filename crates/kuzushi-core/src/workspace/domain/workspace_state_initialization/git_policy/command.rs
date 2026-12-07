@@ -62,8 +62,9 @@ fn parse_git_path(root: &Path, bytes: &[u8]) -> Result<PathBuf> {
 }
 
 pub(super) fn git_output(root: &Path, arguments: &[&str], label: &str) -> Result<Output> {
-    let mut command = crate::git_command::safe_git_command();
-    command.arg("-C").arg(root).args(arguments);
+    let mut command = crate::git_command::safe_git_command_for_repo(root);
+    command.arg("-C").arg(root);
+    crate::git_command::append_safe_git_args(&mut command, arguments);
     crate::bounded_subprocess::output_with_limits_and_control(
         &mut command,
         label,

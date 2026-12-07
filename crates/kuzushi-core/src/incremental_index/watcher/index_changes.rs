@@ -43,7 +43,7 @@ fn read_staged_index_identity(
     output_limit: usize,
     timeout: Duration,
 ) -> Option<[u8; 32]> {
-    let mut command = crate::git_command::safe_git_command();
+    let mut command = crate::git_command::safe_git_command_for_repo(root);
     command
         .env("GIT_OPTIONAL_LOCKS", "0")
         .arg("-C")

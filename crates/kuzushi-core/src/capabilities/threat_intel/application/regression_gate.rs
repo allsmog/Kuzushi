@@ -329,8 +329,9 @@ fn git_show_file(target: &Path, rev: &str, file: &str) -> Result<String> {
 }
 
 fn run_git(target: &Path, args: &[&str]) -> Result<std::process::Output> {
-    let mut command = crate::git_command::safe_git_command();
-    command.arg("-C").arg(target).args(args);
+    let mut command = crate::git_command::safe_git_command_for_repo(target);
+    command.arg("-C").arg(target);
+    crate::git_command::append_safe_git_args(&mut command, args);
     crate::bounded_subprocess::output(&mut command, "git").with_context(|| {
         format!(
             "could not invoke git in {} (is git installed and is the target a repository?)",
