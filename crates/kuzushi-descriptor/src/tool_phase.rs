@@ -162,7 +162,7 @@ pub fn canonical_tool_phase(module_id: &str, kind: ModuleKind, tool_name: &str) 
 fn tool_phase_override(tool_name: &str) -> Option<ToolPhase> {
     match tool_name {
         "codeql:create-db" | "pwn:reverse" | "fuzz:author" => Some(ToolPhase::Map),
-        "recon:import" | "bounty:import-har" | "bounty:import-burp" => Some(ToolPhase::Scan),
+        "recon:import" => Some(ToolPhase::Scan),
         _ => None,
     }
 }
@@ -296,14 +296,6 @@ mod tests {
     fn finding_imports_are_scan_truth_even_for_context_modules() {
         assert_eq!(
             canonical_tool_phase("recon", ModuleKind::Intel, "recon:import"),
-            ToolPhase::Scan
-        );
-        assert_eq!(
-            canonical_tool_phase("bounty", ModuleKind::Intel, "bounty:import-har"),
-            ToolPhase::Scan
-        );
-        assert_eq!(
-            canonical_tool_phase("bounty", ModuleKind::Intel, "bounty:import-burp"),
             ToolPhase::Scan
         );
     }

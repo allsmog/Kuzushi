@@ -110,27 +110,22 @@ fn malformed_later_httpx_record_discloses_retained_rows_without_success() {
 }
 
 #[test]
-fn recorded_har_import_routes_keep_literal_paths_and_inert_request_evidence() {
-    for tool in ["recon:import", "bounty:import-har"] {
-        let root = tempfile::tempdir().unwrap();
-        let workspace = WorkspaceTarget::new(root.path()).unwrap();
-        let path = root.path().join("owned capture.har ");
-        std::fs::write(&path,json!({"log":{"version":"1.2","entries":[{"request":{"method":"GET","url":"https://owned.invalid/public","headers":[]},"response":{"status":200,"headers":[]}}]}}).to_string()).unwrap();
-        let mut input = json!({"path":path});
-        if tool == "recon:import" {
-            input["tool"] = json!("har");
-        }
-        let result = dispatch(&workspace, tool, input).unwrap();
-        assert_eq!(result["data"]["imported"], 1);
-        let findings = crate::FindingStore::open(workspace.findings_db_path())
-            .unwrap()
-            .list_all_findings()
-            .unwrap();
-        assert_eq!(findings.len(), 1);
-        assert_eq!(findings[0].evidence[0].kind, "http-request");
-        assert_eq!(findings[0].file_path, "https://owned.invalid/public");
-        assert_eq!(findings[0].severity, crate::Severity::Info);
-    }
+fn recorded_har_import_keeps_literal_paths_and_inert_request_evidence() {
+    let root = tempfile::tempdir().unwrap();
+    let workspace = WorkspaceTarget::new(root.path()).unwrap();
+    let path = root.path().join("owned capture.har ");
+    std::fs::write(&path,json!({"log":{"version":"1.2","entries":[{"request":{"method":"GET","url":"https://owned.invalid/public","headers":[]},"response":{"status":200,"headers":[]}}]}}).to_string()).unwrap();
+    let input = json!({"tool":"har","path":path});
+    let result = dispatch(&workspace, "recon:import", input).unwrap();
+    assert_eq!(result["data"]["imported"], 1);
+    let findings = crate::FindingStore::open(workspace.findings_db_path())
+        .unwrap()
+        .list_all_findings()
+        .unwrap();
+    assert_eq!(findings.len(), 1);
+    assert_eq!(findings[0].evidence[0].kind, "http-request");
+    assert_eq!(findings[0].file_path, "https://owned.invalid/public");
+    assert_eq!(findings[0].severity, crate::Severity::Info);
 }
 
 #[test]

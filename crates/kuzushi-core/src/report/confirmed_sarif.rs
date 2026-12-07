@@ -477,7 +477,7 @@ mod tests {
         assert_eq!(document["runs"][0]["results"], json!([]));
     }
 
-    /// `bounty:import-har` and `bounty:import-burp` build every
+    /// `recon:import` HAR and Burp captures build every
     /// `http-request` finding with line 0 against a URL. Reading that as line 1
     /// told a CI gate a reviewed finding sat at the first line of a URL; the
     /// location belongs at artifact granularity instead.

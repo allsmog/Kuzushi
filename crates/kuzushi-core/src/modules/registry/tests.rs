@@ -3003,7 +3003,6 @@ process.stdin.on("end", () => {
         }
 
         for expected in [
-            "bounty",
             "catalog",
             "carlini-threat-hunt",
             "classifier-gate",
@@ -3046,8 +3045,6 @@ process.stdin.on("end", () => {
             .map(|tool| tool.name.as_str())
             .collect::<Vec<_>>();
         for hidden_tool in [
-            "bounty:import-burp",
-            "bounty:import-har",
             "catalog:modules",
             "catalog:tools",
             "carlini-threat-hunt:run",
@@ -3383,7 +3380,7 @@ process.stdin.on("end", () => {
         let registry = ModuleRegistry::with_v2_builtins_without_optional_adapters();
         assert_eq!(
             registry.tools.len(),
-            189,
+            187,
             "reviewed built-in policy tuple count"
         );
         let rows = registry
@@ -3415,13 +3412,13 @@ process.stdin.on("end", () => {
             .join("\n");
         assert_eq!(
             blake3::hash(prior_rows.as_bytes()).to_hex().as_str(),
-            "7dc0c5debb19e4bdf769ea334c10b02c8572886e47bdef83f1b2dc5b4f140519",
+            "929ff636e74698a288be2e588181ad9a9d3f6c1a9e183b748b6d460ca5734f59",
             "Existing policy tuples must remain unchanged apart from reviewed declarations. Current fingerprint: {fingerprint}. Prior-compatible rows:\n{prior_rows}"
         );
 
         assert_eq!(
             fingerprint,
-            "175b006df1cedbbd4ef1ac43d803f12cc32c36ab45f98e3e681243648c4bba3d",
+            "3e2c9bc9a8204345cf62345eb00dc5ff4d45d2d717b1d5ae2197d513cd1650bb",
             "built-in policy inventory changed; review every added/renamed tuple before updating the fingerprint:\n{rows}"
         );
     }

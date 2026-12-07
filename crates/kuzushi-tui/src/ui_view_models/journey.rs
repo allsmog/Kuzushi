@@ -1078,16 +1078,15 @@ mod tests {
 
     #[test]
     fn completed_import_summaries_cannot_infer_legacy_map_or_scan() {
-        for tool in ["recon:import", "bounty:import-har", "bounty:import-burp"] {
-            for kind in ["scan", "tool"] {
-                let summary =
-                    RunSummary::running("recorded-import", kind, Some(tool.to_string()), "/owned")
-                        .complete();
-                assert!(
-                    !legacy_summary_is_accepted_scan(&summary, None),
-                    "{tool}/{kind}"
-                );
-            }
+        for kind in ["scan", "tool"] {
+            let summary = RunSummary::running(
+                "recorded-import",
+                kind,
+                Some("recon:import".to_string()),
+                "/owned",
+            )
+            .complete();
+            assert!(!legacy_summary_is_accepted_scan(&summary, None), "{kind}");
         }
         let summary = completed_scan_summary(std::path::Path::new("/owned"), "local-scan");
         assert!(legacy_summary_is_accepted_scan(&summary, None));

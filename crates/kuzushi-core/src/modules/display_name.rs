@@ -27,8 +27,6 @@ const CURATED_TOOL_LABELS: &[(&str, &str)] = &[
     ("android-apk:prepare", "Unpack and decompile APK"),
     ("android-apk:sast-handoff", "Hand APK sources to SAST"),
     ("android-apk:scan", "Scan Android APK"),
-    ("bounty:import-burp", "Import Burp capture"),
-    ("bounty:import-har", "Import HAR capture"),
     ("campaign:brief", "Edit investigation brief"),
     ("campaign:coverage", "Show campaign coverage"),
     ("campaign:plan", "Plan campaign jobs"),

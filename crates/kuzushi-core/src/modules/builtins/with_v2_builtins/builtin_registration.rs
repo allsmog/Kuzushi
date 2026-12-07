@@ -441,11 +441,6 @@ fn register_deferred_adapter_modules(
         adapters.prompt_armor,
     ));
     registry.register(recon_module().with_executor(execute_recon_assessment_tool));
-    registry.register(
-        bounty_module()
-            .with_executor(execute_context_workspace_tool)
-            .deferred(),
-    );
 }
 
 fn visible_when(module: BuiltinModule, visible: bool) -> BuiltinModule {
