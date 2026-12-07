@@ -89,7 +89,6 @@ pub enum ShellView {
     Catalog,
     Recommend,
     Module,
-    ModuleRun,
     /// Canonical phase-native cockpit for Map, Scan, Review, Prove, and Fix. The
     /// active page owns a screen composition of semantic surfaces while DFD,
     /// terrain, heatmap, attack tree, replay, chains, and trace open as

@@ -21,14 +21,6 @@ pub(crate) fn render_transcript(frame: &mut Frame<'_>, area: Rect, app: &ShellAp
     render_lines(frame, area, lines);
 }
 
-pub(crate) fn transcript_lines(app: &ShellApp, visible: usize) -> Vec<Line<'static>> {
-    transcript_model(app, visible)
-        .rows
-        .into_iter()
-        .map(|row| transcript_line_dated(&row.prefix, &row.body, row.continuation, row.time_secs))
-        .collect()
-}
-
 pub(crate) fn transcript_line(prefix: &str, body: &str, continuation: bool) -> Line<'static> {
     transcript_line_dated(prefix, body, continuation, 0)
 }

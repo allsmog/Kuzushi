@@ -425,41 +425,6 @@ fn failure_handoff_view_with_artifact() {
 }
 
 #[test]
-fn module_run_view_with_findings_and_active_scan() {
-    let mut app = fresh_app();
-    let mut finding = Finding::new_semgrep(
-        "demo.sql.injection",
-        "apps/api/orders.rs",
-        142,
-        Some(142),
-        Severity::Critical,
-        "sql injection via order_id concatenation",
-    );
-    finding.triage = Some(TriageOutcome {
-        first_link: None,
-        refute_reason: None,
-        verdict: TriageVerdict::TruePositive,
-        confidence: 0.92,
-        rationale: "input concatenated".to_string(),
-        cost_usd: 0.0,
-        cost_usd_exact: true,
-        estimated_cost_usd: None,
-    });
-    app.set_findings(vec![finding]);
-    app.set_scan_panel(Some(kuzushi_tui::ScanPanelState {
-        run_id: Some("run-abc1234".to_string()),
-        target: std::path::PathBuf::from("./acme-checkout"),
-        stage: "agentic-sast tracing".to_string(),
-        findings_count: 1,
-        running: true,
-        abort_requested: false,
-        error: None,
-    }));
-    app.set_shell_view(ShellView::ModuleRun);
-    assert_plain_snapshot("module_run_with_findings", &render_at_120(&mut app));
-}
-
-#[test]
 fn workspace_view_default() {
     let mut app = fresh_app();
     app.set_shell_view(ShellView::Workspace);
@@ -673,7 +638,6 @@ fn every_shell_view_produces_non_empty_plain_output() {
         ("catalog", ShellView::Catalog, None, None),
         ("recommend", ShellView::Recommend, None, None),
         ("module", ShellView::Module, None, None),
-        ("module_run", ShellView::ModuleRun, None, None),
         ("workbench", ShellView::Workbench, None, None),
         ("tune", ShellView::Tune, None, None),
         (

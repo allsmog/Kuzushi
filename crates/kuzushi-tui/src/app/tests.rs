@@ -12648,26 +12648,6 @@ fn app_with_findings_and_full_phase_access(count: usize) -> (tempfile::TempDir, 
     (target, app)
 }
 
-fn app_with_module_run_scan(paused: bool) -> (ShellApp, ScanCancellation) {
-    let mut app = ShellApp::new(V2Config::default(), None);
-    let cancel = ScanCancellation::default();
-    if paused {
-        cancel.pause();
-    }
-    app.set_scan_cancel_for_test(cancel.clone());
-    app.set_scan_panel(Some(ScanPanelState {
-        run_id: Some("run-1".to_string()),
-        target: PathBuf::from("."),
-        stage: if paused { "paused" } else { "running" }.to_string(),
-        findings_count: 0,
-        running: true,
-        abort_requested: false,
-        error: None,
-    }));
-    app.set_shell_view(ShellView::ModuleRun);
-    (app, cancel)
-}
-
 #[test]
 fn chain_alias_format_is_two_digit_zero_padded() {
     assert_eq!(format_chain_alias(0), "C-01");
@@ -15684,7 +15664,7 @@ fn resume_command_resumes_paused_scan() {
 }
 
 #[test]
-fn module_run_p_and_r_keys_pause_resume() {
+fn run_focus_p_and_r_keys_pause_resume() {
     let mut app = ShellApp::new(V2Config::default(), None);
     let cancel = ScanCancellation::default();
     app.set_scan_cancel_for_test(cancel.clone());
@@ -15697,7 +15677,7 @@ fn module_run_p_and_r_keys_pause_resume() {
         abort_requested: false,
         error: None,
     }));
-    app.set_shell_view(ShellView::ModuleRun);
+    app.set_shell_view(ShellView::Activity);
     app.set_input_mode(crate::InputMode::Navigate);
     press_key(
         &mut app,
@@ -15709,74 +15689,6 @@ fn module_run_p_and_r_keys_pause_resume() {
         KeyEvent::new(KeyCode::Char('r'), KeyModifiers::empty()),
     );
     assert!(!cancel.is_paused());
-}
-
-#[test]
-fn keybind_advertised_module_run_hotkeys_drive_state_transitions() {
-    let (app, _) = app_with_module_run_scan(false);
-    let advertised = app.view_keybindings();
-    assert!(advertised.iter().any(|binding| binding.hint == "1..4"));
-    assert!(advertised.iter().any(|binding| binding.hint == "p"));
-    assert!(!advertised.iter().any(|binding| binding.hint == "r"));
-
-    for binding in advertised {
-        match binding.action {
-            ViewHotkeyAction::ActorDetail(index) => {
-                let (mut app, _) = app_with_module_run_scan(false);
-                app.set_input_mode(crate::InputMode::Navigate);
-                press_key(&mut app, key_event_for_trigger(binding.trigger));
-                assert_eq!(app.shell_view(), ShellView::ActorDetail);
-                assert_eq!(app.router.actor_detail().index(), index);
-            }
-            ViewHotkeyAction::PauseScan => {
-                let (mut app, cancel) = app_with_module_run_scan(false);
-                app.set_input_mode(crate::InputMode::Navigate);
-                press_key(&mut app, key_event_for_trigger(binding.trigger));
-                assert!(cancel.is_paused());
-                assert_eq!(app.scan().map(|scan| scan.stage.as_str()), Some("paused"));
-            }
-            ViewHotkeyAction::ViewScrollUp
-            | ViewHotkeyAction::ViewScrollDown
-            | ViewHotkeyAction::ViewScrollTop
-            | ViewHotkeyAction::ViewScrollBottom
-            | ViewHotkeyAction::ViewPageUp
-            | ViewHotkeyAction::ViewPageDown => {
-                // Shared scroll base — exercise to confirm the key is consumed
-                // without panicking on the ModuleRun view.
-                let (mut app, _) = app_with_module_run_scan(false);
-                app.set_input_mode(crate::InputMode::Navigate);
-                press_key(&mut app, key_event_for_trigger(binding.trigger));
-            }
-            ViewHotkeyAction::Back => {
-                let (mut app, _) = app_with_module_run_scan(false);
-                app.push_nav_history(ShellView::Catalog);
-                app.set_input_mode(crate::InputMode::Navigate);
-                press_key(&mut app, key_event_for_trigger(binding.trigger));
-                assert_eq!(app.shell_view(), ShellView::ModuleRun);
-                assert_eq!(app.input_mode(), crate::InputMode::Prompt);
-            }
-            other => panic!("unexpected active module-run hotkey action: {other:?}"),
-        }
-    }
-
-    let (paused_app, _) = app_with_module_run_scan(true);
-    let paused_advertised = paused_app.view_keybindings();
-    assert!(paused_advertised
-        .iter()
-        .any(|binding| binding.hint == "1..4"));
-    assert!(paused_advertised.iter().any(|binding| binding.hint == "r"));
-    assert!(!paused_advertised.iter().any(|binding| binding.hint == "p"));
-
-    for binding in paused_advertised
-        .into_iter()
-        .filter(|binding| matches!(binding.action, ViewHotkeyAction::ResumeScan))
-    {
-        let (mut app, cancel) = app_with_module_run_scan(true);
-        app.set_input_mode(crate::InputMode::Navigate);
-        press_key(&mut app, key_event_for_trigger(binding.trigger));
-        assert!(!cancel.is_paused());
-        assert_eq!(app.scan().map(|scan| scan.stage.as_str()), Some("running"));
-    }
 }
 
 #[test]

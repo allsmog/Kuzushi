@@ -15,9 +15,6 @@ fn view_status_uses_focused_module_for_module_views() {
 
     app.set_shell_view(ShellView::Module);
     assert_eq!(view_status_segment(&app), "semgrep");
-
-    app.set_shell_view(ShellView::ModuleRun);
-    assert_eq!(view_status_segment(&app), "semgrep/run");
 }
 
 #[test]

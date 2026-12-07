@@ -52,23 +52,3 @@ fn finding_location_respects_every_small_column_budget_and_graphemes() {
         "42"
     );
 }
-
-#[test]
-fn compact_finding_preview_uses_the_same_location_policy() {
-    let location = format!("services/a/{}f064.py:2", "deep/".repeat(40));
-    let row = super::super::compact_finding_row(
-        "F-0001",
-        "INFO",
-        crate::ui_view_models::SeverityTone::Info,
-        "Owner policy",
-        &location,
-        80,
-    );
-    let text = row
-        .spans
-        .iter()
-        .map(|span| span.content.as_ref())
-        .collect::<String>();
-    assert!(text.contains("services/a/") && text.ends_with("f064.py:2"));
-    assert!(row.width() <= 80);
-}

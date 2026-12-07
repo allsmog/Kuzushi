@@ -292,27 +292,10 @@ const rules = [
       /kuzushi_core::(?:BuiltinModule|ToolDescriptor)|\.registry\.modules\(|\.tools\(\)|\.metadata\(\)|app\.focused_module|\bmodule_detail_model\(|ModuleToolModel|\.description\b|\.headless\b|module\.(?:visible_tools|stored_options|prompts|log_count)\b|OPTIONS ·|PROMPTS ·|STATS · this session|No shell tools are exposed/,
   },
   {
-    name: "TUI module progress renderer reads module-progress view model",
-    roots: ["crates/kuzushi-tui/src/renderer/views/module/append_progress_section.rs"],
-    forbidden:
-      /\b(option_store|sast_task_rows|serde_json|crate::app::SastTaskRow|sast_tasks_model|app\.(?:focused_module|scan_progress))\b/,
-  },
-  {
     name: "TUI recent module activity renderer reads activity view model",
     roots: ["crates/kuzushi-tui/src/renderer/views/module/recent_module_activity_lines.rs"],
     forbidden:
       /\b(LogLine|recon_snapshot|carlini_snapshot|agentic_sast_snapshot|\.log\b|crate::app::ReconSnapshot|kuzushi_core::(?:CarliniThreatHuntReport|AgenticSastReport|ReconService|Finding)|ModuleActivityRow::(?:Transcript|ReconService|ReconHost|Finding))\b|\.(?:prefix|body|host|port|service|banner|label|state|rule_id|location)\b/,
-  },
-  {
-    name: "TUI context progress renderer reads context snapshot view model",
-    roots: ["crates/kuzushi-tui/src/renderer/views/module/append_sast_pipeline_progress.rs"],
-    forbidden: /app\.context_view|ContextSnapshotView|\.snapshot_path|\.exists\b/,
-  },
-  {
-    name: "TUI module run renderer reads module-run view model",
-    roots: ["crates/kuzushi-tui/src/renderer/views/module/from_app.rs"],
-    forbidden:
-      /app\.(?:target|live_activity|findings|scan|spinner_phase)\b|ScanPanelState|running_tool_name|module_run_target|module_run_stage|module_run_findings|run_label_without_id|ModuleRunSummary::from_app/,
   },
   {
     name: "TUI chrome cards read chrome-card view models",
@@ -364,12 +347,6 @@ const rules = [
     ],
     forbidden:
       /\bkuzushi_core::Finding\b|sorted_finding_aliases|stable_finding_alias|project_finding|proof_state_label|runtime_validation_label|finding_(?:location|verdict_label|confidence_label|cwe_label|source_label|evidence_preview)|app\.findings|app\.selected_finding|findings_cursor|context_view/,
-  },
-  {
-    name: "TUI module findings preview reads findings view model",
-    roots: ["crates/kuzushi-tui/src/renderer/views/module/append_findings_preview.rs"],
-    forbidden:
-      /\bShellApp\b|app\.findings|sorted_finding_aliases|finding_location|kuzushi_core::Finding|model\.(?:rows|total|triaged|pending)\b|\.iter\(\)\.take\(8\)|FINDINGS ·/,
   },
   {
     name: "TUI transcript chrome reads transcript view model",

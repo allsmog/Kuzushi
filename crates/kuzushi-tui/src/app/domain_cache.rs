@@ -9,7 +9,7 @@ use kuzushi_core::{
     incremental_index::{coalesce_changes, plan_for_change, ReindexPlan, WorkspaceChange},
     workspace::ToolShelf,
     AgenticSastReport, CarliniThreatHuntReport, Finding, PatchLifecycleRecord, PatchLifecycleState,
-    ProgramScope, ScanProgress, WorkspaceTarget,
+    ProgramScope, WorkspaceTarget,
 };
 use std::collections::BTreeMap;
 
@@ -154,7 +154,6 @@ pub struct DomainCache {
     recon_snapshot: Option<ReconSnapshot>,
     carlini_snapshot: Option<CarliniThreatHuntReport>,
     agentic_sast_snapshot: Option<AgenticSastReport>,
-    scan_progress: Option<ScanProgress>,
     chain_aliases: Vec<ExploitChain>,
     exploit_chains: Vec<ExploitChainDetail>,
     taint_flows: Vec<TaintFlowSnapshot>,
@@ -216,7 +215,6 @@ impl DomainCache {
             recon_snapshot: None,
             carlini_snapshot: None,
             agentic_sast_snapshot: None,
-            scan_progress: None,
             chain_aliases: Vec::new(),
             exploit_chains: Vec::new(),
             taint_flows: Vec::new(),
@@ -273,7 +271,6 @@ impl DomainCache {
         self.recon_snapshot = None;
         self.carlini_snapshot = None;
         self.agentic_sast_snapshot = None;
-        self.scan_progress = None;
     }
 
     fn clear_target_artifacts(&mut self) {
@@ -497,15 +494,6 @@ impl DomainCache {
 
     pub(crate) fn set_agentic_sast_snapshot(&mut self, snapshot: AgenticSastReport) {
         self.agentic_sast_snapshot = Some(snapshot);
-    }
-
-    pub(crate) fn scan_progress(&self) -> Option<&ScanProgress> {
-        self.scan_progress.as_ref()
-    }
-
-    #[cfg(test)]
-    pub(crate) fn set_scan_progress(&mut self, progress: ScanProgress) {
-        self.scan_progress = Some(progress);
     }
 
     pub(crate) fn exploit_chains(&self) -> &[ExploitChainDetail] {

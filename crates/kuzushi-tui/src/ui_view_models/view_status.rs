@@ -13,7 +13,6 @@ fn primary_view_status(app: &ShellApp) -> Option<String> {
         ShellView::Catalog => Some("capabilities".to_string()),
         ShellView::Recommend => Some("recommend".to_string()),
         ShellView::Module => Some(focused_or_default(app, "module")),
-        ShellView::ModuleRun => Some(module_run_status(app)),
         ShellView::Workbench => Some("workbench".to_string()),
         ShellView::Setup => Some(setup_view_status(app)),
         ShellView::Report => Some("report".to_string()),
@@ -118,12 +117,6 @@ fn workspace_view_status(app: &ShellApp) -> String {
 fn focused_or_default(app: &ShellApp, default: &str) -> String {
     app.focused_module_owned()
         .unwrap_or_else(|| default.to_string())
-}
-
-fn module_run_status(app: &ShellApp) -> String {
-    app.focused_module()
-        .map(|module| format!("{module}/run"))
-        .unwrap_or_else(|| "run".to_string())
 }
 
 fn threat_view_slug(view: ThreatView) -> &'static str {

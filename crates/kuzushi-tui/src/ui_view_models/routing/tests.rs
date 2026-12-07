@@ -30,15 +30,6 @@ fn routing_mode_prioritizes_run_over_plan_and_module() {
 }
 
 #[test]
-fn module_run_transcript_does_not_count_as_live_activity() {
-    let mut app = ShellApp::new(V2Config::default(), None);
-    app.set_shell_view(ShellView::ModuleRun);
-
-    assert!(!has_run_activity(&app));
-    assert_eq!(routing_mode(&app), RoutingMode::Shell);
-}
-
-#[test]
 fn routing_mode_prioritizes_agent_over_plan() {
     let mut app = ShellApp::new(V2Config::default(), None);
     app.set_planner_running(true);
@@ -60,7 +51,7 @@ fn uses_activity_frame_only_for_active_activity_view() {
     app.set_activity(Some(crate::ActivitySession::new("run-active")));
     assert!(uses_activity_frame(&app));
 
-    app.set_shell_view(ShellView::ModuleRun);
+    app.set_shell_view(ShellView::Logs);
     assert!(!uses_activity_frame(&app));
 }
 

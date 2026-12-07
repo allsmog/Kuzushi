@@ -4,7 +4,6 @@ use crate::{ShellApp, ShellView};
 pub(super) fn keybindings(app: &ShellApp) -> Option<Vec<FooterKeybinding>> {
     match app.shell_view() {
         ShellView::Threat => Some(threat_keybindings(app)),
-        ShellView::ModuleRun => Some(module_run_keybindings(app)),
         ShellView::PromptsEditor => Some(prompts_editor_keybindings(app)),
         ShellView::Activity => Some(activity_keybindings(app)),
         _ => None,
@@ -26,13 +25,6 @@ fn threat_keybindings(app: &ShellApp) -> Vec<FooterKeybinding> {
     let mut bindings = Vec::new();
     push_view_keybindings(&mut bindings, app);
     bindings.extend([bind("threats edit", "edit threats"), bind("Ctrl+C", "exit")]);
-    bindings
-}
-
-fn module_run_keybindings(app: &ShellApp) -> Vec<FooterKeybinding> {
-    let mut bindings = Vec::new();
-    push_view_keybindings(&mut bindings, app);
-    bindings.extend([bind("findings", "list"), bind("Ctrl+C", "exit")]);
     bindings
 }
 

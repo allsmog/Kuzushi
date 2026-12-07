@@ -341,7 +341,6 @@ const SCROLLABLE_SHELL_VIEWS: &[ShellView] = &[
     ShellView::ActorDetail,
     ShellView::Campaign,
     ShellView::Coverage,
-    ShellView::ModuleRun,
     ShellView::Report,
     ShellView::Workbench,
 ];

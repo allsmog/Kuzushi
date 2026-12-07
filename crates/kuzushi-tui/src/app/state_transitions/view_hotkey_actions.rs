@@ -1322,10 +1322,6 @@ impl ShellApp {
 
     fn apply_actor_hotkey(&mut self, action: ViewHotkeyAction) -> bool {
         match action {
-            ViewHotkeyAction::ActorDetail(index) => {
-                self.router.actor_detail_mut().open(index);
-                self.set_shell_view(ShellView::ActorDetail);
-            }
             ViewHotkeyAction::ActorDetailFilterCycle => {
                 self.router.actor_detail_mut().cycle_filter();
             }

@@ -46,7 +46,6 @@ fn primary_shell_view_lines(
             area.height,
             default_scroll_offset(app),
         ),
-        ShellView::ModuleRun => module_run_lines(app, area),
         ShellView::Workbench => workbench_lines(app, area),
         ShellView::Setup => match app.router.setup().editor() {
             Some(crate::app::SetupEditor::Model) => model_picker_lines(app, area),

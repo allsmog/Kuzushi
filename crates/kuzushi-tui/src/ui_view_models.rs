@@ -97,8 +97,6 @@ mod knowledge_base;
 mod live_activity;
 mod model_failure;
 mod module_detail;
-mod module_progress;
-mod module_run;
 pub(crate) use model_failure::model_failure_text;
 mod options;
 mod patch_review;
@@ -273,14 +271,6 @@ pub(crate) use live_activity::{
 };
 pub(crate) use module_detail::{
     focused_module_detail_model, module_detail_model, ModuleDetailModel, ModuleKeyValueSection,
-};
-pub(crate) use module_progress::{
-    module_progress_model, ModuleProgressKind, ModuleProgressModel, ModuleProgressRow,
-    ModuleProgressSection,
-};
-pub(crate) use module_run::{
-    module_run_live_activity, module_run_summary, ModuleRunLiveActivity, ModuleRunStatusKind,
-    ModuleRunSummary,
 };
 pub(crate) use options::{
     option_display_name, options_model, options_tool_description, plain_options_model, OptionsBody,

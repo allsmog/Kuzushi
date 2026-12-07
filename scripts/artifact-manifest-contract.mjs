@@ -984,24 +984,7 @@ function tuiContextSnapshotRelativePathFailures(root) {
     countOccurrences(productionSource, ".kuzushi/context-snapshot.json") === 0
       ? null
       : "TUI context snapshot production source must not hardcode context snapshot path",
-    ...tuiContextSnapshotRendererLabelFailures(root),
     ...tuiQuickstartContextSnapshotLabelFailures(root),
-  ].filter(Boolean);
-}
-
-function tuiContextSnapshotRendererLabelFailures(root) {
-  const file = "crates/kuzushi-tui/src/renderer/views/module/append_sast_pipeline_progress.rs";
-  const sourcePath = path.join(root, file);
-  if (!existsSync(sourcePath)) return [`TUI context snapshot renderer label: missing ${file}`];
-  const source = readFileSync(sourcePath, "utf8");
-  const productionSource = source.split("#[cfg(test)]")[0];
-  return [
-    source.includes("context_snapshot_relative_path()")
-      ? null
-      : "TUI module context progress must use context_snapshot_relative_path",
-    productionSource.includes(".kuzushi/context-snapshot.json")
-      ? "TUI module context progress must not hardcode .kuzushi/context-snapshot.json"
-      : null,
   ].filter(Boolean);
 }
 

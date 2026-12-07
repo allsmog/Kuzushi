@@ -18,7 +18,7 @@ use crate::ui_view_models::{
     catalog_model, context_snapshot_relative_path, prompt_text, threat_model_relative_path,
     threat_scope_model_from_doc, threat_story_model_from_doc, threat_stride_rollup_from_doc,
     ui_latest_run_path, ui_run_artifact_relative_path, ui_run_dir, view_status_segment,
-    ModuleRunStatusKind, RoutingMode, SeverityTone, ThreatStrideTone,
+    RoutingMode, SeverityTone, ThreatStrideTone,
 };
 
 use super::*;
@@ -1794,138 +1794,6 @@ fn module_playbooks_name_supported_run_and_scan_commands() {
 }
 
 #[test]
-fn spinner_cycles_through_six_frames_by_log_length() {
-    let frames: Vec<&str> = (0..12)
-        .map(|tick| run_state_glyph(ModuleRunStatusKind::Running, tick))
-        .collect();
-    // First 6 ticks cover all 6 frames
-    let unique: std::collections::BTreeSet<&&str> = frames.iter().take(6).collect();
-    assert_eq!(
-        unique.len(),
-        6,
-        "first 6 frames should be unique: {frames:?}"
-    );
-    // Frame at tick N == frame at tick N+6 (cycle period)
-    for tick in 0..6 {
-        assert_eq!(
-            frames[tick],
-            frames[tick + 6],
-            "spinner should repeat every 6 ticks"
-        );
-    }
-}
-
-#[test]
-fn spinner_shows_static_glyph_when_scan_idle_or_done() {
-    assert_eq!(run_state_glyph(ModuleRunStatusKind::Idle, 0), "●");
-    assert_eq!(run_state_glyph(ModuleRunStatusKind::Idle, 99), "●");
-    assert_eq!(
-        run_state_glyph(ModuleRunStatusKind::Running, 0),
-        SPINNER_FRAMES[0]
-    );
-    assert_eq!(run_state_glyph(ModuleRunStatusKind::Done, 4), "✓");
-}
-
-#[test]
-fn module_run_body_ends_with_streaming_cursor_when_scan_active() {
-    let mut app = ShellApp::new(V2Config::default(), None);
-    app.set_scan_panel(Some(crate::app::ScanPanelState {
-        run_id: Some("run-abc".to_string()),
-        target: std::path::PathBuf::from("./demo"),
-        stage: "scanning".to_string(),
-        findings_count: 0,
-        running: true,
-        abort_requested: false,
-        error: None,
-    }));
-    app.set_shell_view(ShellView::ModuleRun);
-    let area = Rect::new(0, 0, 120, 30);
-    let lines = module_run_lines(&app, area);
-    let last = lines.last().expect("expected non-empty body");
-    let last_text: String = last.spans.iter().map(|s| s.content.as_ref()).collect();
-    // The cursor line is " " + a single styled-block " ", so two visible cells.
-    assert_eq!(
-        last_text, "  ",
-        "expected streaming cursor line at end while scan running, got {last_text:?}"
-    );
-    // Sanity: confirm a styled span with primary bg exists on that line.
-    let has_inverse = last
-        .spans
-        .iter()
-        .any(|sp| sp.style.bg.is_some() && sp.content.as_ref() == " ");
-    assert!(
-        has_inverse,
-        "streaming cursor should be a styled background cell"
-    );
-}
-
-#[test]
-fn module_run_body_omits_streaming_cursor_when_idle() {
-    let mut app = ShellApp::new(V2Config::default(), None);
-    app.set_shell_view(ShellView::ModuleRun);
-    let area = Rect::new(0, 0, 120, 30);
-    let lines = module_run_lines(&app, area);
-    // No scan → no streaming cursor expected.
-    for line in &lines {
-        let text: String = line.spans.iter().map(|s| s.content.as_ref()).collect();
-        let has_cursor = line
-            .spans
-            .iter()
-            .any(|sp| sp.style.bg.is_some() && sp.content.as_ref() == " ");
-        assert!(
-            !has_cursor || text.trim() != "",
-            "unexpected streaming cursor while idle: {text:?}"
-        );
-    }
-}
-
-#[test]
-fn module_run_findings_preview_uses_projected_finding_rows() {
-    let mut app = ShellApp::new(V2Config::default(), None);
-    app.set_shell_view(ShellView::ModuleRun);
-    let mut triaged = Finding::new_semgrep(
-        "demo.sql",
-        "src/search.ts",
-        12,
-        Some(14),
-        Severity::High,
-        "SQL injection in search",
-    );
-    triaged.triage = Some(TriageOutcome {
-        first_link: None,
-        refute_reason: None,
-        verdict: TriageVerdict::TruePositive,
-        confidence: 0.91,
-        rationale: "source and sink are linked".to_string(),
-        cost_usd: 0.0,
-        cost_usd_exact: true,
-        estimated_cost_usd: None,
-    });
-    *app.findings_mut() = vec![
-        triaged,
-        Finding::new_tool(
-            "codeql",
-            "js/path-injection",
-            "src/files.ts",
-            22,
-            None,
-            Severity::Medium,
-            "Path traversal candidate",
-        ),
-    ];
-
-    let rendered = module_run_lines(&app, Rect::new(0, 0, 120, 40))
-        .iter()
-        .map(line_text)
-        .collect::<Vec<_>>()
-        .join("\n");
-
-    assert!(rendered.contains("FINDINGS · 1 TRIAGED · 1 PENDING"));
-    assert!(rendered.contains("SQL injection in search"));
-    assert!(rendered.contains("src/search.ts:12-14"));
-}
-
-#[test]
 fn recent_module_activity_uses_recon_snapshot_when_present() {
     use crate::app::ReconSnapshot;
     use kuzushi_core::{ReconHost, ReconService};
@@ -2068,61 +1936,6 @@ fn recent_module_activity_falls_back_to_log_when_no_snapshot() {
     assert!(
         rendered.contains("recon:nmap discovered 1 host"),
         "expected fallback log-grep line in output, got:\n{rendered}"
-    );
-}
-
-#[test]
-fn sast_progress_bars_use_scan_progress_per_task_when_present() {
-    use kuzushi_core::ScanProgress;
-    use std::collections::BTreeMap;
-
-    let mut app = ShellApp::new(V2Config::default(), None);
-    app.set_focused_module(Some("sast".to_string()));
-    app.set_shell_view(ShellView::ModuleRun);
-    app.set_scan_panel(Some(crate::app::ScanPanelState {
-        run_id: Some("run-real-progress".to_string()),
-        target: std::path::PathBuf::from("./demo"),
-        stage: "scanning".to_string(),
-        findings_count: 0,
-        running: true,
-        abort_requested: false,
-        error: None,
-    }));
-
-    let mut per_task = BTreeMap::new();
-    per_task.insert("agentic-sast".to_string(), (87usize, 120usize));
-    per_task.insert("semgrep".to_string(), (612usize, 612usize));
-    app.domain_mut().set_scan_progress(ScanProgress {
-        total: 732,
-        done: 699,
-        current_tool: Some("semgrep".to_string()),
-        current_target: Some("./demo".to_string()),
-        per_task,
-    });
-
-    let area = Rect::new(0, 0, 120, 40);
-    let lines = module_run_lines(&app, area);
-    let rendered: String = lines
-        .iter()
-        .flat_map(|line| line.spans.iter().map(|sp| sp.content.as_ref()))
-        .collect::<Vec<_>>()
-        .join("");
-
-    assert!(
-        rendered.contains("612/612"),
-        "expected real semgrep done count, got:\n{rendered}"
-    );
-    assert!(
-        rendered.contains("87/120"),
-        "expected real agentic-sast progress count, got:\n{rendered}"
-    );
-    assert!(
-        rendered.contains("semgrep"),
-        "expected semgrep label in progress bar, got:\n{rendered}"
-    );
-    assert!(
-        rendered.contains("agentic-sast"),
-        "expected agentic-sast label in progress bar, got:\n{rendered}"
     );
 }
 
@@ -2380,82 +2193,6 @@ fn focused_module_opens_scoped_tools_without_claiming_a_run() {
     assert_eq!(app.shell_view(), ShellView::Tools);
     assert!(!app.has_running_work());
     assert!(!rendered.contains("RECENT THREAT-HUNT ACTIVITY"));
-}
-
-#[test]
-fn module_run_transcript_uses_growing_console_glyphs() {
-    let backend = TestBackend::new(120, 30);
-    let mut terminal = Terminal::new(backend).unwrap();
-    let mut app = ShellApp::new(V2Config::default(), None);
-    app.clear_log();
-    app.log(">", "/scan");
-    app.log("scan", "starting ./demo");
-    app.log("finding", "abc123 high dangerous sink");
-    app.log("error", "scanner failed");
-    app.set_scan_panel(Some(crate::app::ScanPanelState {
-        run_id: Some("run-123456".to_string()),
-        target: std::path::PathBuf::from("./demo"),
-        stage: "agentic-sast tracing".to_string(),
-        findings_count: 1,
-        running: true,
-        abort_requested: false,
-        error: None,
-    }));
-    app.set_shell_view(ShellView::ModuleRun);
-
-    terminal.draw(|frame| render_app(frame, &app)).unwrap();
-    let rendered = format!("{:?}", terminal.backend().buffer());
-
-    assert!(rendered.contains("SCAN PROGRESS"));
-    // Spinner cycles through SPINNER_FRAMES based on `app.ui().spinner_phase()`; any frame is valid.
-    assert!(
-        SPINNER_FRAMES.iter().any(|frame| rendered.contains(frame)),
-        "expected one of the braille spinner frames in: {rendered}"
-    );
-    assert!(rendered.contains("● /scan"));
-    assert!(rendered.contains("⏵ scan starting ./demo"));
-    assert!(rendered.contains("▸ finding abc123 high dangerous sink"));
-    assert!(rendered.contains("✗ error scanner failed"));
-}
-
-#[test]
-fn direct_tool_run_header_does_not_show_pending_scan_run() {
-    let backend = TestBackend::new(96, 24);
-    let mut terminal = Terminal::new(backend).unwrap();
-    let mut app = ShellApp::new(V2Config::default(), None);
-    app.set_focused_module(Some("context".to_string()));
-    app.set_shell_view(ShellView::ModuleRun);
-
-    terminal.draw(|frame| render_app(frame, &app)).unwrap();
-    let rendered = format!("{:?}", terminal.backend().buffer());
-
-    assert!(rendered.contains("tool run"));
-    assert!(rendered.contains("CONTEXT BUILD"));
-    assert!(rendered.contains(".kuzushi/context-snapshot.json"));
-    assert!(!rendered.contains("SCAN PROGRESS"));
-    assert!(!rendered.contains("run pending"));
-}
-
-#[test]
-fn active_tool_run_uses_live_tool_chrome_not_scan_chrome() {
-    let backend = TestBackend::new(96, 24);
-    let mut terminal = Terminal::new(backend).unwrap();
-    let mut app = ShellApp::new(V2Config::default(), None);
-    app.set_focused_module(Some("recon".to_string()));
-    app.set_running_tool_for_test("recon:nmap");
-    app.set_shell_view(ShellView::ModuleRun);
-
-    terminal.draw(|frame| render_app(frame, &app)).unwrap();
-    let rendered = format!("{:?}", terminal.backend().buffer());
-
-    assert!(rendered.contains("TOOL RUN"));
-    assert!(rendered.contains("recon:nmap"));
-    assert!(
-        SPINNER_FRAMES.iter().any(|frame| rendered.contains(frame)),
-        "expected active spinner frame in: {rendered}"
-    );
-    assert!(!rendered.contains("SCAN PROGRESS"));
-    assert!(!rendered.contains("no scan in flight"));
 }
 
 #[test]
@@ -3392,44 +3129,6 @@ fn keybind_footer_advertises_workbench_navigation_keys_at_80_columns() {
 }
 
 #[test]
-fn keybind_footer_advertises_module_run_actor_and_pause_resume_keys() {
-    let backend = TestBackend::new(100, 24);
-    let mut terminal = Terminal::new(backend).unwrap();
-    let mut app = ShellApp::new(V2Config::default(), None);
-    let cancel = ScanCancellation::default();
-    app.set_scan_cancel_for_test(cancel.clone());
-    app.set_scan_panel(Some(crate::app::ScanPanelState {
-        run_id: Some("run-1".to_string()),
-        target: std::path::PathBuf::from("."),
-        stage: "running".to_string(),
-        findings_count: 0,
-        running: true,
-        abort_requested: false,
-        error: None,
-    }));
-    app.set_shell_view(ShellView::ModuleRun);
-    app.set_input_mode(crate::InputMode::Navigate);
-
-    terminal.draw(|frame| render_app(frame, &app)).unwrap();
-    let running = format!("{:?}", terminal.backend().buffer());
-    assert!(running.contains("1..4 actor"));
-    assert!(running.contains("p pause"));
-    assert!(!running.contains("[actor 1]"));
-
-    cancel.pause();
-    if let Some(scan) = app.scan_mut() {
-        scan.stage = "paused".to_string();
-    }
-    terminal.draw(|frame| render_app(frame, &app)).unwrap();
-    let paused = format!("{:?}", terminal.backend().buffer());
-    assert!(paused.contains("1..4 actor"));
-    assert!(paused.contains("r resume"));
-    // The unbracketed pause hint is gone too (sanity: keybind list flips
-    // pause→resume on pause).
-    assert!(!paused.contains("p pause"));
-}
-
-#[test]
 fn renders_honest_abort_requested_states() {
     let backend = TestBackend::new(96, 22);
     let mut terminal = Terminal::new(backend).unwrap();
@@ -3440,7 +3139,6 @@ fn renders_honest_abort_requested_states() {
         },
         None,
     );
-    app.set_shell_view(ShellView::ModuleRun);
     app.set_scan_panel(Some(crate::app::ScanPanelState {
         run_id: Some("run-1".to_string()),
         target: std::path::PathBuf::from("."),
@@ -3658,16 +3356,14 @@ fn renders_shell_module_plan_and_run_routing_modes() {
                 abort_requested: false,
                 error: None,
             }));
-            app.set_shell_view(ShellView::ModuleRun);
         }),
         ("Module selected", "kuzushi/context>", |app| {
             app.set_focused_module(Some("context".to_string()));
-            app.set_shell_view(ShellView::ModuleRun);
+            app.set_shell_view(ShellView::Tools);
         }),
         ("Run active", "kuzushi/context/run>", |app| {
             app.set_focused_module(Some("context".to_string()));
             app.set_running_tool_for_test("context:build");
-            app.set_shell_view(ShellView::ModuleRun);
         }),
     ];
 
@@ -3709,7 +3405,6 @@ fn renders_all_ink_parity_shell_surfaces() {
         (ShellView::Catalog, "CAPABILITIES", None, None),
         (ShellView::Recommend, "GENERATED SUGGESTIONS", None, None),
         (ShellView::Module, "MODULE DETAIL", None, None),
-        (ShellView::ModuleRun, "TRANSCRIPT", None, None),
         (ShellView::Workbench, "FINDING", None, None),
         (ShellView::Tune, "TUNE", None, None),
         (
@@ -3890,36 +3585,6 @@ fn header_qualifies_session_dollars_at_zero_and_positive_amounts() {
 }
 
 #[test]
-fn module_run_error_wraps_on_word_boundaries() {
-    // P4-4: previously the SCAN PROGRESS panel rendered the scan error
-    // as a single line that was truncated mid-word, hiding the
-    // actionable install command. Verify the renderer now uses
-    // wrap_text so the next-step suggestion survives the wrap.
-    use std::path::PathBuf;
-    let backend = TestBackend::new(72, 24);
-    let mut terminal = Terminal::new(backend).unwrap();
-    let mut app = ShellApp::new(V2Config::default(), None);
-    app.set_shell_view(ShellView::ModuleRun);
-    app.set_scan_panel(Some(ScanPanelState {
-        run_id: Some("abc1234".to_string()),
-        target: PathBuf::from("./repo"),
-        stage: "failed".to_string(),
-        findings_count: 0,
-        running: false,
-        abort_requested: false,
-        error: Some(
-            "semgrep: could not find scanner binary \"semgrep\". Install Semgrep \
-                 (for example `pipx install semgrep` or `brew install semgrep`)."
-                .to_string(),
-        ),
-    }));
-    terminal.draw(|frame| render_app(frame, &app)).unwrap();
-    let rendered = format!("{:?}", terminal.backend().buffer());
-    assert!(rendered.contains("pipx install semgrep"));
-    assert!(rendered.contains("brew install semgrep"));
-}
-
-#[test]
 fn prompt_segments_highlight_follows_app_cursor() {
     // Cursor at the END of the input — the cursor cell is the trailing
     // glyph, before_cursor contains the whole input.
@@ -3985,42 +3650,6 @@ fn view_status_segment_reflects_actual_view_not_focused_module() {
 
 fn line_text(line: &Line<'_>) -> String {
     line.spans.iter().map(|s| s.content.as_ref()).collect()
-}
-
-#[test]
-fn progress_bar_line_matches_design_glyphs_and_count() {
-    let line = progress_bar_line(
-        "semgrep",
-        612,
-        612,
-        "done · 18 raw hits",
-        ProgressKind::Done,
-    );
-    let text = line_text(&line);
-    assert!(text.contains("semgrep"));
-    assert!(text.contains("[████████████████████████]"));
-    assert!(text.contains("612/612"));
-    assert!(text.contains("done · 18 raw hits"));
-}
-
-#[test]
-fn progress_bar_line_partial_fills_proportionally() {
-    let line = progress_bar_line("agentic-sast", 87, 120, "tracing…", ProgressKind::Active);
-    let text = line_text(&line);
-    // 87/120 = 0.725; round(0.725 * 24) = 17 filled, 7 empty
-    let filled = text.matches('█').count();
-    let empty = text.matches('░').count();
-    assert_eq!(filled, 17, "expected 17 filled bars: {text:?}");
-    assert_eq!(empty, 7, "expected 7 empty bars: {text:?}");
-    assert!(text.contains("87/120"));
-}
-
-#[test]
-fn progress_bar_line_zero_total_renders_empty() {
-    let line = progress_bar_line("idle", 0, 0, "queued", ProgressKind::Queued);
-    let text = line_text(&line);
-    assert_eq!(text.matches('█').count(), 0);
-    assert_eq!(text.matches('░').count(), 24);
 }
 
 #[test]
@@ -4136,7 +3765,6 @@ fn prereq_plan_card_shows_cached_missing_writes_risk_cost_and_actions() {
         None,
     );
     app.engagement.set_pending_prereq_prompt(chain.plan());
-    app.set_shell_view(ShellView::ModuleRun);
 
     terminal.draw(|frame| render_app(frame, &app)).unwrap();
     let rendered = format!("{:?}", terminal.backend().buffer());
@@ -4171,7 +3799,6 @@ fn prereq_plan_card_explains_invalid_artifacts_before_reuse() {
         None,
     );
     app.engagement.set_pending_prereq_prompt(chain.plan());
-    app.set_shell_view(ShellView::ModuleRun);
 
     terminal.draw(|frame| render_app(frame, &app)).unwrap();
     let rendered = format!("{:?}", terminal.backend().buffer());
@@ -4205,28 +3832,6 @@ fn plain_prereq_plan_has_no_ansi_or_box_drawing() {
     assert!(rendered.contains("actions: approve | reuse cached | regenerate | cancel"));
     assert!(rendered.contains(".kuzushi"));
     assert_strict_plain_80(&rendered);
-}
-
-#[test]
-fn module_run_renders_live_activity_in_body_and_status_strip() {
-    let backend = TestBackend::new(120, 30);
-    let mut terminal = Terminal::new(backend).unwrap();
-    let mut app = ShellApp::new(V2Config::default(), None);
-    app.set_shell_view(ShellView::ModuleRun);
-    app.set_live_activity_state(Some(LiveActivity::new(
-        LiveActivityPhase::CallingModel,
-        "triage:run",
-        "asking model to triage persisted findings",
-    )));
-
-    terminal.draw(|frame| render_app(frame, &app)).unwrap();
-    let rendered = format!("{:?}", terminal.backend().buffer());
-
-    assert!(rendered.contains("LIVE ACTIVITY"));
-    assert!(rendered.contains("calling model"));
-    assert!(rendered.contains("triage:run"));
-    assert!(rendered.contains("activity"));
-    assert!(!rendered.contains("tool: active"));
 }
 
 #[test]
@@ -4624,8 +4229,9 @@ fn top_status_strip_shows_stage_spinner_while_scan_runs() {
     let running = format!("{:?}", terminal.backend().buffer());
     assert!(running.contains("stage:"), "stage missing: {running}");
     assert!(running.contains("running"));
-    // Any of the SPINNER_FRAMES shows up.
-    let saw_spinner = SPINNER_FRAMES.iter().any(|f| running.contains(f));
+    let saw_spinner = ["⠿", "⠾", "⠷", "⠯", "⠟", "⠻"]
+        .iter()
+        .any(|frame| running.contains(frame));
     assert!(saw_spinner, "spinner glyph missing: {running}");
 }
 
@@ -6117,55 +5723,6 @@ fn next_action_line_falls_back_to_primary_when_no_run_or_em_dash() {
         .any(|s| s.style == theme::warn() && s.content.contains("▸ NEXT")));
     assert!(!line.spans.iter().any(|s| s.style == theme::accent()));
     assert!(!line.spans.iter().any(|s| s.style == theme::muted()));
-}
-
-#[test]
-fn compact_finding_row_renders_alias_severity_and_location() {
-    let line = compact_finding_row(
-        "F-0001",
-        "CRITICAL",
-        SeverityTone::Critical,
-        "sql injection via order_id concatenation",
-        "apps/api/orders.rs:142",
-        120,
-    );
-    let text = line_text(&line);
-    assert!(text.contains("F-0001"));
-    assert!(text.contains("CRITICAL"));
-    assert!(text.contains("sql injection via order_id"));
-    assert!(text.contains("apps/api/orders.rs:142"));
-}
-
-/// The title and filename remain readable while the location identifies its
-/// source group within the same row budget.
-#[test]
-fn compact_finding_row_title_survives_a_deep_path() {
-    let line = compact_finding_row(
-        "F-0002",
-        "HIGH",
-        SeverityTone::High,
-        "heap write via attacker-length memcpy",
-        "crates/kuzushi-core/src/modules/builtins/with_v2_builtins/execution.rs:123",
-        100,
-    );
-    let text = line_text(&line);
-    assert!(
-        text.contains("heap write via attacker-length memcpy"),
-        "full title must render: {text}"
-    );
-    assert!(
-        text.contains("execution.rs:123"),
-        "location tail must survive: {text}"
-    );
-    assert!(
-        text.contains("crates/kuzushi-core"),
-        "source group must remain distinguishable when it fits: {text}"
-    );
-    assert!(
-        display_width(&text) <= 100,
-        "row must not overflow its width: {}",
-        display_width(&text)
-    );
 }
 
 /// T6 sweep: every major view must render without panicking at degenerate

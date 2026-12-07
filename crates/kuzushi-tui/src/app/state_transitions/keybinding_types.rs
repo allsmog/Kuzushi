@@ -134,7 +134,6 @@ pub(crate) enum ViewHotkeyAction {
     ThreatView(ThreatView),
     ThreatModelNext,
     ThreatModelPrevious,
-    ActorDetail(usize),
     PauseScan,
     ResumeScan,
     ViewScrollUp,

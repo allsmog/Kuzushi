@@ -580,11 +580,7 @@ fn permission_policy_footer_separates_commands_from_scroll_keys() {
 
 #[test]
 fn footers_do_not_relabel_back_as_home() {
-    for view in [
-        ShellView::Recommend,
-        ShellView::Threat,
-        ShellView::ModuleRun,
-    ] {
+    for view in [ShellView::Recommend, ShellView::Threat] {
         let mut app = ShellApp::new(V2Config::default(), None);
         app.set_shell_view(view);
         let bindings = footer_keybindings(&app);
