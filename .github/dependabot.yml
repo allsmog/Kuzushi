@@ -31,7 +31,11 @@ updates:
           - minor
           - patch
   - package-ecosystem: github-actions
-    directory: /
+    # `/` covers .github/workflows; composite actions pin their own external
+    # actions and are only scanned when their directory is listed.
+    directories:
+      - /
+      - /.github/actions/*
     schedule:
       interval: monthly
     open-pull-requests-limit: 2
