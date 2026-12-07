@@ -13,6 +13,7 @@ import {
   publisherWorkflowFailures,
   releaseCrossBuilds,
   releaseNativeBuildPlatforms,
+  releaseNodeVersionFailures,
   selfHostedMacLabels,
   selfHostedMatrixRunsOn,
 } from "./release-workflow-contract.mjs";
@@ -154,6 +155,34 @@ test("release publisher remains candidate-tagged and main-bound", () => {
   assert.match(
     platformPublisherFailures(platformPublisher.replace('"candidate",', '"latest",')).join("\n"),
     /candidate/,
+  );
+});
+
+test("release and reference workflows inherit .nvmrc instead of pinning Node 22", () => {
+  const reference = workflow("kuzushi-reference.yml");
+  assert.deepEqual(releaseNodeVersionFailures(candidate, "release candidate"), []);
+  assert.deepEqual(releaseNodeVersionFailures(publisher, "release publisher"), []);
+  assert.deepEqual(releaseNodeVersionFailures(publishedSmoke, "published smoke"), []);
+  assert.deepEqual(releaseNodeVersionFailures(reference, "reference workflow"), []);
+
+  const pinnedComposite = candidate.replace(
+    "      - uses: ./.github/actions/setup-node-pnpm\n",
+    '      - uses: ./.github/actions/setup-node-pnpm\n        with:\n          node-version: "22"\n',
+  );
+  assert.match(
+    candidateWorkflowFailures(pinnedComposite).join("\n"),
+    /must inherit \.nvmrc instead of pinning node-version/,
+  );
+
+  const pinnedDirect = publisher.replace("node-version-file: .nvmrc", "node-version: 22");
+  const publisherErrors = publisherWorkflowFailures(pinnedDirect).join("\n");
+  assert.match(publisherErrors, /must inherit \.nvmrc instead of pinning node-version/);
+  assert.match(publisherErrors, /must set node-version-file: \.nvmrc/);
+
+  const pinnedSmoke = publishedSmoke.replace("node-version-file: .nvmrc", "node-version: 22");
+  assert.match(
+    publishedSmokeWorkflowFailures(pinnedSmoke).join("\n"),
+    /must inherit \.nvmrc instead of pinning node-version/,
   );
 });
 

@@ -69,6 +69,7 @@ export function candidateWorkflowFailures(source) {
     ...releaseMatrixFailures(source),
     ...selfHostedDarwinFailures(source),
     ...hostedOnlyJobFailures(source, "release candidate", hostedOnlyCandidateJobs),
+    ...releaseNodeVersionFailures(source, "release candidate"),
   ];
 }
 
@@ -100,6 +101,7 @@ export function publishedSmokeWorkflowFailures(source) {
       { slug: "darwin-arm64", rosetta: false },
       { slug: "darwin-x64", rosetta: true },
     ]),
+    ...releaseNodeVersionFailures(source, "published smoke"),
   ];
 }
 
@@ -107,6 +109,7 @@ export function publisherWorkflowFailures(source) {
   return [
     ...hostedOnlyJobFailures(source, "release publisher", hostedOnlyPublisherJobs),
     ...publisherTokenFailures(source),
+    ...releaseNodeVersionFailures(source, "release publisher"),
   ];
 }
 
@@ -138,6 +141,52 @@ export function platformPublisherFailures(source) {
 
 export function callGraphActionPinFailures(workflows) {
   return workflows.flatMap(({ name, source }) => externalActionPinFailures(name, source));
+}
+
+export function releaseNodeVersionFailures(source, subject) {
+  const parsed = parseWorkflowDocument(source, subject);
+  if (parsed.error) return [parsed.error];
+  return nodeSetupSteps(parsed.document).flatMap((step) => nodeSetupStepFailures(step, subject));
+}
+
+function parseWorkflowDocument(source, subject) {
+  try {
+    return { document: parse(source), error: null };
+  } catch (error) {
+    return { document: null, error: `${subject} must be valid YAML: ${error.message}` };
+  }
+}
+
+function nodeSetupSteps(document) {
+  return Object.values(document?.jobs ?? {}).flatMap((job) =>
+    (job.steps ?? []).filter(isNodeSetupStep),
+  );
+}
+
+function isNodeSetupStep(step) {
+  const uses = step.uses ?? "";
+  return uses === "./.github/actions/setup-node-pnpm" || uses.startsWith("actions/setup-node@");
+}
+
+function nodeSetupStepFailures(step, subject) {
+  const withInputs = step.with ?? {};
+  return [
+    ...pinnedNodeVersionFailure(withInputs, subject),
+    ...directSetupNodeFileFailure(step.uses, withInputs, subject),
+  ];
+}
+
+function pinnedNodeVersionFailure(withInputs, subject) {
+  return withInputs["node-version"] === undefined
+    ? []
+    : [`${subject} must inherit .nvmrc instead of pinning node-version`];
+}
+
+function directSetupNodeFileFailure(uses, withInputs, subject) {
+  if (!uses.startsWith("actions/setup-node@")) return [];
+  return withInputs["node-version-file"] === ".nvmrc"
+    ? []
+    : [`${subject} setup-node must set node-version-file: .nvmrc`];
 }
 
 export function actionlintImageFailures(source) {

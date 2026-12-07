@@ -77,17 +77,21 @@ leg fails loudly rather than quietly smoking the arm64 payload.
 
 npm gates `@kuzushi/darwin-x64` on `process.arch === "x64"`. An arm64 Node would
 install no platform package at all, so the leg needs an x64 Node ahead of the
-host's arm64 one on `PATH`. The x64 Homebrew prefix is the fewest moving parts:
+host's arm64 one on `PATH`. Match the repository `.nvmrc` pin (26.x / `26.3.1`);
+if the self-hosted Mac still has an older `node@22` x64 install, update it
+before running `KUZUSHI_RELEASE_SELF_HOSTED=true`. The x64 Homebrew prefix is
+the fewest moving parts:
 
 ```
 arch -x86_64 /bin/bash -c '/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"'
-arch -x86_64 /usr/local/bin/brew install node@22
+arch -x86_64 /usr/local/bin/brew install node@26
 /usr/local/bin/node -p 'process.arch'   # must print x64
 ```
 
 The workflow reads the prefix from `vars.KUZUSHI_X64_NODE_PREFIX` and defaults to
 `/usr/local`. Set the variable if the x64 Node lives elsewhere (an unpacked
-official `node-v22.x-darwin-x64` tarball works just as well):
+official `node-v26.3.1-darwin-x64` tarball matching `.nvmrc` works just as
+well):
 
 ```
 gh variable set KUZUSHI_X64_NODE_PREFIX --body /opt/node-x64

@@ -221,7 +221,7 @@ Windows legs are unchanged, and `identity`, `assemble`,
 
 ```sh
 softwareupdate --install-rosetta --agree-to-license   # translate the x64 payload
-arch -x86_64 /usr/local/bin/brew install node@22      # an x64 Node under /usr/local
+arch -x86_64 /usr/local/bin/brew install node@26      # an x64 Node under /usr/local matching .nvmrc
 rustup target add x86_64-apple-darwin                 # the candidate re-runs this anyway
 ```
 

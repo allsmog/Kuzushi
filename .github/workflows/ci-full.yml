@@ -275,9 +275,9 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  # The package contract runs on the engines floor (Node 22), the version the
-  # release candidate assembles and smoke-installs with, so it doubles as the
-  # minimum-version compatibility lane for the Node contract tests.
+  # The package contract runs on the `engines.node >= 22` consumer floor so
+  # minimum-version compatibility stays verified even though release assembly
+  # and smoke workflows follow `.nvmrc`.
   verify-pack:
     name: verify-pack (Node 22 floor)
     needs: rust-cli

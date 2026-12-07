@@ -470,3 +470,55 @@ test("every Rust toolchain install inherits rust-toolchain.toml", () => {
   duplicated.env = { RUST_VERSION: "1.90.0" };
   assert.throws(() => requireWorkspaceRustToolchain(duplicated));
 });
+
+function nodeSetupSteps(document) {
+  return Object.values(document.jobs ?? {}).flatMap((job) =>
+    (job.steps ?? []).filter(
+      (step) =>
+        step.uses === "./.github/actions/setup-node-pnpm" ||
+        step.uses?.startsWith("actions/setup-node@"),
+    ),
+  );
+}
+
+/// `.nvmrc` is the single Node version source for release workflows; pinning
+/// Node 22 inline silently splits release assembly/smoke from repository CI.
+function requireWorkspaceNodeVersion(document) {
+  for (const step of nodeSetupSteps(document)) {
+    assert.equal(step.with?.["node-version"], undefined, "workflow must not pin node-version");
+    if (step.uses.startsWith("actions/setup-node@")) {
+      assert.equal(
+        step.with?.["node-version-file"],
+        ".nvmrc",
+        "actions/setup-node must read .nvmrc",
+      );
+    }
+  }
+}
+
+test("release and reference workflows inherit .nvmrc while verify-pack keeps the Node 22 floor", () => {
+  for (const name of [
+    "release",
+    "release-candidate",
+    "published-release-smoke",
+    "kuzushi-reference",
+  ]) {
+    const document = workflow(name);
+    assert.ok(nodeSetupSteps(document).length > 0, `${name} installs Node`);
+    requireWorkspaceNodeVersion(document);
+  }
+
+  const pinned = structuredClone(workflow("release-candidate"));
+  nodeSetupSteps(pinned)[0].with = { "node-version": "22" };
+  assert.throws(() => requireWorkspaceNodeVersion(pinned));
+
+  const missingFile = structuredClone(workflow("published-release-smoke"));
+  delete nodeSetupSteps(missingFile)[0].with["node-version-file"];
+  assert.throws(() => requireWorkspaceNodeVersion(missingFile));
+
+  const fullCi = workflow("ci-full");
+  const verifyPackNode = fullCi.jobs["verify-pack"].steps.find(
+    (step) => step.uses === "./.github/actions/setup-node-pnpm",
+  );
+  assert.equal(verifyPackNode?.with?.["node-version"], "22.11.0");
+});
