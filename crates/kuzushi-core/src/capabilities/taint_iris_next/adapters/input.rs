@@ -441,17 +441,6 @@ fn parse_bool_text(value: &str) -> Option<bool> {
     }
 }
 
-pub(in crate::capabilities::taint_iris_next) fn optional_nonempty_string(
-    input: &Value,
-    key: &str,
-) -> Result<Option<String>> {
-    match input.get(key) {
-        Some(Value::String(value)) => Ok(Some(value.trim().to_string()).filter(|s| !s.is_empty())),
-        Some(_) => anyhow::bail!("triage:run {key} must be a string"),
-        None => Ok(None),
-    }
-}
-
 pub(in crate::capabilities::taint_iris_next) fn optional_taint_next_string(
     input: &Value,
     keys: &[&str],

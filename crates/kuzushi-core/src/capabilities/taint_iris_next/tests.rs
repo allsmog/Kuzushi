@@ -759,6 +759,25 @@ mod tests {
     }
 
     #[test]
+    fn hunt_model_type_errors_name_the_hunt_tool() {
+        let config = V2Config::default();
+        let ctx = ToolExecutionContext {
+            config: &config,
+            workspace: None,
+            findings_store: None,
+            trace: None,
+            cancellation: None,
+            authorization: Default::default(),
+        };
+
+        let err = require_taint_iris_next_model(&json!({"model": 7}), &ctx)
+            .unwrap_err()
+            .to_string();
+
+        assert_eq!(err, "taint-iris-next:hunt model must be a string");
+    }
+
+    #[test]
     fn hunt_requires_runtime_and_explicit_model() {
         let temp = tempdir().unwrap();
         fs::create_dir(temp.path().join("src")).unwrap();

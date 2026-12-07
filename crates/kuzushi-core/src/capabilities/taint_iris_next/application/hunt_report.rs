@@ -6,7 +6,7 @@ pub(crate) fn require_taint_iris_next_model(
 ) -> Result<String> {
     crate::runtime::resolve_explicit_model(
         "taint-iris-next:hunt",
-        optional_nonempty_string(input, "model")?,
+        optional_taint_next_string(input, &["model"])?,
         ctx.config.model.as_deref(),
     )
 }
