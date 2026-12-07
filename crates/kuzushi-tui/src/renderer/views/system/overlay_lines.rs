@@ -529,7 +529,7 @@ fn raw(value: impl Into<String>) -> Line<'static> {
 
 fn quit_confirm_model_lines(model: QuitConfirmModel, width: usize) -> Vec<Line<'static>> {
     let mut lines = vec![
-        quit_status_line(&model.status),
+        screen_status_line(&model.status),
         raw("─".repeat(width)),
         blank(),
     ];
@@ -552,17 +552,10 @@ fn quit_confirm_model_lines(model: QuitConfirmModel, width: usize) -> Vec<Line<'
     )));
     lines.push(blank());
     lines.push(raw("─".repeat(width)));
-    lines.push(raw(quit_footer_stage_line(width, &model.footer)));
-    lines.push(raw(quit_footer_keybind_line(&model.footer)));
-    lines.push(raw(format!(" kuzushi ({})>", model.footer.prompt_module)));
+    lines.push(raw(screen_footer_stage_line(width, &model.footer)));
+    lines.push(raw(screen_footer_keybind_line(&model.footer)));
+    lines.push(raw(screen_prompt_line(&model.footer)));
     lines
-}
-
-fn quit_status_line(status: &QuitConfirmStatus) -> Line<'static> {
-    raw(format!(
-        " KUZUSHI  target {}  ctx ✓ {}  model {}  module {}  cost {}",
-        status.target, status.ctx, status.model, status.module, status.cost
-    ))
 }
 
 fn quit_warning_box(width: usize, title: &str, body: &str) -> Vec<Line<'static>> {
@@ -582,25 +575,6 @@ fn quit_warning_box(width: usize, title: &str, body: &str) -> Vec<Line<'static>>
     }
     lines.push(raw(format!("   ╚{}╝", "═".repeat(width.saturating_sub(6)))));
     lines
-}
-
-fn quit_footer_stage_line(width: usize, footer: &QuitConfirmFooter) -> String {
-    let left = format!(" stage {} · routing direct", footer.stage);
-    let right = format!("Ctrl+C quit · findings {}", footer.findings);
-    let gap = width
-        .saturating_sub(display_width(&left) + display_width(&right))
-        .saturating_sub(1);
-    format!("{left}{}{right}", " ".repeat(gap))
-}
-
-fn quit_footer_keybind_line(footer: &QuitConfirmFooter) -> String {
-    let body = footer
-        .keybinds
-        .iter()
-        .map(|(key, label)| format!("{key} {label}"))
-        .collect::<Vec<_>>()
-        .join("   ");
-    format!(" {body}")
 }
 
 fn quit_section_divider(width: usize, title: &str) -> Line<'static> {

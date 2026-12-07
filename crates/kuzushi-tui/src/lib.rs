@@ -28,14 +28,13 @@ pub mod ui_views;
 
 pub use app::{
     run_shell, run_shell_with_context, run_shell_with_context_and_config_diagnostics,
-    run_shell_with_plain, ActivityRouteState, ActivitySession, BootSplashCheck,
-    BootSplashCheckState, ChatTurn, CommandPaletteFooter, CommandPaletteStatus,
-    ConfirmDialogFooter, ConfirmDialogStatus, HealthFooter, HealthStatus, InputMode,
-    InterruptionView, KeymapBindingRow, KeymapFooter, KeymapSection, KeymapStatus, OptionsFilter,
-    OptionsView, PaneFocus, QuitConfirmFooter, QuitConfirmSection, QuitConfirmStatus,
-    ReconSnapshot, ScanPanelState, ShellApp, ShellLaunchContext, ShellTargetSource, ShellView,
-    ThemePaletteRow, ThemePickerFooter, ThemePickerStatus, ThreadContextKey, ThreatView,
-    UpdateAvailableFooter, UpdateAvailableStatus,
+    run_shell_with_plain, ActivityRouteState, ActivitySession, ChatTurn, InputMode,
+    InterruptionView, OptionsFilter, OptionsView, PaneFocus, ReconSnapshot, ScanPanelState,
+    ShellApp, ShellLaunchContext, ShellTargetSource, ShellView, ThreadContextKey, ThreatView,
+};
+pub(crate) use app::{
+    BootSplashCheck, BootSplashCheckState, KeymapBindingRow, KeymapSection, QuitConfirmSection,
+    ThemePaletteRow,
 };
 pub use build_provenance::{
     build_provenance, build_summary, build_version, build_version_static, install_build_provenance,

@@ -1,13 +1,4 @@
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct KeymapStatus {
-    pub target: String,
-    pub ctx: String,
-    pub model: String,
-    pub module: String,
-    pub cost: String,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct KeymapSection {
     pub name: String,
     pub blurb: String,
@@ -18,14 +9,6 @@ pub struct KeymapSection {
 pub struct KeymapBindingRow {
     pub keys: String,
     pub action: String,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct KeymapFooter {
-    pub stage: String,
-    pub findings: usize,
-    pub keybinds: Vec<(String, String)>,
-    pub prompt_module: String,
 }
 
 impl KeymapSection {

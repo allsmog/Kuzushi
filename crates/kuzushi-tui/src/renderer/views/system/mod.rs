@@ -34,6 +34,7 @@ mod interruption_content;
 mod interruption_lines;
 mod overlay_lines;
 mod permission_policy_lines;
+mod screen_chrome;
 mod tools_lines;
 pub(crate) use auth_lines::auth_lines;
 pub(crate) use auth_provider_rows::{auth_provider_line, auth_provider_lines};
@@ -50,4 +51,7 @@ pub(crate) use overlay_lines::{
     update_available_lines,
 };
 pub(crate) use permission_policy_lines::permission_policy_lines;
+pub(crate) use screen_chrome::{
+    screen_footer_keybind_line, screen_footer_stage_line, screen_prompt_line, screen_status_line,
+};
 pub(crate) use tools_lines::tools_lines;

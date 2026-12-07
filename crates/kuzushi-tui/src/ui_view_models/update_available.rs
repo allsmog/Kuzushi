@@ -1,43 +1,19 @@
-use super::{cost_model, format_session_cost};
-use crate::{build_version, ShellApp, UpdateAvailableFooter, UpdateAvailableStatus};
+use super::{keybinds, screen_footer, screen_status, ScreenFooter, ScreenStatus};
+use crate::{build_version, ShellApp};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct UpdateAvailableModel {
-    pub(crate) status: UpdateAvailableStatus,
+    pub(crate) status: ScreenStatus,
     pub(crate) body_rows: Vec<String>,
-    pub(crate) footer: UpdateAvailableFooter,
+    pub(crate) footer: ScreenFooter,
 }
 
 pub(crate) fn update_available_model(app: &ShellApp) -> UpdateAvailableModel {
     UpdateAvailableModel {
-        status: default_status(app),
+        status: screen_status(app, "update"),
         body_rows: default_body_rows(),
         footer: default_footer(app),
     }
-}
-
-fn default_status(app: &ShellApp) -> UpdateAvailableStatus {
-    UpdateAvailableStatus {
-        target: app
-            .target()
-            .map(|path| path.display().to_string())
-            .unwrap_or_else(|| "none".to_string()),
-        ctx: "not built".to_string(),
-        model: app
-            .config()
-            .model
-            .clone()
-            .unwrap_or_else(|| "unconfigured".to_string()),
-        module: "update".to_string(),
-        cost: default_cost(app),
-    }
-}
-
-fn default_cost(app: &ShellApp) -> String {
-    cost_model(app)
-        .budget_status
-        .map(|status| status.cells[1].clone())
-        .unwrap_or_else(|| format_session_cost(0.0))
 }
 
 fn default_body_rows() -> Vec<String> {
@@ -56,17 +32,13 @@ fn default_body_rows() -> Vec<String> {
     ]
 }
 
-fn default_footer(app: &ShellApp) -> UpdateAvailableFooter {
-    UpdateAvailableFooter {
-        stage: "update status".to_string(),
-        findings: app.findings_total_count(),
-        keybinds: vec![
-            ("/update".to_string(), "status".to_string()),
-            ("/doctor".to_string(), "preflight".to_string()),
-            ("/config".to_string(), "config".to_string()),
-        ],
-        prompt_module: None,
-    }
+fn default_footer(app: &ShellApp) -> ScreenFooter {
+    let binds = keybinds(&[
+        ("/update", "status"),
+        ("/doctor", "preflight"),
+        ("/config", "config"),
+    ]);
+    screen_footer(app, "update status", binds, None)
 }
 
 #[cfg(test)]

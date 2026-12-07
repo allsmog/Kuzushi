@@ -1,13 +1,4 @@
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ThemePickerStatus {
-    pub target: String,
-    pub ctx: String,
-    pub model: String,
-    pub module: String,
-    pub cost: String,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ThemePaletteRow {
     pub name: String,
     pub background: String,
@@ -15,14 +6,6 @@ pub struct ThemePaletteRow {
     pub accent: String,
     pub severity: String,
     pub blurb: String,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ThemePickerFooter {
-    pub stage: String,
-    pub findings: usize,
-    pub keybinds: Vec<(String, String)>,
-    pub prompt_module: String,
 }
 
 impl ThemePaletteRow {

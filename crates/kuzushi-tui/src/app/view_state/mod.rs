@@ -16,11 +16,8 @@ use std::time::Instant;
 mod activity;
 mod boot_splash;
 mod campaign_deck;
-mod command_palette;
-mod confirm_dialog;
 mod coverage_deck;
 mod engagement;
-mod health;
 mod input_mode;
 mod keymap;
 mod label;
@@ -31,7 +28,6 @@ mod sast_task_row;
 #[cfg(test)]
 mod tests;
 mod theme_picker;
-mod update_available;
 mod workbench_cache;
 mod workbench_review_state;
 mod workbench_zoom;
@@ -47,17 +43,14 @@ pub use activity::{RunFocusOrigin, RunFocusReceipt, RunFocusSteerEditor};
 pub use boot_splash::{BootSplashCheck, BootSplashCheckState};
 pub use campaign_deck::CampaignRouteState;
 pub(crate) use campaign_deck::{batch_controller_args, dispatcher_args};
-pub use command_palette::{CommandPaletteFooter, CommandPaletteStatus};
-pub use confirm_dialog::{ConfirmDialogFooter, ConfirmDialogStatus};
 pub use coverage_deck::CoverageRouteState;
 pub use engagement::EngagementState;
 pub(crate) use engagement::{
     DisplayedAttempt, PendingCredentialContinuation, PendingCredentialModelBinding,
     PendingCredentialRequirement, PendingCredentialWork,
 };
-pub use health::{HealthFooter, HealthStatus};
 pub use input_mode::InputMode;
-pub use keymap::{KeymapBindingRow, KeymapFooter, KeymapSection, KeymapStatus};
+pub use keymap::{KeymapBindingRow, KeymapSection};
 pub use label::ActorDetailFilter;
 pub use label::OptionsFilter;
 pub use label::OptionsView;
@@ -65,7 +58,7 @@ pub use label::PromptsAction;
 pub(crate) use label::SastTaskMode;
 pub use label::ScanPanelState;
 pub use label::ThreatPatch;
-pub use quit_confirm::{QuitConfirmFooter, QuitConfirmSection, QuitConfirmStatus};
+pub use quit_confirm::QuitConfirmSection;
 pub use rank::AdvisoryState;
 pub use rank::BudgetHalt;
 pub use rank::ChainSeverity;
@@ -103,8 +96,7 @@ pub use sast_task_row::ThreatView;
 pub use sast_task_row::WorkbenchPage;
 pub use sast_task_row::WorkbenchSurfaceScroll;
 pub use sast_task_row::WorkspaceView;
-pub use theme_picker::{ThemePaletteRow, ThemePickerFooter, ThemePickerStatus};
-pub use update_available::{UpdateAvailableFooter, UpdateAvailableStatus};
+pub use theme_picker::ThemePaletteRow;
 pub(crate) use workbench_cache::{
     harness_file_path, DfdModelCacheKey, DirectoryListingState, EntryPointBreakdownCacheKey,
     JsonFileState, PathState, ProjectScopeTreeState, PromptMutationsState, ReviewQueueCacheKey,

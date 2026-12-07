@@ -1,10 +1,10 @@
-use super::{cost_model, format_session_cost};
+use super::{keybinds, screen_footer, screen_status, ScreenFooter, ScreenStatus};
 use crate::theme::{active_theme, ColorDepth};
-use crate::{ShellApp, ThemePaletteRow, ThemePickerFooter, ThemePickerStatus};
+use crate::{ShellApp, ThemePaletteRow};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct ThemePickerModel {
-    pub(crate) status: ThemePickerStatus,
+    pub(crate) status: ScreenStatus,
     pub(crate) event_time: String,
     pub(crate) current_theme: String,
     pub(crate) source_hint: String,
@@ -17,7 +17,7 @@ pub(crate) struct ThemePickerModel {
     pub(crate) custom_rows: Vec<String>,
     pub(crate) flow_time: String,
     pub(crate) flow_hint: String,
-    pub(crate) footer: ThemePickerFooter,
+    pub(crate) footer: ScreenFooter,
 }
 
 pub(crate) fn theme_picker_model(app: &ShellApp) -> ThemePickerModel {
@@ -25,7 +25,7 @@ pub(crate) fn theme_picker_model(app: &ShellApp) -> ThemePickerModel {
     let current_theme = active_theme_name(config.high_contrast).to_string();
     let palettes = default_palettes();
     ThemePickerModel {
-        status: default_status(app),
+        status: screen_status(app, "theme"),
         event_time: "--:--:--".to_string(),
         current_theme: current_theme.clone(),
         source_hint: "env/config resolved at startup".to_string(),
@@ -40,30 +40,6 @@ pub(crate) fn theme_picker_model(app: &ShellApp) -> ThemePickerModel {
         flow_hint: "theme <name> applies a supported palette · Esc close".to_string(),
         footer: default_footer(app, &current_theme),
     }
-}
-
-fn default_status(app: &ShellApp) -> ThemePickerStatus {
-    ThemePickerStatus {
-        target: app
-            .target()
-            .map(|path| path.display().to_string())
-            .unwrap_or_else(|| "none".to_string()),
-        ctx: "not built".to_string(),
-        model: app
-            .config()
-            .model
-            .clone()
-            .unwrap_or_else(|| "unconfigured".to_string()),
-        module: "theme".to_string(),
-        cost: default_cost(app),
-    }
-}
-
-fn default_cost(app: &ShellApp) -> String {
-    cost_model(app)
-        .budget_status
-        .map(|status| status.cells[1].clone())
-        .unwrap_or_else(|| format_session_cost(0.0))
 }
 
 fn active_theme_name(high_contrast: bool) -> &'static str {
@@ -157,14 +133,8 @@ fn default_custom_rows() -> Vec<String> {
     ]
 }
 
-fn default_footer(app: &ShellApp, current_theme: &str) -> ThemePickerFooter {
-    ThemePickerFooter {
-        stage: format!("theme · current {current_theme}"),
-        findings: app.findings_total_count(),
-        keybinds: vec![
-            ("theme <name>".to_string(), "apply".to_string()),
-            ("Esc".to_string(), "close".to_string()),
-        ],
-        prompt_module: "theme".to_string(),
-    }
+fn default_footer(app: &ShellApp, current_theme: &str) -> ScreenFooter {
+    let stage = format!("theme · current {current_theme}");
+    let binds = keybinds(&[("theme <name>", "apply"), ("Esc", "close")]);
+    screen_footer(app, stage, binds, Some("theme"))
 }

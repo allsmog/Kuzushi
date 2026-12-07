@@ -130,6 +130,7 @@ mod run_timeline;
 mod run_trace;
 mod sast_tasks;
 mod scan_summary;
+mod screen_chrome;
 mod screen_context;
 mod session_story;
 mod setup;
@@ -382,6 +383,9 @@ pub(crate) use run_trace::{
 };
 pub(crate) use sast_tasks::{
     plain_sast_tasks_model, sast_tasks_model, PlainSastTaskRow, PlainSastTasksModel, SastTasksModel,
+};
+pub(crate) use screen_chrome::{
+    keybinds, screen_footer, screen_status, screen_status_with_context, ScreenFooter, ScreenStatus,
 };
 #[cfg(test)]
 pub(crate) use screen_context::threat_model_scene_context;

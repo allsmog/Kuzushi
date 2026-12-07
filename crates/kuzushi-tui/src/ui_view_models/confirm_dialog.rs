@@ -1,43 +1,19 @@
-use super::{confirm_card_model, cost_model, format_session_cost};
-use crate::{ConfirmDialogFooter, ConfirmDialogStatus, ShellApp};
+use super::{confirm_card_model, screen_footer, screen_status, ScreenFooter, ScreenStatus};
+use crate::ShellApp;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct ConfirmDialogModel {
-    pub(crate) status: ConfirmDialogStatus,
+    pub(crate) status: ScreenStatus,
     pub(crate) body_rows: Vec<String>,
-    pub(crate) footer: ConfirmDialogFooter,
+    pub(crate) footer: ScreenFooter,
 }
 
 pub(crate) fn confirm_dialog_model(app: &ShellApp) -> ConfirmDialogModel {
     ConfirmDialogModel {
-        status: default_status(app),
+        status: screen_status(app, "approval"),
         body_rows: default_body_rows(app),
         footer: default_footer(app),
     }
-}
-
-fn default_status(app: &ShellApp) -> ConfirmDialogStatus {
-    ConfirmDialogStatus {
-        target: app
-            .target()
-            .map(|path| path.display().to_string())
-            .unwrap_or_else(|| "none".to_string()),
-        ctx: "not built".to_string(),
-        model: app
-            .config()
-            .model
-            .clone()
-            .unwrap_or_else(|| "unconfigured".to_string()),
-        module: "approval".to_string(),
-        cost: default_cost(app),
-    }
-}
-
-fn default_cost(app: &ShellApp) -> String {
-    cost_model(app)
-        .budget_status
-        .map(|status| status.cells[1].clone())
-        .unwrap_or_else(|| format_session_cost(0.0))
 }
 
 fn default_body_rows(app: &ShellApp) -> Vec<String> {
@@ -86,17 +62,13 @@ fn optional_row(label: &str, value: Option<String>) -> String {
         .unwrap_or_default()
 }
 
-fn default_footer(app: &ShellApp) -> ConfirmDialogFooter {
-    ConfirmDialogFooter {
-        stage: if app.advisory().pending_confirm.is_some() {
-            "pending confirm".to_string()
-        } else {
-            "no pending confirms".to_string()
-        },
-        findings: app.findings_total_count(),
-        keybinds: confirm_dialog_footer_keybinds(app),
-        prompt_module: None,
-    }
+fn default_footer(app: &ShellApp) -> ScreenFooter {
+    let stage = if app.advisory().pending_confirm.is_some() {
+        "pending confirm"
+    } else {
+        "no pending confirms"
+    };
+    screen_footer(app, stage, confirm_dialog_footer_keybinds(app), None)
 }
 
 fn confirm_dialog_footer_keybinds(app: &ShellApp) -> Vec<(String, String)> {

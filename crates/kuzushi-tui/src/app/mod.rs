@@ -223,12 +223,12 @@ pub(crate) use task_durations::compact_secs;
 pub use task_durations::TaskDurationStore;
 pub use view_state::{
     ActivityRouteState, ActivitySession, ActorDetailFilter, AdvisoryState, AuthLoginView,
-    BudgetHalt, CommandPaletteFooter, CommandPaletteStatus, CompletionCycle, ContextSnapshotView,
-    DagTaskDetail, DagTaskDetailState, DagTaskRow, DagTaskState, ExploitChain, HistorySearch,
-    InputMode, InterruptionView, KnowledgeBaseView, Notice, NoticeSeverity, OptionsFilter,
-    OptionsView, PaneFocus, PlanChange, PlanProposal, PromptDocumentMode, PromptDocumentState,
-    PromptsAction, PwnView, ReconSnapshot, ScanPanelState, SetupEditor, SetupRouteState,
-    SetupRowId, ShellView, SubsystemAggregate, ThreatPatch, ThreatView, ThrottleAdvisory,
-    TuneAction, WorkbenchPage, WorkbenchSurfaceScroll, WorkspaceView,
+    BudgetHalt, CompletionCycle, ContextSnapshotView, DagTaskDetail, DagTaskDetailState,
+    DagTaskRow, DagTaskState, ExploitChain, HistorySearch, InputMode, InterruptionView,
+    KnowledgeBaseView, Notice, NoticeSeverity, OptionsFilter, OptionsView, PaneFocus, PlanChange,
+    PlanProposal, PromptDocumentMode, PromptDocumentState, PromptsAction, PwnView, ReconSnapshot,
+    ScanPanelState, SetupEditor, SetupRouteState, SetupRowId, ShellView, SubsystemAggregate,
+    ThreatPatch, ThreatView, ThrottleAdvisory, TuneAction, WorkbenchPage, WorkbenchSurfaceScroll,
+    WorkspaceView,
 };
 pub(crate) use view_state::{SastTaskMode, SastTaskRow};

@@ -39,7 +39,7 @@ fn overlay_content_area(area: Rect) -> Rect {
 }
 
 fn quit_actions(model: &QuitConfirmModel, width: usize) -> Vec<Line<'static>> {
-    let combined = quit_footer_keybind_line(&model.footer);
+    let combined = screen_footer_keybind_line(&model.footer);
     if display_width(combined.trim()) <= width {
         return wrapped_quit_text(&combined, width, theme::accent());
     }

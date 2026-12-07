@@ -1,14 +1,14 @@
-use super::{cost_model, format_session_cost};
-use crate::{KeymapBindingRow, KeymapFooter, KeymapSection, KeymapStatus, ShellApp};
+use super::{keybinds, screen_footer, screen_status, ScreenFooter, ScreenStatus};
+use crate::{KeymapBindingRow, KeymapSection, ShellApp};
 use std::collections::BTreeSet;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct KeymapModel {
-    pub(crate) status: KeymapStatus,
+    pub(crate) status: ScreenStatus,
     pub(crate) event_time: String,
     pub(crate) sections: Vec<KeymapSection>,
     pub(crate) note: String,
-    pub(crate) footer: KeymapFooter,
+    pub(crate) footer: ScreenFooter,
 }
 
 pub(crate) fn keymap_model(app: &ShellApp) -> KeymapModel {
@@ -20,36 +20,12 @@ pub(crate) fn keymap_model(app: &ShellApp) -> KeymapModel {
             "the footer and this view are generated from the effective action keymap".to_string()
         });
     KeymapModel {
-        status: default_status(app),
+        status: screen_status(app, "help"),
         event_time: "--:--:--".to_string(),
         sections: default_keymap_sections(app),
         note,
         footer: default_footer(app),
     }
-}
-
-fn default_status(app: &ShellApp) -> KeymapStatus {
-    KeymapStatus {
-        target: app
-            .target()
-            .map(|path| path.display().to_string())
-            .unwrap_or_else(|| "none".to_string()),
-        ctx: "not built".to_string(),
-        model: app
-            .config()
-            .model
-            .clone()
-            .unwrap_or_else(|| "unconfigured".to_string()),
-        module: "help".to_string(),
-        cost: default_cost(app),
-    }
-}
-
-fn default_cost(app: &ShellApp) -> String {
-    cost_model(app)
-        .budget_status
-        .map(|status| status.cells[1].clone())
-        .unwrap_or_else(|| format_session_cost(0.0))
 }
 
 pub(crate) fn default_keymap_sections(app: &ShellApp) -> Vec<KeymapSection> {
@@ -219,16 +195,9 @@ fn section(name: &str, blurb: &str, rows: &[(&str, &str)]) -> KeymapSection {
     )
 }
 
-fn default_footer(app: &ShellApp) -> KeymapFooter {
-    KeymapFooter {
-        stage: "help · keymap".to_string(),
-        findings: app.findings_total_count(),
-        keybinds: vec![
-            ("j/k".to_string(), "row".to_string()),
-            ("Esc/q".to_string(), "close".to_string()),
-        ],
-        prompt_module: "help".to_string(),
-    }
+fn default_footer(app: &ShellApp) -> ScreenFooter {
+    let binds = keybinds(&[("j/k", "row"), ("Esc/q", "close")]);
+    screen_footer(app, "help · keymap", binds, Some("help"))
 }
 
 #[cfg(test)]
