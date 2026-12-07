@@ -1,5 +1,10 @@
 use super::artifact_summary::{summarize_json_artifact, summarize_text_artifact};
 use super::failure_handoff::load_report_failure_handoffs;
+use super::investigation_trail::{
+    append_investigation_trail_markdown, build_investigation_trail,
+    ruled_out_entries_from_findings_json, scope_entry_from_run_summary, InvestigationTrail,
+    InvestigationTrailInput, TrailCorrection,
+};
 use super::markdown::render_report_markdown;
 use super::{CanonicalReportArtifact, RunReportBuild};
 use crate::artifact_contract::{
@@ -27,18 +32,29 @@ pub fn build_run_report_with_source_filter(
     run_id: Option<&str>,
     is_analysis_tool: &dyn Fn(&str) -> bool,
 ) -> Result<RunReportBuild> {
+    build_run_report_with_trail(target, run_id, is_analysis_tool, &[])
+}
+
+pub fn build_run_report_with_trail(
+    target: impl AsRef<Path>,
+    run_id: Option<&str>,
+    is_analysis_tool: &dyn Fn(&str) -> bool,
+    corrections: &[TrailCorrection],
+) -> Result<RunReportBuild> {
     let target = target.as_ref();
     let summary = source_summary(target, run_id, is_analysis_tool)?;
     let declared_artifacts = load_run_artifacts(target, &summary.run_id)?;
     let canonical_artifacts =
         load_canonical_artifacts(target, &summary.run_id, &declared_artifacts);
     let failure_handoffs = load_report_failure_handoffs(target, &summary.run_id)?;
-    let markdown = render_report_markdown(
+    let base_markdown = render_report_markdown(
         &summary,
         &canonical_artifacts,
         &declared_artifacts,
         &failure_handoffs,
     );
+    let trail = load_run_investigation_trail(target, &summary, corrections);
+    let markdown = append_investigation_trail_markdown(base_markdown, &trail);
     let report_path = write_report_markdown(target, &summary.run_id, &markdown)?;
     Ok(RunReportBuild::new(
         summary,
@@ -48,6 +64,27 @@ pub fn build_run_report_with_source_filter(
         declared_artifacts,
         failure_handoffs,
     ))
+}
+
+fn load_run_investigation_trail(
+    target: &Path,
+    summary: &RunSummary,
+    corrections: &[TrailCorrection],
+) -> InvestigationTrail {
+    let reader = ReportArtifactReader {
+        target,
+        run_id: &summary.run_id,
+    };
+    let ruled_out = match reader.read_json(Path::new("findings.json")) {
+        JsonArtifactRead::Present(value) => ruled_out_entries_from_findings_json(&value),
+        JsonArtifactRead::Malformed(_) | JsonArtifactRead::Missing => Vec::new(),
+    };
+    let audited_scopes = scope_entry_from_run_summary(summary).into_iter().collect();
+    build_investigation_trail(&InvestigationTrailInput {
+        audited_scopes,
+        ruled_out,
+        corrections: corrections.to_vec(),
+    })
 }
 
 fn source_summary(

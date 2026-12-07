@@ -108,6 +108,7 @@ dated copies.
 
 - [quality/README.md](quality/README.md) — index of live quality policy and runbooks.
 - [quality/crap-gate.md](quality/crap-gate.md) — the CRAP-risk proxy gate and its thresholds.
+- [quality/hci-walkthrough-rubric.md](quality/hci-walkthrough-rubric.md) — the 5-minute no-manual human walkthrough rubric and plain-English copy gate.
 - [quality/local-verify-receipt.md](quality/local-verify-receipt.md) — local merge-gate receipt policy.
 - [quality/tui-reference-baseline.md](quality/tui-reference-baseline.md) — the TUI quality bar and current gaps.
 - [quality/self-hosted-runner.md](quality/self-hosted-runner.md) — self-hosted CI runner setup and teardown.
