@@ -35,6 +35,8 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 const FINDINGS_PREVIEW_LIMIT: usize = 8;
 pub(crate) mod scope_filter;
+pub(crate) mod tools_vs_ai;
+pub(crate) use tools_vs_ai::{ToolsVsAiModel, ToolsVsAiStance};
 const FINDING_DETAIL_SECTION_LIMIT: usize = 8;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -176,6 +178,10 @@ pub(crate) struct FindingDetailModel {
     pub(crate) dataflow_evidence: Vec<DataflowEvidenceRow>,
     pub(crate) dataflow_overflow: usize,
     pub(crate) triage: Option<TriageSummaryModel>,
+    /// Plain-English comparison between scanner tools and automated AI review.
+    /// Kept independent of human decisions so recording a verdict never hides
+    /// what the tools flagged or what the AI argued.
+    pub(crate) tools_vs_ai: Option<ToolsVsAiModel>,
     pub(crate) source_snippet: Option<SourceSnippetModel>,
     /// Advisory review-yield explanation. `None` — the default — means the
     /// operator did not turn the signal on, and the section does not render.
@@ -2030,6 +2036,7 @@ impl FindingDetailModel {
             proof_confidence_label: finding_confidence_label(finding).to_string(),
             proof_state: projection.proof_state,
             runtime_verification: projection.runtime_validation,
+            tools_vs_ai: tools_vs_ai::tools_vs_ai_model(finding),
             ..Self::default()
         }
     }
