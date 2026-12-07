@@ -195,7 +195,6 @@ fn system_overlay_shell_view_lines(
         ShellView::ThemePicker => theme_picker_lines(app, area),
         ShellView::Keymap => keymap_lines(app, area),
         ShellView::UpdateAvailable => update_available_lines(app, area),
-        ShellView::Interruption => interruption_lines(app, area, app.router.interruption().view()),
         _ => return None,
     })
 }

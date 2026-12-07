@@ -421,24 +421,6 @@ fn overlay_title(app: &ShellApp) -> &'static str {
     }
 }
 
-pub(in crate::renderer) fn overlay_header(
-    app: &ShellApp,
-    area: Rect,
-    title: &str,
-) -> Vec<Line<'static>> {
-    let mut lines = context_strip(app, area);
-    lines.push(blank());
-    lines.push(divider(title, area.width));
-    lines
-}
-
-pub(in crate::renderer) fn model_status(app: &ShellApp) -> String {
-    app.config()
-        .model
-        .clone()
-        .unwrap_or_else(|| "not configured".to_string())
-}
-
 fn boot_splash_model_lines(model: BootSplashModel, width: usize) -> Vec<Line<'static>> {
     let mut lines = vec![raw("─".repeat(width))];
     lines.extend((0..4).map(|_| blank()));

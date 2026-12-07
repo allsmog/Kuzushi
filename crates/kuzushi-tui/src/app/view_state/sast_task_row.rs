@@ -80,17 +80,6 @@ pub struct AuthLoginView {
     pub store_path: String,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum InterruptionView {
-    BudgetHardStop,
-    BudgetStop,
-    NoBinary,
-    NoModel,
-    NoPlugin,
-    NetworkDown,
-    RateLimited,
-}
-
 // EnumIter (test-only) backs the renderer wiring registry test: every
 // variant must reach a real screen instead of the unwired-view fallback.
 #[cfg_attr(test, derive(strum::EnumIter))]
@@ -190,7 +179,6 @@ pub enum ShellView {
     /// `design/mockups/err-no-model.jsx`, `err-no-binary.jsx`,
     /// `err-no-plugin.jsx`, `rate-limited.jsx`, `network-down.jsx`,
     /// `budget-stop.jsx`, and `budget-hard-stop.jsx`.
-    Interruption,
     /// Patch review view — RATIONALE / DIFF / TESTS / GUARDRAIL.
     /// String is the finding alias the patch addresses.
     Patch,

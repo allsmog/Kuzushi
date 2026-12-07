@@ -7686,38 +7686,6 @@ fn phase_three_overlay_views_render_plain_surfaces() {
 }
 
 #[test]
-fn phase_four_interruption_views_render_plain_surfaces() {
-    let cases = [
-        (crate::app::InterruptionView::BudgetHardStop, "BUDGET CAP"),
-        (crate::app::InterruptionView::BudgetStop, "BUDGET HARD STOP"),
-        (crate::app::InterruptionView::NoBinary, "NO BINARY"),
-        (crate::app::InterruptionView::NoModel, "NO MODEL CONFIGURED"),
-        (crate::app::InterruptionView::NoPlugin, "NO PLUGIN"),
-        (crate::app::InterruptionView::NetworkDown, "NETWORK DOWN"),
-        (crate::app::InterruptionView::RateLimited, "RATE LIMITED"),
-    ];
-
-    for (view, marker) in cases {
-        let mut app = ShellApp::new(V2Config::default(), None);
-        app.router.interruption_mut().open(view);
-        app.set_shell_view(ShellView::Interruption);
-        app.advisory_mut().budget_halt = Some(crate::app::BudgetHalt {
-            limit_usd: 2.50,
-            spent_usd: 2.75,
-        });
-        let rendered = render_plain_app(&app, 120);
-        assert!(
-            rendered.contains(marker),
-            "{marker} missing from {rendered}"
-        );
-        assert!(
-            rendered.contains("> try:"),
-            "{marker} missing CTA: {rendered}"
-        );
-    }
-}
-
-#[test]
 fn phase_five_committed_module_views_render_descriptor_details() {
     let cases = [
         ("agentic-sast", "agentic-sast:scan"),

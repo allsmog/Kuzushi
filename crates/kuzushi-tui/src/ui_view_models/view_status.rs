@@ -90,10 +90,6 @@ fn system_view_status(app: &ShellApp) -> Option<String> {
         ShellView::ThemePicker => Some("theme".to_string()),
         ShellView::Keymap => Some("keymap".to_string()),
         ShellView::UpdateAvailable => Some("update".to_string()),
-        ShellView::Interruption => Some(format!(
-            "blocked:{}",
-            interruption_slug(app.router.interruption().view())
-        )),
         ShellView::CommandPalette => Some("palette".to_string()),
         ShellView::Options => Some(format!("options[{}]", app.router.options().tool_name)),
         ShellView::SastTasks => Some("tasks".to_string()),
@@ -138,18 +134,6 @@ fn threat_view_slug(view: ThreatView) -> &'static str {
         ThreatView::Summary => "summary",
         ThreatView::Models => "models",
         ThreatView::Versions => "versions",
-    }
-}
-
-fn interruption_slug(view: crate::app::InterruptionView) -> &'static str {
-    match view {
-        crate::app::InterruptionView::BudgetHardStop => "budget-hard-stop",
-        crate::app::InterruptionView::BudgetStop => "budget-stop",
-        crate::app::InterruptionView::NoBinary => "no-binary",
-        crate::app::InterruptionView::NoModel => "no-model",
-        crate::app::InterruptionView::NoPlugin => "no-plugin",
-        crate::app::InterruptionView::NetworkDown => "network-down",
-        crate::app::InterruptionView::RateLimited => "rate-limited",
     }
 }
 

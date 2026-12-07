@@ -86,7 +86,6 @@ pub use sast_task_row::AuthLoginView;
 pub use sast_task_row::CompletionCycle;
 pub use sast_task_row::ContextSnapshotView;
 pub use sast_task_row::HistorySearch;
-pub use sast_task_row::InterruptionView;
 pub use sast_task_row::KnowledgeBaseView;
 pub use sast_task_row::PwnView;
 pub use sast_task_row::ReconSnapshot;

@@ -34,7 +34,6 @@ pub struct RouterState {
     focused_module: Option<String>,
     options: crate::app::OptionsView,
     options_browser: OptionsBrowserState,
-    interruption: InterruptionRouteState,
     quit_confirm_scroll: usize,
     navigation: NavigationRouteState,
     auth: AuthRouteState,
@@ -397,15 +396,6 @@ impl RouterState {
 
     pub(crate) fn run_diff_mut(&mut self) -> &mut RunDiffRouteState {
         &mut self.run_diff
-    }
-
-    pub(crate) fn interruption(&self) -> &InterruptionRouteState {
-        &self.interruption
-    }
-
-    #[cfg(test)]
-    pub(crate) fn interruption_mut(&mut self) -> &mut InterruptionRouteState {
-        &mut self.interruption
     }
 
     pub(crate) fn replay(&self) -> &RunArtifactRouteState {
@@ -1995,30 +1985,6 @@ impl RunDiffRouteState {
 
     pub(crate) fn label(&self) -> String {
         format!("{} -> {}", self.left, self.right)
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct InterruptionRouteState {
-    view: crate::app::InterruptionView,
-}
-
-impl Default for InterruptionRouteState {
-    fn default() -> Self {
-        Self {
-            view: crate::app::InterruptionView::NoModel,
-        }
-    }
-}
-
-impl InterruptionRouteState {
-    #[cfg(test)]
-    pub(crate) fn open(&mut self, view: crate::app::InterruptionView) {
-        self.view = view;
-    }
-
-    pub(crate) fn view(&self) -> crate::app::InterruptionView {
-        self.view
     }
 }
 

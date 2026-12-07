@@ -127,7 +127,6 @@ fn system_shell_view_label(view: &ShellView) -> Option<&'static str> {
         ShellView::ThemePicker => Some("ThemePicker"),
         ShellView::Keymap => Some("Keymap"),
         ShellView::UpdateAvailable => Some("UpdateAvailable"),
-        ShellView::Interruption => Some("Interruption"),
         ShellView::CommandPalette => Some("CommandPalette"),
         ShellView::TargetPicker => Some("TargetPicker"),
         ShellView::PlanningPicker => Some("PlanningPicker"),
