@@ -28,10 +28,6 @@ pub(crate) fn auth_method_picker_lines(
     area: Rect,
     provider: &str,
 ) -> Vec<Line<'static>> {
-    if let Some(snapshot) = app.auth_screen_snapshot() {
-        return auth_snapshot_lines(snapshot.clone(), area.width as usize);
-    }
-
     let recovery = app.router.auth_picker().is_recovery();
     let rows = if recovery {
         credential_recovery_rows(provider)

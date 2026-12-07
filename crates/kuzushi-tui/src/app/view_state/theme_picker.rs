@@ -1,22 +1,4 @@
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ThemePickerSnapshot {
-    pub status: ThemePickerStatus,
-    pub event_time: String,
-    pub current_theme: String,
-    pub source_hint: String,
-    pub tty_override_hint: String,
-    pub palettes: Vec<ThemePaletteRow>,
-    pub selected_palette: usize,
-    pub preview_title: String,
-    pub preview_rows: Vec<String>,
-    pub accessibility_rows: Vec<String>,
-    pub custom_rows: Vec<String>,
-    pub flow_time: String,
-    pub flow_hint: String,
-    pub footer: ThemePickerFooter,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ThemePickerStatus {
     pub target: String,
     pub ctx: String,

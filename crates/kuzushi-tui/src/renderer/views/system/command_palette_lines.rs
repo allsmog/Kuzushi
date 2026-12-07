@@ -53,7 +53,6 @@ fn palette_row_line(row: PaletteRow, width: usize) -> Line<'static> {
         }
         PaletteRow::Guidance(value) => Line::styled(fit(&value, width), theme::muted()),
         PaletteRow::Blank => blank(),
-        PaletteRow::Legacy(value) => legacy_palette_line(value, width),
     }
 }
 
@@ -89,13 +88,6 @@ fn palette_match_line(
         theme::primary()
     };
     Line::styled(pad(&fit(&body, width), width), style)
-}
-
-fn legacy_palette_line(value: String, width: usize) -> Line<'static> {
-    if value.trim_start().starts_with('▸') {
-        return Line::styled(pad(&fit(&value, width), width), theme::selection());
-    }
-    raw(fit(&value, width))
 }
 
 pub(crate) fn render_command_palette_overlay(frame: &mut Frame<'_>, area: Rect, app: &ShellApp) {
@@ -188,7 +180,7 @@ fn compact_palette_selection(rows: &[PaletteRow], width: usize) -> Line<'static>
             matches!(
                 row,
                 PaletteRow::Match { selected: true, .. } | PaletteRow::Empty(_)
-            ) || matches!(row, PaletteRow::Legacy(value) if value.trim_start().starts_with('▸'))
+            )
         })
         .cloned()
         .map(|row| palette_row_line(row, width))

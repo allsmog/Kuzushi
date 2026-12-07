@@ -1,5 +1,5 @@
 use super::{confirm_card_model, cost_model, format_session_cost};
-use crate::{ConfirmDialogFooter, ConfirmDialogSnapshot, ConfirmDialogStatus, ShellApp};
+use crate::{ConfirmDialogFooter, ConfirmDialogStatus, ShellApp};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct ConfirmDialogModel {
@@ -9,23 +9,6 @@ pub(crate) struct ConfirmDialogModel {
 }
 
 pub(crate) fn confirm_dialog_model(app: &ShellApp) -> ConfirmDialogModel {
-    app.confirm_dialog_snapshot()
-        .cloned()
-        .map(ConfirmDialogModel::from)
-        .unwrap_or_else(|| default_confirm_dialog_model(app))
-}
-
-impl From<ConfirmDialogSnapshot> for ConfirmDialogModel {
-    fn from(snapshot: ConfirmDialogSnapshot) -> Self {
-        Self {
-            status: snapshot.status,
-            body_rows: snapshot.body_rows,
-            footer: snapshot.footer,
-        }
-    }
-}
-
-fn default_confirm_dialog_model(app: &ShellApp) -> ConfirmDialogModel {
     ConfirmDialogModel {
         status: default_status(app),
         body_rows: default_body_rows(app),

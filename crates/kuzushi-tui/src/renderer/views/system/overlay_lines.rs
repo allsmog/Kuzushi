@@ -423,9 +423,6 @@ fn overlay_title(app: &ShellApp) -> &'static str {
         ShellView::ThemePicker => " THEME ",
         ShellView::Keymap => " KEYMAP ",
         ShellView::Help => " HELP ",
-        ShellView::UpdateAvailable if update_available_model(app).release_available => {
-            " UPDATE AVAILABLE "
-        }
         ShellView::UpdateAvailable => " UPDATE STATUS ",
         _ => " OVERLAY ",
     }

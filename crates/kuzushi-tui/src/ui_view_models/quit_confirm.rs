@@ -1,7 +1,5 @@
 use super::cost_model;
-use crate::{
-    QuitConfirmFooter, QuitConfirmSection, QuitConfirmSnapshot, QuitConfirmStatus, ShellApp,
-};
+use crate::{QuitConfirmFooter, QuitConfirmSection, QuitConfirmStatus, ShellApp};
 mod owned_study;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -16,27 +14,6 @@ pub(crate) struct QuitConfirmModel {
 }
 
 pub(crate) fn quit_confirm_model(app: &ShellApp) -> QuitConfirmModel {
-    app.quit_confirm_snapshot()
-        .cloned()
-        .map(QuitConfirmModel::from)
-        .unwrap_or_else(|| default_quit_confirm_model(app))
-}
-
-impl From<QuitConfirmSnapshot> for QuitConfirmModel {
-    fn from(snapshot: QuitConfirmSnapshot) -> Self {
-        Self {
-            status: snapshot.status,
-            timestamp: snapshot.timestamp,
-            warning_title: snapshot.warning_title,
-            warning_body: snapshot.warning_body,
-            sections: snapshot.sections,
-            default_line: snapshot.default_line,
-            footer: snapshot.footer,
-        }
-    }
-}
-
-fn default_quit_confirm_model(app: &ShellApp) -> QuitConfirmModel {
     let active_count = usize::from(app.has_running_work());
     let volatile_rows = volatile_session_rows(app);
     QuitConfirmModel {
@@ -355,37 +332,6 @@ mod tests {
     use super::*;
     use crate::app::QueuedCommand;
     use kuzushi_core::V2Config;
-
-    #[test]
-    fn quit_confirm_model_uses_route_owned_snapshot() {
-        let mut app = ShellApp::new(V2Config::default(), None);
-        app.replace_quit_confirm_snapshot_for_test(Some(QuitConfirmSnapshot {
-            status: QuitConfirmStatus {
-                target: "target".to_string(),
-                ctx: "ctx".to_string(),
-                model: "model".to_string(),
-                module: "quit".to_string(),
-                cost: "$0.00".to_string(),
-            },
-            timestamp: "12:00:00".to_string(),
-            warning_title: "ROUTE SNAPSHOT".to_string(),
-            warning_body: "body".to_string(),
-            sections: vec![QuitConfirmSection::new("SECTION", vec!["row".to_string()])],
-            default_line: "default".to_string(),
-            footer: QuitConfirmFooter {
-                stage: "quit".to_string(),
-                findings: 0,
-                keybinds: Vec::new(),
-                prompt_module: "quit".to_string(),
-            },
-        }));
-
-        let model = quit_confirm_model(&app);
-
-        assert_eq!(model.warning_title, "ROUTE SNAPSHOT");
-        assert_eq!(model.sections.len(), 1);
-        assert_eq!(model.footer.prompt_module, "quit");
-    }
 
     #[test]
     fn idle_quit_confirm_only_offers_exit_or_stay() {

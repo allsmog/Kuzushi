@@ -144,7 +144,6 @@ failures.push(...canonicalExecutionBoundaryFailures());
 failures.push(...canonicalPackageSurfaceFailures());
 failures.push(...canonicalRoadmapFailures());
 failures.push(...canonicalProductFlowPrdFailures());
-failures.push(...canonicalParityTestFailures());
 failures.push(...canonicalDependencyPolicyFailures());
 
 for (const file of roots.flatMap(walk)) {
@@ -527,20 +526,6 @@ function productFlowForbiddenText() {
     ["`recon:import` is advertised but unreachable", "stale recon import claim"],
     ["HEAD already fails some workspace tests", "stale known-red test claim"],
   ];
-}
-
-function canonicalParityTestFailures() {
-  const file = "crates/kuzushi-tui/tests/parity.rs";
-  const text = readFileSync(path.join(repo, file), "utf8");
-  return [
-    requiredDocTextFailure(
-      file,
-      text,
-      "cargo test -p kuzushi-tui --test parity`",
-      "live parity test selector",
-    ),
-    forbiddenDocTextFailure(file, text, "--test parity -- --ignored", "stale ignored selector"),
-  ].filter(Boolean);
 }
 
 function canonicalDependencyPolicyFailures() {

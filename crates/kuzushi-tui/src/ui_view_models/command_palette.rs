@@ -1,5 +1,5 @@
 use super::{cost_model, format_session_cost};
-use crate::{CommandPaletteFooter, CommandPaletteSnapshot, CommandPaletteStatus, ShellApp};
+use crate::{CommandPaletteFooter, CommandPaletteStatus, ShellApp};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct CommandPaletteModel {
@@ -23,31 +23,9 @@ pub(crate) enum PaletteRow {
     Empty(String),
     Guidance(String),
     Blank,
-    Legacy(String),
 }
 
 pub(crate) fn command_palette_model(app: &ShellApp) -> CommandPaletteModel {
-    app.command_palette_snapshot()
-        .cloned()
-        .map(CommandPaletteModel::from)
-        .unwrap_or_else(|| default_command_palette_model(app))
-}
-
-impl From<CommandPaletteSnapshot> for CommandPaletteModel {
-    fn from(snapshot: CommandPaletteSnapshot) -> Self {
-        Self {
-            status: snapshot.status,
-            rows: snapshot
-                .body_rows
-                .into_iter()
-                .map(PaletteRow::Legacy)
-                .collect(),
-            footer: snapshot.footer,
-        }
-    }
-}
-
-fn default_command_palette_model(app: &ShellApp) -> CommandPaletteModel {
     CommandPaletteModel {
         status: default_status(app),
         rows: default_rows(app),

@@ -3,8 +3,7 @@ use super::{
     CredentialReadiness,
 };
 use crate::{
-    app::PathState, HealthFooter, HealthSnapshot, HealthStatus, ShellApp, ViewDataState,
-    ViewHealthChecks,
+    app::PathState, HealthFooter, HealthStatus, ShellApp, ViewDataState, ViewHealthChecks,
 };
 use std::path::{Path, PathBuf};
 
@@ -59,25 +58,6 @@ pub(crate) fn health_model(app: &ShellApp) -> HealthModel {
 }
 
 pub(crate) fn health_display_model(app: &ShellApp) -> HealthDisplayModel {
-    app.health_snapshot()
-        .cloned()
-        .map(HealthDisplayModel::from)
-        .unwrap_or_else(|| default_health_display_model(app))
-}
-
-impl From<HealthSnapshot> for HealthDisplayModel {
-    fn from(snapshot: HealthSnapshot) -> Self {
-        let summary = snapshot.footer.stage.clone();
-        Self {
-            status: snapshot.status,
-            body_rows: snapshot.body_rows,
-            summary,
-            footer: snapshot.footer,
-        }
-    }
-}
-
-fn default_health_display_model(app: &ShellApp) -> HealthDisplayModel {
     let model = health_model(app);
     HealthDisplayModel {
         status: default_status(app),

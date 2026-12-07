@@ -1,6 +1,6 @@
 use super::{cost_model, format_session_cost};
 use crate::theme::{active_theme, ColorDepth};
-use crate::{ShellApp, ThemePaletteRow, ThemePickerFooter, ThemePickerSnapshot, ThemePickerStatus};
+use crate::{ShellApp, ThemePaletteRow, ThemePickerFooter, ThemePickerStatus};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct ThemePickerModel {
@@ -21,34 +21,6 @@ pub(crate) struct ThemePickerModel {
 }
 
 pub(crate) fn theme_picker_model(app: &ShellApp) -> ThemePickerModel {
-    app.theme_picker_snapshot()
-        .cloned()
-        .map(ThemePickerModel::from)
-        .unwrap_or_else(|| default_theme_picker_model(app))
-}
-
-impl From<ThemePickerSnapshot> for ThemePickerModel {
-    fn from(snapshot: ThemePickerSnapshot) -> Self {
-        Self {
-            status: snapshot.status,
-            event_time: snapshot.event_time,
-            current_theme: snapshot.current_theme,
-            source_hint: snapshot.source_hint,
-            tty_override_hint: snapshot.tty_override_hint,
-            palettes: snapshot.palettes,
-            selected_palette: snapshot.selected_palette,
-            preview_title: snapshot.preview_title,
-            preview_rows: snapshot.preview_rows,
-            accessibility_rows: snapshot.accessibility_rows,
-            custom_rows: snapshot.custom_rows,
-            flow_time: snapshot.flow_time,
-            flow_hint: snapshot.flow_hint,
-            footer: snapshot.footer,
-        }
-    }
-}
-
-fn default_theme_picker_model(app: &ShellApp) -> ThemePickerModel {
     let config = active_theme();
     let current_theme = active_theme_name(config.high_contrast).to_string();
     let palettes = default_palettes();
@@ -194,59 +166,5 @@ fn default_footer(app: &ShellApp, current_theme: &str) -> ThemePickerFooter {
             ("Esc".to_string(), "close".to_string()),
         ],
         prompt_module: "theme".to_string(),
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use kuzushi_core::V2Config;
-
-    #[test]
-    fn theme_picker_model_uses_route_owned_snapshot() {
-        let mut app = ShellApp::new(V2Config::default(), None);
-        app.replace_theme_picker_snapshot_for_test(Some(snapshot()));
-
-        let model = theme_picker_model(&app);
-
-        assert_eq!(model.current_theme, "route-theme");
-        assert_eq!(model.palettes[0].name, "route");
-        assert_eq!(model.footer.prompt_module, "theme-route");
-    }
-
-    fn snapshot() -> ThemePickerSnapshot {
-        ThemePickerSnapshot {
-            status: status(),
-            event_time: "12:00:00".to_string(),
-            current_theme: "route-theme".to_string(),
-            source_hint: "route".to_string(),
-            tty_override_hint: "tty".to_string(),
-            palettes: vec![ThemePaletteRow::new(
-                "route", "bg", "fg", "accent", "sev", "blurb",
-            )],
-            selected_palette: 0,
-            preview_title: "preview".to_string(),
-            preview_rows: Vec::new(),
-            accessibility_rows: Vec::new(),
-            custom_rows: Vec::new(),
-            flow_time: "12:00:00".to_string(),
-            flow_hint: "hint".to_string(),
-            footer: ThemePickerFooter {
-                stage: "theme".to_string(),
-                findings: 0,
-                keybinds: Vec::new(),
-                prompt_module: "theme-route".to_string(),
-            },
-        }
-    }
-
-    fn status() -> ThemePickerStatus {
-        ThemePickerStatus {
-            target: "target".to_string(),
-            ctx: "ctx".to_string(),
-            model: "model".to_string(),
-            module: "theme".to_string(),
-            cost: "$0.00".to_string(),
-        }
     }
 }

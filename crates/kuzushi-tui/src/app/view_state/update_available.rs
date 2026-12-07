@@ -1,11 +1,4 @@
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct UpdateAvailableSnapshot {
-    pub status: UpdateAvailableStatus,
-    pub body_rows: Vec<String>,
-    pub footer: UpdateAvailableFooter,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UpdateAvailableStatus {
     pub target: String,
     pub ctx: String,

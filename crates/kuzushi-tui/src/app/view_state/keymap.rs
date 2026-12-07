@@ -1,13 +1,4 @@
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct KeymapSnapshot {
-    pub status: KeymapStatus,
-    pub event_time: String,
-    pub sections: Vec<KeymapSection>,
-    pub note: String,
-    pub footer: KeymapFooter,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct KeymapStatus {
     pub target: String,
     pub ctx: String,

@@ -1,15 +1,4 @@
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct QuitConfirmSnapshot {
-    pub status: QuitConfirmStatus,
-    pub timestamp: String,
-    pub warning_title: String,
-    pub warning_body: String,
-    pub sections: Vec<QuitConfirmSection>,
-    pub default_line: String,
-    pub footer: QuitConfirmFooter,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct QuitConfirmStatus {
     pub target: String,
     pub ctx: String,
