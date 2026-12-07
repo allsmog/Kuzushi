@@ -2,37 +2,21 @@ use super::{InvocationId, KwpError, RunId};
 use std::path::Path;
 
 mod durable;
-mod memory;
 
 use durable::{DurableCostReservation, DurableCostStore};
-use memory::{MemoryCostLedgerLease, MemoryCostReservation};
 
-/// A run-cost authority. Target-qualified leases are durable; the unqualified
-/// variant exists only as a compatibility shim for the dormant public broker.
+/// The target-qualified, durable cost authority for one run. Run caps survive
+/// worker and host restarts because every reservation is persisted.
 #[derive(Clone)]
 pub(super) struct RunCostLedgerLease {
-    backend: CostLedgerBackend,
-}
-
-#[derive(Clone)]
-enum CostLedgerBackend {
-    Durable(DurableCostStore),
-    Legacy(MemoryCostLedgerLease),
+    store: DurableCostStore,
 }
 
 impl RunCostLedgerLease {
     pub(super) fn acquire(target: &Path, run_id: &RunId) -> Result<Self, KwpError> {
         Ok(Self {
-            backend: CostLedgerBackend::Durable(DurableCostStore::open(target, run_id)?),
+            store: DurableCostStore::open(target, run_id)?,
         })
-    }
-
-    /// Compatibility-only accounting for callers that cannot supply a target.
-    /// Live worker execution must use `acquire` so run caps survive restarts.
-    pub(super) fn acquire_legacy(run_id: &RunId) -> Self {
-        Self {
-            backend: CostLedgerBackend::Legacy(MemoryCostLedgerLease::acquire(run_id)),
-        }
     }
 
     pub(super) fn reserve(
@@ -43,29 +27,21 @@ impl RunCostLedgerLease {
     ) -> Result<RuntimeCostReservation, KwpError> {
         validate_budget(invocation_limit)?;
         validate_budget(run_limit)?;
-        let backend = match &self.backend {
-            CostLedgerBackend::Durable(store) => RuntimeReservation::Durable(store.reserve(
-                invocation_id,
-                invocation_limit,
-                run_limit,
-            )?),
-            CostLedgerBackend::Legacy(ledger) => RuntimeReservation::Legacy(ledger.reserve(
-                invocation_id,
-                invocation_limit,
-                run_limit,
-            )?),
-        };
         Ok(RuntimeCostReservation {
-            backend,
+            reservation: self
+                .store
+                .reserve(invocation_id, invocation_limit, run_limit)?,
             finished: false,
         })
     }
 
-    pub(super) fn invocation_cost(&self, invocation_id: &InvocationId) -> Result<f64, KwpError> {
+    #[cfg(test)]
+    fn invocation_cost(&self, invocation_id: &InvocationId) -> Result<f64, KwpError> {
         self.invocation_cost_report(invocation_id)
             .map(LedgerCostReport::observed_usd)
     }
 
+    #[cfg(test)]
     pub(super) fn run_cost(&self) -> Result<f64, KwpError> {
         self.run_cost_report().map(LedgerCostReport::charged_usd)
     }
@@ -74,17 +50,11 @@ impl RunCostLedgerLease {
         &self,
         invocation_id: &InvocationId,
     ) -> Result<LedgerCostReport, KwpError> {
-        match &self.backend {
-            CostLedgerBackend::Durable(store) => store.invocation_cost_report(invocation_id),
-            CostLedgerBackend::Legacy(ledger) => ledger.invocation_cost_report(invocation_id),
-        }
+        self.store.invocation_cost_report(invocation_id)
     }
 
     pub(super) fn run_cost_report(&self) -> Result<LedgerCostReport, KwpError> {
-        match &self.backend {
-            CostLedgerBackend::Durable(store) => store.run_cost_report(),
-            CostLedgerBackend::Legacy(ledger) => ledger.run_cost_report(),
-        }
+        self.store.run_cost_report()
     }
 }
 
@@ -140,13 +110,8 @@ impl LedgerCostReport {
 }
 
 pub(super) struct RuntimeCostReservation {
-    backend: RuntimeReservation,
+    reservation: DurableCostReservation,
     finished: bool,
-}
-
-enum RuntimeReservation {
-    Durable(DurableCostReservation),
-    Legacy(MemoryCostReservation),
 }
 
 impl RuntimeCostReservation {
@@ -156,10 +121,7 @@ impl RuntimeCostReservation {
         // allowing Drop to forgive it.
         self.finished = true;
         validate_cost(actual_cost)?;
-        let exceeded_reservation = match &self.backend {
-            RuntimeReservation::Durable(reservation) => reservation.commit(actual_cost)?,
-            RuntimeReservation::Legacy(reservation) => reservation.commit(actual_cost)?,
-        };
+        let exceeded_reservation = self.reservation.commit(actual_cost)?;
         Ok(CostCommit {
             exceeded_reservation,
         })
@@ -175,12 +137,8 @@ impl RuntimeCostReservation {
 
 impl Drop for RuntimeCostReservation {
     fn drop(&mut self) {
-        if self.finished {
-            return;
-        }
-        match &self.backend {
-            RuntimeReservation::Durable(reservation) => reservation.rollback(),
-            RuntimeReservation::Legacy(reservation) => reservation.rollback(),
+        if !self.finished {
+            self.reservation.rollback();
         }
     }
 }

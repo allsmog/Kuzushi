@@ -37,7 +37,6 @@ use self::policy::{
 };
 use self::stderr::{escape_child_diagnostic, SupervisedStderr};
 
-use async_trait::async_trait;
 use base64::{engine::general_purpose::STANDARD as BASE64, Engine as _};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -48,18 +47,15 @@ use std::io::{BufRead, BufReader, Read, Seek, SeekFrom, Write};
 use std::net::{IpAddr, Ipv4Addr, SocketAddr, ToSocketAddrs};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{mpsc, Arc};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use thiserror::Error;
-use tokio::sync::Mutex;
 use url::Url;
 
 pub const KWP_VERSION: &str = "0.1.0";
 pub const METHOD_MCP_CALL: &str = "kuzushi/mcp/call";
 pub const METHOD_FUZZ_RUN: &str = "kuzushi/fuzz/run";
-pub const METHOD_MODULE_RUN: &str = "kuzushi/module/run";
 pub const METHOD_FS_READ: &str = "kuzushi/fs/read";
 pub const METHOD_FS_WRITE: &str = "kuzushi/fs/write";
 pub const METHOD_FS_LIST: &str = "kuzushi/fs/list";
@@ -478,225 +474,6 @@ pub enum McpWorkspaceMode {
     ReadWrite,
 }
 
-#[derive(Clone)]
-pub struct InvocationAuthority {
-    module_id: ModuleId,
-    digest: Digest,
-    run_id: RunId,
-    invocation_id: InvocationId,
-    epoch: u64,
-    current_epoch: Arc<AtomicU64>,
-    active: Arc<AtomicBool>,
-    grant: Arc<Grant>,
-    meter: Arc<Mutex<InvocationMeter>>,
-    cost_ledger: RunCostLedgerLease,
-}
-
-impl InvocationAuthority {
-    pub fn new(
-        module_id: ModuleId,
-        digest: Digest,
-        run_id: RunId,
-        invocation_id: InvocationId,
-        current_epoch: Arc<AtomicU64>,
-        grant: Arc<Grant>,
-    ) -> Self {
-        let cost_ledger = RunCostLedgerLease::acquire_legacy(&run_id);
-        Self::with_cost_ledger(
-            module_id,
-            digest,
-            run_id,
-            invocation_id,
-            current_epoch,
-            grant,
-            cost_ledger,
-        )
-    }
-
-    pub fn new_targeted(
-        module_id: ModuleId,
-        digest: Digest,
-        run_id: RunId,
-        invocation_id: InvocationId,
-        current_epoch: Arc<AtomicU64>,
-        grant: Arc<Grant>,
-        target: impl AsRef<Path>,
-    ) -> Result<Self, KwpError> {
-        let cost_ledger = RunCostLedgerLease::acquire(target.as_ref(), &run_id)?;
-        Ok(Self::with_cost_ledger(
-            module_id,
-            digest,
-            run_id,
-            invocation_id,
-            current_epoch,
-            grant,
-            cost_ledger,
-        ))
-    }
-
-    fn with_cost_ledger(
-        module_id: ModuleId,
-        digest: Digest,
-        run_id: RunId,
-        invocation_id: InvocationId,
-        current_epoch: Arc<AtomicU64>,
-        grant: Arc<Grant>,
-        cost_ledger: RunCostLedgerLease,
-    ) -> Self {
-        let epoch = current_epoch.load(Ordering::Acquire);
-        Self {
-            module_id,
-            digest,
-            run_id,
-            invocation_id,
-            epoch,
-            current_epoch,
-            active: Arc::new(AtomicBool::new(true)),
-            grant,
-            meter: Arc::new(Mutex::new(InvocationMeter::default())),
-            cost_ledger,
-        }
-    }
-
-    pub fn module_id(&self) -> &ModuleId {
-        &self.module_id
-    }
-
-    pub fn digest(&self) -> &Digest {
-        &self.digest
-    }
-
-    pub fn run_id(&self) -> &RunId {
-        &self.run_id
-    }
-
-    pub fn invocation_id(&self) -> &InvocationId {
-        &self.invocation_id
-    }
-
-    pub fn grant(&self) -> &Grant {
-        &self.grant
-    }
-
-    pub fn deactivate(&self) {
-        self.active.store(false, Ordering::Release);
-    }
-
-    pub fn ensure_active(&self) -> Result<(), KwpError> {
-        if self.active.load(Ordering::Acquire) {
-            Ok(())
-        } else {
-            Err(KwpError::NoActiveInvocation)
-        }
-    }
-
-    pub fn ensure_epoch_current(&self) -> Result<(), KwpError> {
-        if self.current_epoch.load(Ordering::Acquire) == self.epoch {
-            Ok(())
-        } else {
-            Err(KwpError::EpochStale)
-        }
-    }
-
-    /// Rejects a brokered request whose `invocationId` does not match this authority.
-    pub fn ensure_invocation_id(&self, id: &InvocationId) -> Result<(), KwpError> {
-        if *id == self.invocation_id {
-            Ok(())
-        } else {
-            Err(KwpError::NoActiveInvocation)
-        }
-    }
-
-    pub async fn computed_cost_usd(&self) -> f64 {
-        self.cost_ledger
-            .invocation_cost(&self.invocation_id)
-            .unwrap_or(f64::INFINITY)
-    }
-
-    pub async fn computed_run_cost_usd(&self) -> f64 {
-        self.cost_ledger.run_cost().unwrap_or(f64::INFINITY)
-    }
-
-    fn reserve_runtime_cost(
-        &self,
-        grant: &RuntimeGrant,
-    ) -> Result<RuntimeCostReservation, KwpError> {
-        self.cost_ledger.reserve(
-            &self.invocation_id,
-            grant.max_cost_usd_per_invocation,
-            grant.max_cost_usd_per_run,
-        )
-    }
-
-    async fn reserve_fs_access(
-        &self,
-        grant: &FsScopeGrant,
-        path: &str,
-        bytes: u64,
-    ) -> Result<(), KwpError> {
-        let mut meter = self.meter.lock().await;
-        reserve_fs_access_in_meter(&mut meter.fs, grant, path, bytes)
-    }
-
-    async fn remaining_fs_bytes(&self, grant: &FsScopeGrant) -> u64 {
-        remaining_fs_bytes(&self.meter.lock().await.fs, grant)
-    }
-
-    async fn reserve_net_request(
-        &self,
-        grant: &NetGrant,
-        request: &NetFetchRequest,
-    ) -> Result<Option<u64>, KwpError> {
-        let mut meter = self.meter.lock().await;
-        reserve_net_request_in_meter(&mut meter.net, grant, request)
-    }
-
-    async fn reserve_net_response(
-        &self,
-        grant: &NetGrant,
-        result: &NetFetchResult,
-    ) -> Result<(), KwpError> {
-        let mut meter = self.meter.lock().await;
-        reserve_net_response_in_meter(&mut meter.net, grant, result)
-    }
-
-    async fn reserve_mcp_call(
-        &self,
-        grant: &McpGrant,
-        request: &McpCallRequest,
-    ) -> Result<(), KwpError> {
-        let mut meter = self.meter.lock().await;
-        reserve_mcp_call_in_meter(&mut meter.mcp_calls, grant, request)
-    }
-
-    async fn reserve_mcp_result(
-        &self,
-        grant: &McpGrant,
-        result: &McpCallResult,
-    ) -> Result<(), KwpError> {
-        let mut meter = self.meter.lock().await;
-        reserve_mcp_result_in_meter(&mut meter.mcp_bytes, grant, result)
-    }
-
-    async fn reserve_fuzz_job(
-        &self,
-        grant: &FuzzGrant,
-        request: &FuzzRunRequest,
-    ) -> Result<(), KwpError> {
-        let mut meter = self.meter.lock().await;
-        reserve_fuzz_job_in_meter(&mut meter.fuzz_jobs, grant, request)
-    }
-}
-
-#[derive(Default)]
-struct InvocationMeter {
-    fs: FsAccessMeter,
-    net: NetAccessMeter,
-    mcp_calls: BTreeMap<String, u32>,
-    mcp_bytes: BTreeMap<String, u64>,
-    fuzz_jobs: u32,
-}
-
 #[derive(Default)]
 struct FsAccessMeter {
     bytes_by_scope: BTreeMap<FsScope, u64>,
@@ -857,38 +634,12 @@ pub enum ExecutorTier {
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
-pub struct WorkerBundle {
-    pub specifier: String,
-    pub module_id: ModuleId,
-    pub module_root: PathBuf,
-    pub entry: String,
-    pub tier: ExecutorTier,
-    pub digest: Digest,
-    pub descriptor_hash: String,
-}
-
-#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "camelCase")]
 pub struct ResolvedWorkerBundle {
     pub specifier: String,
     pub module_root: PathBuf,
     pub entry: String,
     pub tier: ExecutorTier,
     pub digest: Digest,
-}
-
-impl ResolvedWorkerBundle {
-    pub fn with_identity(&self, module_id: ModuleId, descriptor_hash: String) -> WorkerBundle {
-        WorkerBundle {
-            specifier: self.specifier.clone(),
-            module_id,
-            module_root: self.module_root.clone(),
-            entry: self.entry.clone(),
-            tier: self.tier,
-            digest: self.digest.clone(),
-            descriptor_hash,
-        }
-    }
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
@@ -988,16 +739,6 @@ pub struct VerifiedModule {
 
 #[derive(Debug, Clone, Error, PartialEq, Eq)]
 pub enum TrustError {
-    #[error("module digest is not approved in kuzushi.lock")]
-    NotInLockfile,
-    #[error("module approval has been revoked")]
-    Revoked,
-    #[error("bad signature chain")]
-    BadSignature,
-    #[error("resolved module id differs from lockfile entry")]
-    ModuleIdMismatch,
-    #[error("resolved descriptor hash differs from lockfile entry")]
-    DescriptorHashMismatch,
     #[error("lockfile digest key {key:?} differs from entry digest {entry_digest:?}")]
     LockfileDigestKeyMismatch { key: String, entry_digest: String },
     #[error("invalid lockfile: {0}")]
@@ -1016,8 +757,6 @@ pub enum TrustError {
     BundleSymlink(PathBuf),
     #[error("could not hash worker bundle {path}: {error}")]
     BundleIo { path: PathBuf, error: String },
-    #[error("resolver failed: {0}")]
-    Resolver(String),
 }
 
 pub fn sha256_digest(bytes: &[u8]) -> Digest {
@@ -1241,15 +980,6 @@ fn nibble_to_hex(nibble: u8) -> char {
     }
 }
 
-#[async_trait]
-pub trait BundleResolver: Send + Sync {
-    async fn resolve(&self, specifier: &str) -> Result<WorkerBundle, TrustError>;
-}
-
-pub trait SignatureVerifier: Send + Sync {
-    fn verify_chain(&self, entry: &LockfileEntry, bundle: &WorkerBundle) -> bool;
-}
-
 #[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "kebab-case")]
 pub enum SignatureAlgorithm {
@@ -1342,18 +1072,6 @@ impl ConfiguredSignatureVerifier {
     }
 }
 
-impl SignatureVerifier for ConfiguredSignatureVerifier {
-    fn verify_chain(&self, entry: &LockfileEntry, bundle: &WorkerBundle) -> bool {
-        if entry.module_id != bundle.module_id
-            || entry.digest != bundle.digest
-            || entry.descriptor_hash != bundle.descriptor_hash
-        {
-            return false;
-        }
-        self.verify_lockfile_entry(entry).is_ok()
-    }
-}
-
 struct ParsedSignatureChainEntry<'a> {
     key_id: &'a str,
     signature: &'a str,
@@ -1434,113 +1152,10 @@ fn decode_ed25519_public_key(
         .map_err(|_| SignatureVerificationError::InvalidPublicKey)
 }
 
-pub struct LockfileTrustVerifier {
-    lockfile: Arc<KuzushiLockfile>,
-    resolver: Arc<dyn BundleResolver>,
-    signatures: Arc<dyn SignatureVerifier>,
-}
-
-impl LockfileTrustVerifier {
-    pub fn new(
-        lockfile: Arc<KuzushiLockfile>,
-        resolver: Arc<dyn BundleResolver>,
-        signatures: Arc<dyn SignatureVerifier>,
-    ) -> Self {
-        Self {
-            lockfile,
-            resolver,
-            signatures,
-        }
-    }
-
-    pub async fn verify(&self, specifier: &str) -> Result<VerifiedModule, TrustError> {
-        let bundle = self.resolver.resolve(specifier).await?;
-        let entry = self
-            .lockfile
-            .entry_for_digest(&bundle.digest)
-            .ok_or(TrustError::NotInLockfile)?;
-        entry.grant.validate()?;
-        ensure_entry_not_revoked(entry)?;
-        ensure_entry_module_matches(entry, &bundle)?;
-        ensure_entry_descriptor_matches(entry, &bundle)?;
-        ensure_entry_signature(self.signatures.as_ref(), entry, &bundle)?;
-        Ok(VerifiedModule {
-            module_id: bundle.module_id,
-            digest: bundle.digest,
-            descriptor_hash: bundle.descriptor_hash,
-            module_root: bundle.module_root,
-            entry: bundle.entry,
-            tier: bundle.tier,
-            grant: Arc::new(entry.grant.clone()),
-        })
-    }
-}
-
-fn ensure_entry_not_revoked(entry: &LockfileEntry) -> Result<(), TrustError> {
-    if entry.revoked {
-        return Err(TrustError::Revoked);
-    }
-    Ok(())
-}
-
-fn ensure_entry_module_matches(
-    entry: &LockfileEntry,
-    bundle: &WorkerBundle,
-) -> Result<(), TrustError> {
-    if entry.module_id != bundle.module_id {
-        return Err(TrustError::ModuleIdMismatch);
-    }
-    Ok(())
-}
-
-fn ensure_entry_descriptor_matches(
-    entry: &LockfileEntry,
-    bundle: &WorkerBundle,
-) -> Result<(), TrustError> {
-    if entry.descriptor_hash != bundle.descriptor_hash {
-        return Err(TrustError::DescriptorHashMismatch);
-    }
-    Ok(())
-}
-
-fn ensure_entry_signature(
-    verifier: &dyn SignatureVerifier,
-    entry: &LockfileEntry,
-    bundle: &WorkerBundle,
-) -> Result<(), TrustError> {
-    if !verifier.verify_chain(entry, bundle) {
-        return Err(TrustError::BadSignature);
-    }
-    Ok(())
-}
-
-#[async_trait]
-pub trait FsBackend: Send + Sync {
-    async fn read(
-        &self,
-        scope: FsScope,
-        path: &str,
-        offset: u64,
-        length: Option<u64>,
-    ) -> Result<FsReadResult, KwpError>;
-    async fn write(
-        &self,
-        scope: FsScope,
-        path: &str,
-        data: Vec<u8>,
-        append: bool,
-    ) -> Result<u64, KwpError>;
-}
-
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FsReadResult {
     pub data: Vec<u8>,
     pub eof: bool,
-}
-
-#[async_trait]
-pub trait NetBackend: Send + Sync {
-    async fn fetch(&self, request: NetFetchRequest) -> Result<NetFetchResult, KwpError>;
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -1574,11 +1189,6 @@ pub struct NetFetchResult {
     pub artifact: Option<ArtifactRef>,
 }
 
-#[async_trait]
-pub trait RuntimeBackend: Send + Sync {
-    async fn query(&self, request: RuntimeQueryRequest) -> Result<RuntimeQueryResult, KwpError>;
-}
-
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct RuntimeQueryRequest {
@@ -1590,54 +1200,12 @@ pub struct RuntimeQueryRequest {
     pub model_preferences: Option<Value>,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
-#[serde(rename_all = "camelCase")]
-pub struct RuntimeQueryResult {
-    pub completion: Value,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub cost_usd: Option<f64>,
-}
-
-#[async_trait]
-pub trait BusBackend: Send + Sync {
-    async fn publish(
-        &self,
-        origin: EventOrigin,
-        topic: String,
-        payload: Value,
-    ) -> Result<(), KwpError>;
-}
-
-#[async_trait]
-pub trait FindingBackend: Send + Sync {
-    async fn create(
-        &self,
-        origin: EventOrigin,
-        findings: Vec<Value>,
-    ) -> Result<FindingsCreateResult, KwpError>;
-}
-
-#[async_trait]
-pub trait ArtifactBackend: Send + Sync {
-    async fn record(
-        &self,
-        origin: EventOrigin,
-        artifacts: Vec<ArtifactRef>,
-    ) -> Result<Vec<ArtifactRef>, KwpError>;
-}
-
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct EventOrigin {
     pub module_id: ModuleId,
     pub digest: Digest,
     pub invocation_id: InvocationId,
-}
-
-#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "camelCase")]
-pub struct FindingsCreateResult {
-    pub created: usize,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
@@ -1716,15 +1284,6 @@ pub struct McpCallResult {
     pub artifacts: Vec<ArtifactRef>,
 }
 
-#[async_trait]
-pub trait McpBackend: Send + Sync {
-    async fn call(
-        &self,
-        session: McpSessionKey,
-        request: McpCallRequest,
-    ) -> Result<McpCallResult, KwpError>;
-}
-
 #[derive(Clone, Debug, Default)]
 pub struct HostMcpBroker {
     catalog: McpCatalog,
@@ -1745,18 +1304,6 @@ impl HostMcpBroker {
 
     pub fn catalog(&self) -> &McpCatalog {
         &self.catalog
-    }
-
-    pub fn call_blocking(
-        &self,
-        session: McpSessionKey,
-        request: McpCallRequest,
-    ) -> Result<McpCallResult, KwpError> {
-        let mount = self
-            .mounts
-            .get(&request.alias)
-            .ok_or_else(|| KwpError::denied("mcp.mount"))?;
-        mount.call(session, request)
     }
 
     fn call_blocking_before(
@@ -1793,17 +1340,6 @@ impl HostMcpBroker {
     }
 }
 
-#[async_trait]
-impl McpBackend for HostMcpBroker {
-    async fn call(
-        &self,
-        session: McpSessionKey,
-        request: McpCallRequest,
-    ) -> Result<McpCallResult, KwpError> {
-        self.call_blocking(session, request)
-    }
-}
-
 #[derive(Clone, Debug)]
 struct StdioMcpMount {
     alias: String,
@@ -1837,15 +1373,6 @@ impl StdioMcpMount {
         }
     }
 
-    fn call(
-        &self,
-        session: McpSessionKey,
-        request: McpCallRequest,
-    ) -> Result<McpCallResult, KwpError> {
-        let timeout = mcp_call_timeout(self.timeout_ms, request.limits.deadline_ms);
-        self.call_with_timeout(session, request, timeout, None)
-    }
-
     fn call_with_timeout(
         &self,
         session: McpSessionKey,
@@ -1865,16 +1392,6 @@ fn mcp_mount_cwd(workspace: Option<&crate::workspace::WorkspaceTarget>) -> PathB
         .map(|workspace| workspace.root().to_path_buf())
         .or_else(|| std::env::current_dir().ok())
         .unwrap_or_else(|| PathBuf::from("."))
-}
-
-fn mcp_call_timeout(mount_ms: Option<u64>, request_ms: Option<u64>) -> Duration {
-    let default_ms = KWP_DEFAULT_MCP_TIMEOUT.as_millis() as u64;
-    let timeout_ms = match (mount_ms, request_ms) {
-        (Some(mount), Some(request)) => mount.min(request),
-        (Some(timeout), None) | (None, Some(timeout)) => timeout,
-        (None, None) => default_ms,
-    };
-    Duration::from_millis(timeout_ms.max(1))
 }
 
 fn mcp_tools_from_config(
@@ -2453,15 +1970,6 @@ pub struct FuzzRunResult {
     pub crashes: Vec<Value>,
 }
 
-#[async_trait]
-pub trait FuzzBackend: Send + Sync {
-    async fn run(
-        &self,
-        origin: EventOrigin,
-        request: FuzzRunRequest,
-    ) -> Result<FuzzRunResult, KwpError>;
-}
-
 #[derive(Clone, Debug, Default)]
 pub struct HostFuzzExecutor {
     executors: Vec<FuzzExecutorMount>,
@@ -2482,23 +1990,6 @@ impl HostFuzzExecutor {
                 .collect(),
             workspace_root: workspace.map(|workspace| workspace.root().to_path_buf()),
         }
-    }
-
-    pub fn run_blocking(
-        &self,
-        origin: EventOrigin,
-        request: FuzzRunRequest,
-    ) -> Result<FuzzRunResult, KwpError> {
-        let mount = self
-            .executors
-            .iter()
-            .find(|executor| executor.engine == request.engine)
-            .ok_or_else(|| KwpError::denied("fuzz.executor"))?;
-        let workspace_root = self
-            .workspace_root
-            .as_ref()
-            .ok_or_else(|| KwpError::denied("workspace"))?;
-        mount.run(workspace_root, origin, request)
     }
 
     fn run_blocking_before(
@@ -2532,17 +2023,6 @@ impl HostFuzzExecutor {
     }
 }
 
-#[async_trait]
-impl FuzzBackend for HostFuzzExecutor {
-    async fn run(
-        &self,
-        origin: EventOrigin,
-        request: FuzzRunRequest,
-    ) -> Result<FuzzRunResult, KwpError> {
-        self.run_blocking(origin, request)
-    }
-}
-
 #[derive(Clone, Debug)]
 struct FuzzExecutorMount {
     engine: FuzzEngine,
@@ -2557,16 +2037,6 @@ impl FuzzExecutorMount {
             command: config.command.clone(),
             timeout_ms: config.timeout_ms,
         }
-    }
-
-    fn run(
-        &self,
-        workspace_root: &Path,
-        origin: EventOrigin,
-        request: FuzzRunRequest,
-    ) -> Result<FuzzRunResult, KwpError> {
-        let timeout = fuzz_timeout(self, &request);
-        self.run_with_timeout(workspace_root, origin, request, timeout, None)
     }
 
     fn run_with_timeout(
@@ -2732,19 +2202,6 @@ fn write_fuzz_stdin(mut stdin: std::process::ChildStdin, payload: &[u8]) -> std:
     stdin.write_all(payload)
 }
 
-fn fuzz_timeout(mount: &FuzzExecutorMount, request: &FuzzRunRequest) -> Duration {
-    let cpu_ms = request
-        .limits
-        .cpu_seconds
-        .and_then(|seconds| seconds.checked_mul(1_000));
-    let timeout_ms = min_optional_u64(
-        min_optional_u64(request.limits.deadline_ms, mount.timeout_ms),
-        cpu_ms,
-    )
-    .unwrap_or(60_000);
-    Duration::from_millis(timeout_ms.max(1))
-}
-
 fn wait_for_fuzz_process(
     process: &SupervisedFuzzProcess,
     timeout: Duration,
@@ -2823,23 +2280,6 @@ fn normalize_fuzz_status(mut result: FuzzRunResult) -> FuzzRunResult {
         result.status = "completed".to_string();
     }
     result
-}
-
-#[async_trait]
-pub trait AuditSink: Send + Sync {
-    async fn record(&self, record: AuditRecord);
-}
-
-#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
-#[serde(rename_all = "camelCase")]
-pub struct AuditRecord {
-    pub event: String,
-    pub decision: AuditDecision,
-    pub module_id: ModuleId,
-    pub digest: Digest,
-    pub invocation_id: InvocationId,
-    #[serde(default)]
-    pub detail: Value,
 }
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -3303,13 +2743,6 @@ fn kwp_audit_record_hash(body: &KwpAuditLogBody) -> Result<String, KwpError> {
     Ok(sha256_digest(&bytes).0)
 }
 
-fn ensure_quota_remaining(remaining: u64, resource: &str) -> Result<(), KwpError> {
-    if remaining == 0 {
-        return Err(KwpError::quota(resource));
-    }
-    Ok(())
-}
-
 fn validate_mcp_request(
     grant: &McpGrant,
     request: &McpCallRequest,
@@ -3371,346 +2804,6 @@ fn ensure_fuzz_artifact_grant(grant: &Grant) -> Result<(), KwpError> {
     Ok(())
 }
 
-pub struct CapabilityBroker {
-    pub fs: Arc<dyn FsBackend>,
-    pub net: Arc<dyn NetBackend>,
-    pub runtime: Arc<dyn RuntimeBackend>,
-    pub bus: Arc<dyn BusBackend>,
-    pub findings: Arc<dyn FindingBackend>,
-    pub artifacts: Arc<dyn ArtifactBackend>,
-    pub mcp: Arc<dyn McpBackend>,
-    pub fuzz: Arc<dyn FuzzBackend>,
-    pub mcp_catalog: Arc<McpCatalog>,
-    pub audit: Arc<dyn AuditSink>,
-}
-
-impl CapabilityBroker {
-    pub async fn fs_read(
-        &self,
-        inv: &InvocationAuthority,
-        scope: FsScope,
-        path: &str,
-    ) -> Result<FsReadResult, KwpError> {
-        self.ensure_live(inv, "fs.read").await?;
-        let grant = self
-            .require(
-                inv,
-                "fs.read",
-                authorize_fs_grant(inv.grant(), scope, FsPolicyAction::Read),
-            )
-            .await?;
-        self.require(inv, "fs.read", validate_fs_path(scope, path))
-            .await?;
-        let remaining = inv.remaining_fs_bytes(grant).await;
-        self.require(
-            inv,
-            "fs.read",
-            ensure_quota_remaining(remaining, "fs.bytes"),
-        )
-        .await?;
-        let result = self
-            .meter_fs_read(
-                inv,
-                grant,
-                path,
-                self.fs.read(scope, path, 0, Some(remaining)).await,
-            )
-            .await;
-        self.record(inv, "fs.read", &result).await;
-        result
-    }
-
-    pub async fn fs_write(
-        &self,
-        inv: &InvocationAuthority,
-        scope: FsScope,
-        path: &str,
-        data: Vec<u8>,
-    ) -> Result<u64, KwpError> {
-        self.ensure_live(inv, "fs.write").await?;
-        let grant = self
-            .require(
-                inv,
-                "fs.write",
-                authorize_fs_grant(inv.grant(), scope, FsPolicyAction::Write),
-            )
-            .await?;
-        self.require(inv, "fs.write", validate_fs_path(scope, path))
-            .await?;
-        if let Err(error) = inv.reserve_fs_access(grant, path, data.len() as u64).await {
-            return self.deny(inv, "fs.write", error).await;
-        }
-        let result = self.fs.write(scope, path, data, false).await;
-        self.record(inv, "fs.write", &result).await;
-        result
-    }
-
-    pub async fn net_fetch(
-        &self,
-        inv: &InvocationAuthority,
-        request: NetFetchRequest,
-    ) -> Result<NetFetchResult, KwpError> {
-        self.ensure_live(inv, "net.fetch").await?;
-        let Some(grant) = inv.grant().net.as_ref() else {
-            return self.deny(inv, "net.fetch", KwpError::denied("net")).await;
-        };
-        let request = match validate_net_fetch_request(grant, request) {
-            Ok(checked) => checked.request,
-            Err(error) => return self.deny(inv, "net.fetch", error).await,
-        };
-        if let Err(error) = inv.reserve_net_request(grant, &request).await {
-            return self.deny(inv, "net.fetch", error).await;
-        }
-        let result = self.net.fetch(request).await;
-        if let Ok(result) = &result {
-            if let Err(error) = inv.reserve_net_response(grant, result).await {
-                return self.deny(inv, "net.fetch", error).await;
-            }
-        }
-        self.record(inv, "net.fetch", &result).await;
-        result
-    }
-
-    pub async fn runtime_query(
-        &self,
-        inv: &InvocationAuthority,
-        request: RuntimeQueryRequest,
-    ) -> Result<RuntimeQueryResult, KwpError> {
-        self.ensure_live(inv, "runtime.query").await?;
-        let grant = self
-            .require(inv, "runtime.query", authorize_runtime_grant(inv.grant()))
-            .await?;
-        self.require(
-            inv,
-            "runtime.query",
-            validate_runtime_output_tokens(Some(request.max_tokens)),
-        )
-        .await?;
-        let reservation = self
-            .require(inv, "runtime.query", inv.reserve_runtime_cost(grant))
-            .await?;
-        let result = match self.runtime.query(with_provenance(inv, request)).await {
-            Ok(response) => settle_broker_runtime_response(reservation, response),
-            Err(error) => {
-                reservation.retain_unresolved();
-                Err(error)
-            }
-        };
-        self.record(inv, "runtime.query", &result).await;
-        result
-    }
-
-    pub async fn bus_publish(
-        &self,
-        inv: &InvocationAuthority,
-        topic: String,
-        payload: Value,
-    ) -> Result<(), KwpError> {
-        self.ensure_live(inv, "bus.publish").await?;
-        self.require(inv, "bus.publish", authorize_bus_topic(inv.grant(), &topic))
-            .await?;
-        let result = self.bus.publish(origin(inv), topic, payload).await;
-        self.record(inv, "bus.publish", &result).await;
-        result
-    }
-
-    pub async fn findings_create(
-        &self,
-        inv: &InvocationAuthority,
-        findings: Vec<Value>,
-    ) -> Result<FindingsCreateResult, KwpError> {
-        self.ensure_live(inv, "findings.create").await?;
-        self.require(
-            inv,
-            "findings.create",
-            authorize_findings_grant(inv.grant(), findings.len()),
-        )
-        .await?;
-        let result = self.findings.create(origin(inv), findings).await;
-        self.record(inv, "findings.create", &result).await;
-        result
-    }
-
-    pub async fn artifacts_record(
-        &self,
-        inv: &InvocationAuthority,
-        artifacts: Vec<ArtifactRef>,
-    ) -> Result<Vec<ArtifactRef>, KwpError> {
-        self.ensure_live(inv, "artifacts.record").await?;
-        self.require(
-            inv,
-            "artifacts.record",
-            authorize_artifact_grant(inv.grant()),
-        )
-        .await?;
-        if let Err(error) = validate_artifact_refs(&artifacts) {
-            return self.deny(inv, "artifacts.record", error).await;
-        }
-        let result = self.artifacts.record(origin(inv), artifacts).await;
-        self.record(inv, "artifacts.record", &result).await;
-        result
-    }
-
-    pub async fn mcp_call(
-        &self,
-        inv: &InvocationAuthority,
-        mut request: McpCallRequest,
-    ) -> Result<McpCallResult, KwpError> {
-        self.ensure_live(inv, "mcp.call").await?;
-        let grant = self.authorize_mcp_call(inv, &mut request).await?;
-        let result = self
-            .mcp
-            .call(mcp_session(inv, &request.alias), request)
-            .await
-            .and_then(validate_mcp_result);
-        let result = self.meter_mcp_result(inv, grant, result).await;
-        self.record(inv, "mcp.call", &result).await;
-        result
-    }
-
-    pub async fn fuzz_run(
-        &self,
-        inv: &InvocationAuthority,
-        request: FuzzRunRequest,
-    ) -> Result<FuzzRunResult, KwpError> {
-        self.ensure_live(inv, "fuzz.run").await?;
-        self.authorize_fuzz_run(inv, &request).await?;
-        let limits = request.limits.clone();
-        let result = self
-            .fuzz
-            .run(origin(inv), request)
-            .await
-            .and_then(|result| validate_fuzz_result(result, &limits));
-        self.record(inv, "fuzz.run", &result).await;
-        result
-    }
-
-    async fn authorize_mcp_call<'a>(
-        &self,
-        inv: &'a InvocationAuthority,
-        request: &mut McpCallRequest,
-    ) -> Result<&'a McpGrant, KwpError> {
-        let grant = self
-            .require(
-                inv,
-                "mcp.call",
-                authorize_mcp_grant(inv.grant(), &self.mcp_catalog, inv.invocation_id(), request),
-            )
-            .await?;
-        self.require(inv, "mcp.call", inv.reserve_mcp_call(grant, request).await)
-            .await?;
-        Ok(grant)
-    }
-
-    async fn authorize_fuzz_run(
-        &self,
-        inv: &InvocationAuthority,
-        request: &FuzzRunRequest,
-    ) -> Result<(), KwpError> {
-        let grant = self
-            .require(
-                inv,
-                "fuzz.run",
-                authorize_fuzz_grant(inv.grant(), inv.invocation_id(), request),
-            )
-            .await?;
-        self.require(inv, "fuzz.run", inv.reserve_fuzz_job(grant, request).await)
-            .await
-    }
-
-    async fn meter_fs_read(
-        &self,
-        inv: &InvocationAuthority,
-        grant: &FsScopeGrant,
-        path: &str,
-        result: Result<FsReadResult, KwpError>,
-    ) -> Result<FsReadResult, KwpError> {
-        let read = result?;
-        inv.reserve_fs_access(grant, path, read.data.len() as u64)
-            .await?;
-        Ok(read)
-    }
-
-    async fn meter_mcp_result(
-        &self,
-        inv: &InvocationAuthority,
-        grant: &McpGrant,
-        result: Result<McpCallResult, KwpError>,
-    ) -> Result<McpCallResult, KwpError> {
-        let result = result?;
-        inv.reserve_mcp_result(grant, &result).await?;
-        Ok(result)
-    }
-
-    async fn ensure_live(&self, inv: &InvocationAuthority, event: &str) -> Result<(), KwpError> {
-        let result = inv.ensure_active().and_then(|_| inv.ensure_epoch_current());
-        if result.is_err() {
-            self.record(inv, event, &result).await;
-        }
-        result
-    }
-
-    async fn deny<T>(
-        &self,
-        inv: &InvocationAuthority,
-        event: &str,
-        error: KwpError,
-    ) -> Result<T, KwpError> {
-        let result = Err(error);
-        self.record(inv, event, &result).await;
-        result
-    }
-
-    async fn require<T>(
-        &self,
-        inv: &InvocationAuthority,
-        event: &str,
-        result: Result<T, KwpError>,
-    ) -> Result<T, KwpError> {
-        match result {
-            Ok(value) => Ok(value),
-            Err(error) => self.deny(inv, event, error).await,
-        }
-    }
-
-    async fn record<T>(
-        &self,
-        inv: &InvocationAuthority,
-        event: &str,
-        result: &Result<T, KwpError>,
-    ) {
-        let (decision, detail) = audit_decision(result);
-        self.audit
-            .record(AuditRecord {
-                event: event.to_string(),
-                decision,
-                module_id: inv.module_id().clone(),
-                digest: inv.digest().clone(),
-                invocation_id: inv.invocation_id().clone(),
-                detail,
-            })
-            .await;
-    }
-}
-
-fn origin(inv: &InvocationAuthority) -> EventOrigin {
-    EventOrigin {
-        module_id: inv.module_id().clone(),
-        digest: inv.digest().clone(),
-        invocation_id: inv.invocation_id().clone(),
-    }
-}
-
-fn mcp_session(inv: &InvocationAuthority, alias: &str) -> McpSessionKey {
-    McpSessionKey {
-        alias: alias.to_string(),
-        module_id: inv.module_id().clone(),
-        module_digest: inv.digest().clone(),
-        run_id: inv.run_id().clone(),
-        invocation_id: inv.invocation_id().clone(),
-    }
-}
-
 fn validate_mcp_result(result: McpCallResult) -> Result<McpCallResult, KwpError> {
     validate_artifact_refs(&result.artifacts)?;
     Ok(result)
@@ -3728,23 +2821,6 @@ fn validate_fuzz_result(
         return Err(KwpError::quota("fuzz.crashes"));
     }
     Ok(result)
-}
-
-fn with_provenance(
-    inv: &InvocationAuthority,
-    mut request: RuntimeQueryRequest,
-) -> RuntimeQueryRequest {
-    let preamble = format!(
-        "Kuzushi provenance: module={} digest={} invocation={}",
-        inv.module_id().0,
-        inv.digest().0,
-        inv.invocation_id().0
-    );
-    request.system_prompt = Some(match request.system_prompt {
-        Some(existing) => format!("{preamble}\n\n{existing}"),
-        None => preamble,
-    });
-    request
 }
 
 fn commit_runtime_result<T>(
@@ -3772,17 +2848,6 @@ fn settle_worker_runtime_response(
         }
     };
     let Some(exact_cost) = cost.exact_usd() else {
-        reservation.retain_unresolved();
-        return Ok(response);
-    };
-    commit_runtime_result(reservation, exact_cost, response)
-}
-
-fn settle_broker_runtime_response(
-    reservation: RuntimeCostReservation,
-    response: RuntimeQueryResult,
-) -> Result<RuntimeQueryResult, KwpError> {
-    let Some(exact_cost) = response.cost_usd else {
         reservation.retain_unresolved();
         return Ok(response);
     };
@@ -4194,34 +3259,6 @@ fn validate_rpc_version(message: &RpcMessage) -> Result<(), KwpError> {
             "jsonrpc version must be 2.0".to_string(),
         ))
     }
-}
-
-#[async_trait]
-pub trait WorkerTransport: Send + Sync {
-    async fn send(&self, message: RpcMessage) -> Result<(), KwpError>;
-    async fn recv(&self) -> Result<Option<RpcMessage>, KwpError>;
-}
-
-#[async_trait]
-pub trait WorkerExecutor: Send + Sync {
-    async fn spawn(
-        &self,
-        module: VerifiedModule,
-        mode: WorkerMode,
-    ) -> Result<SpawnedWorker, KwpError>;
-}
-
-#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "kebab-case")]
-pub enum WorkerMode {
-    Serve,
-    Probe,
-}
-
-pub struct SpawnedWorker {
-    pub pid: u32,
-    pub transport: Arc<dyn WorkerTransport>,
-    pub kill: Arc<dyn Fn() + Send + Sync>,
 }
 
 pub struct NodeWorkerRun<'a> {
@@ -6678,37 +5715,6 @@ fn severity_allowed(grant: &FindingsGrant, severity: crate::findings::Severity) 
         .any(|allowed| allowed.eq_ignore_ascii_case(severity.as_str()))
 }
 
-pub struct WorkerSupervisor {
-    trust: Arc<LockfileTrustVerifier>,
-    executors: BTreeMap<ExecutorTier, Arc<dyn WorkerExecutor>>,
-}
-
-impl WorkerSupervisor {
-    pub fn new(
-        trust: Arc<LockfileTrustVerifier>,
-        executors: BTreeMap<ExecutorTier, Arc<dyn WorkerExecutor>>,
-    ) -> Self {
-        Self { trust, executors }
-    }
-
-    pub async fn spawn_verified(
-        &self,
-        specifier: &str,
-        mode: WorkerMode,
-    ) -> Result<SpawnedWorker, KwpError> {
-        let module = self
-            .trust
-            .verify(specifier)
-            .await
-            .map_err(|error| KwpError::denied(format!("trust.{error}")))?;
-        let executor = self
-            .executors
-            .get(&module.tier)
-            .ok_or_else(|| KwpError::denied("executor"))?;
-        executor.spawn(module, mode).await
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -6760,58 +5766,10 @@ mod tests {
         assert_ne!(finding.fingerprint, "producer-observation-7");
     }
 
-    struct AllowSignatures;
-
-    impl SignatureVerifier for AllowSignatures {
-        fn verify_chain(&self, _entry: &LockfileEntry, _bundle: &WorkerBundle) -> bool {
-            true
-        }
-    }
-
-    struct FixedResolver(WorkerBundle);
-
-    #[async_trait]
-    impl BundleResolver for FixedResolver {
-        async fn resolve(&self, _specifier: &str) -> Result<WorkerBundle, TrustError> {
-            Ok(self.0.clone())
-        }
-    }
-
-    #[derive(Default)]
-    struct Effects {
-        mcp_sessions: Mutex<Vec<McpSessionKey>>,
-        fuzz_requests: Mutex<Vec<FuzzRunRequest>>,
-        audit: Mutex<Vec<AuditRecord>>,
-    }
-
     struct FixedCostAgentRuntime {
         cost_usd: f64,
         cost_usd_reported: bool,
         provider_error: bool,
-    }
-
-    #[derive(Clone)]
-    enum BrokerRuntimeOutcome {
-        Cost(Option<f64>),
-        Error(KwpError),
-    }
-
-    struct OutcomeRuntimeBackend(BrokerRuntimeOutcome);
-
-    #[async_trait]
-    impl RuntimeBackend for OutcomeRuntimeBackend {
-        async fn query(
-            &self,
-            _request: RuntimeQueryRequest,
-        ) -> Result<RuntimeQueryResult, KwpError> {
-            match &self.0 {
-                BrokerRuntimeOutcome::Cost(cost_usd) => Ok(RuntimeQueryResult {
-                    completion: json!({"ok": true}),
-                    cost_usd: *cost_usd,
-                }),
-                BrokerRuntimeOutcome::Error(error) => Err(error.clone()),
-            }
-        }
     }
 
     impl crate::runtime::AgentRuntime for FixedCostAgentRuntime {
@@ -6836,169 +5794,6 @@ mod tests {
         ) -> anyhow::Result<crate::findings::TriageOutcome> {
             anyhow::bail!("triage is not used by worker cost tests")
         }
-    }
-
-    #[async_trait]
-    impl FsBackend for Effects {
-        async fn read(
-            &self,
-            _scope: FsScope,
-            _path: &str,
-            _offset: u64,
-            _length: Option<u64>,
-        ) -> Result<FsReadResult, KwpError> {
-            Ok(FsReadResult {
-                data: Vec::new(),
-                eof: true,
-            })
-        }
-
-        async fn write(
-            &self,
-            _scope: FsScope,
-            _path: &str,
-            data: Vec<u8>,
-            _append: bool,
-        ) -> Result<u64, KwpError> {
-            Ok(data.len() as u64)
-        }
-    }
-
-    #[async_trait]
-    impl NetBackend for Effects {
-        async fn fetch(&self, _request: NetFetchRequest) -> Result<NetFetchResult, KwpError> {
-            Ok(NetFetchResult {
-                status: 200,
-                headers: BTreeMap::new(),
-                body_base64: None,
-                artifact: None,
-            })
-        }
-    }
-
-    #[async_trait]
-    impl RuntimeBackend for Effects {
-        async fn query(
-            &self,
-            _request: RuntimeQueryRequest,
-        ) -> Result<RuntimeQueryResult, KwpError> {
-            Ok(RuntimeQueryResult {
-                completion: json!({}),
-                cost_usd: Some(0.01),
-            })
-        }
-    }
-
-    #[async_trait]
-    impl BusBackend for Effects {
-        async fn publish(
-            &self,
-            _origin: EventOrigin,
-            _topic: String,
-            _payload: Value,
-        ) -> Result<(), KwpError> {
-            Ok(())
-        }
-    }
-
-    #[async_trait]
-    impl FindingBackend for Effects {
-        async fn create(
-            &self,
-            _origin: EventOrigin,
-            findings: Vec<Value>,
-        ) -> Result<FindingsCreateResult, KwpError> {
-            Ok(FindingsCreateResult {
-                created: findings.len(),
-            })
-        }
-    }
-
-    #[async_trait]
-    impl ArtifactBackend for Effects {
-        async fn record(
-            &self,
-            _origin: EventOrigin,
-            artifacts: Vec<ArtifactRef>,
-        ) -> Result<Vec<ArtifactRef>, KwpError> {
-            validate_artifact_refs(&artifacts)?;
-            Ok(artifacts)
-        }
-    }
-
-    #[async_trait]
-    impl McpBackend for Effects {
-        async fn call(
-            &self,
-            session: McpSessionKey,
-            _request: McpCallRequest,
-        ) -> Result<McpCallResult, KwpError> {
-            self.mcp_sessions.lock().await.push(session);
-            Ok(McpCallResult {
-                structured_content: json!({}),
-                artifacts: Vec::new(),
-            })
-        }
-    }
-
-    #[async_trait]
-    impl FuzzBackend for Effects {
-        async fn run(
-            &self,
-            _origin: EventOrigin,
-            request: FuzzRunRequest,
-        ) -> Result<FuzzRunResult, KwpError> {
-            self.fuzz_requests.lock().await.push(request);
-            Ok(FuzzRunResult::default())
-        }
-    }
-
-    #[async_trait]
-    impl AuditSink for Effects {
-        async fn record(&self, record: AuditRecord) {
-            self.audit.lock().await.push(record);
-        }
-    }
-
-    fn invocation_for(module: &str, grant: Grant) -> InvocationAuthority {
-        InvocationAuthority::new(
-            ModuleId(module.to_string()),
-            Digest(format!("sha256:{module}")),
-            RunId("run_1".to_string()),
-            InvocationId(format!("inv_{module}")),
-            Arc::new(AtomicU64::new(0)),
-            Arc::new(grant),
-        )
-    }
-
-    fn broker(effects: Arc<Effects>) -> CapabilityBroker {
-        let mut catalog = McpCatalog::default();
-        catalog.insert(McpCatalogEntry {
-            alias: "symcc".to_string(),
-            descriptor_hash: "sha256:descriptor".to_string(),
-            tools: BTreeMap::from([
-                ("compile".to_string(), mcp_tool("compile")),
-                ("export_corpus".to_string(), mcp_tool("export_corpus")),
-            ]),
-        });
-        CapabilityBroker {
-            fs: effects.clone(),
-            net: effects.clone(),
-            runtime: effects.clone(),
-            bus: effects.clone(),
-            findings: effects.clone(),
-            artifacts: effects.clone(),
-            mcp: effects.clone(),
-            fuzz: effects.clone(),
-            mcp_catalog: Arc::new(catalog),
-            audit: effects,
-        }
-    }
-
-    fn broker_with_runtime(outcome: BrokerRuntimeOutcome) -> CapabilityBroker {
-        let mut broker = broker(Arc::new(Effects::default()));
-        broker.runtime = Arc::new(OutcomeRuntimeBackend(outcome));
-        broker
     }
 
     fn worker_request_params(invocation_id: &InvocationId, mut params: Value) -> Value {
@@ -7137,27 +5932,13 @@ mod tests {
         assert_worker_denial_audit(target.path(), &run_id, requests);
     }
 
-    #[tokio::test]
-    async fn broker_facades_share_the_workspace_control_path_decision() {
+    #[test]
+    fn live_worker_denies_workspace_control_paths_despite_a_read_grant() {
         let target = tempfile::tempdir().unwrap();
-        let grant = workspace_read_grant();
-        let reference_error = reference_control_path_error(grant.clone()).await;
-        let live_error = live_control_path_error(target.path(), grant);
 
-        assert_eq!(reference_error, KwpError::denied("fs.control_path"));
-        assert_eq!(live_error, reference_error);
-    }
+        let error = live_control_path_error(target.path(), workspace_read_grant());
 
-    async fn reference_control_path_error(grant: Grant) -> KwpError {
-        let authority = invocation_for("policy-parity", grant);
-        broker(Arc::new(Effects::default()))
-            .fs_read(
-                &authority,
-                FsScope::Workspace,
-                ".kuzushi/v3/config.toml",
-            )
-            .await
-            .unwrap_err()
+        assert_eq!(error, KwpError::denied("fs.control_path"));
     }
 
     fn live_control_path_error(target: &Path, grant: Grant) -> KwpError {
@@ -7262,135 +6043,6 @@ mod tests {
             assert_eq!(record.decision, AuditDecision::Deny);
             assert_eq!(record.detail["errorCode"], json!(expected.code()));
         }
-    }
-
-    #[tokio::test]
-    async fn broker_unknown_or_invalid_provider_outcomes_retain_reservation() {
-        for (label, outcome, succeeds) in [
-            (
-                "provider-error",
-                BrokerRuntimeOutcome::Error(KwpError::Internal("transport failed".to_string())),
-                false,
-            ),
-            (
-                "invalid-cost",
-                BrokerRuntimeOutcome::Cost(Some(f64::NAN)),
-                false,
-            ),
-            ("missing-cost", BrokerRuntimeOutcome::Cost(None), true),
-        ] {
-            let target = tempfile::tempdir().unwrap();
-            let run_id = RunId(format!("broker-{label}"));
-            let invocation =
-                targeted_invocation(label, &run_id, runtime_cost_grant(0.25), target.path());
-            let result = broker_with_runtime(outcome)
-                .runtime_query(&invocation, broker_runtime_request())
-                .await;
-
-            assert_eq!(result.is_ok(), succeeds, "unexpected {label} result");
-            assert_eq!(invocation.computed_run_cost_usd().await, 0.25);
-        }
-    }
-
-    #[tokio::test]
-    async fn broker_exact_cost_commits_actual_and_overrun_is_charged_before_denial() {
-        for (label, limit, actual, expected_error) in [
-            ("exact", 0.25, 0.1, None),
-            ("overrun", 0.25, 0.5, Some(KwpError::RuntimeBudget)),
-        ] {
-            let target = tempfile::tempdir().unwrap();
-            let run_id = RunId(format!("broker-{label}"));
-            let invocation =
-                targeted_invocation(label, &run_id, runtime_cost_grant(limit), target.path());
-            let result = broker_with_runtime(BrokerRuntimeOutcome::Cost(Some(actual)))
-                .runtime_query(&invocation, broker_runtime_request())
-                .await;
-
-            assert_eq!(result.err(), expected_error);
-            assert_eq!(invocation.computed_run_cost_usd().await, actual);
-        }
-    }
-
-    #[tokio::test]
-    async fn broker_invalid_request_fails_before_reservation() {
-        let target = tempfile::tempdir().unwrap();
-        let run_id = RunId("broker-invalid-request".to_string());
-        let invocation = targeted_invocation(
-            "invalid-request",
-            &run_id,
-            runtime_cost_grant(0.25),
-            target.path(),
-        );
-        let broker = broker_with_runtime(BrokerRuntimeOutcome::Cost(Some(0.1)));
-        let mut request = broker_runtime_request();
-        request.max_tokens = 0;
-
-        assert!(matches!(
-            broker.runtime_query(&invocation, request).await,
-            Err(KwpError::QuotaExceeded(_))
-        ));
-        assert_eq!(invocation.computed_run_cost_usd().await, 0.0);
-        broker
-            .runtime_query(&invocation, broker_runtime_request())
-            .await
-            .unwrap();
-    }
-
-    #[tokio::test]
-    async fn broker_runtime_budget_is_atomic_within_a_target_and_isolated_across_targets() {
-        let left = tempfile::tempdir().unwrap();
-        let right = tempfile::tempdir().unwrap();
-        let effects = Arc::new(Effects::default());
-        let broker = broker(effects);
-        let grant = Arc::new(Grant {
-            runtime: Some(RuntimeGrant {
-                max_cost_usd_per_invocation: 0.01,
-                max_cost_usd_per_run: 0.01,
-                models: None,
-            }),
-            ..Grant::default()
-        });
-        let run_id = RunId("shared-runtime-run".to_string());
-        let first = targeted_invocation("first", &run_id, Arc::clone(&grant), left.path());
-        let second = targeted_invocation("second", &run_id, Arc::clone(&grant), left.path());
-        let isolated = targeted_invocation("isolated", &run_id, grant, right.path());
-        let request = RuntimeQueryRequest {
-            messages: json!([]),
-            system_prompt: None,
-            max_tokens: 1,
-            model_preferences: None,
-        };
-
-        broker.runtime_query(&first, request.clone()).await.unwrap();
-        assert_eq!(
-            broker
-                .runtime_query(&second, request.clone())
-                .await
-                .unwrap_err(),
-            KwpError::RuntimeBudget
-        );
-        broker.runtime_query(&isolated, request).await.unwrap();
-    }
-
-    #[tokio::test]
-    async fn broker_runtime_budget_survives_sequential_authority_drop() {
-        let target = tempfile::tempdir().unwrap();
-        let broker = broker(Arc::new(Effects::default()));
-        let grant = runtime_cost_grant(0.01);
-        let run_id = RunId("sequential-broker-run".to_string());
-        let request = broker_runtime_request();
-
-        {
-            let first = targeted_invocation("first", &run_id, Arc::clone(&grant), target.path());
-            broker.runtime_query(&first, request.clone()).await.unwrap();
-        }
-        let second = targeted_invocation("second", &run_id, grant, target.path());
-
-        assert_eq!(
-            broker.runtime_query(&second, request).await.unwrap_err(),
-            KwpError::RuntimeBudget
-        );
-        assert_eq!(second.computed_run_cost_usd().await, 0.01);
     }
 
     #[test]
@@ -7748,15 +6400,6 @@ mod tests {
         )
     }
 
-    fn broker_runtime_request() -> RuntimeQueryRequest {
-        RuntimeQueryRequest {
-            messages: json!([]),
-            system_prompt: None,
-            max_tokens: 1,
-            model_preferences: None,
-        }
-    }
-
     fn assert_worker_cost_output(output: &Value, expected: f64) {
         assert_eq!(output.get("costUsd"), Some(&json!(expected)));
         assert_eq!(output.pointer("/data/costUsd"), Some(&json!(expected)));
@@ -7844,24 +6487,6 @@ mod tests {
         assert!(end.detail.get("runtimeCostUsd").is_none());
     }
 
-    fn targeted_invocation(
-        module: &str,
-        run_id: &RunId,
-        grant: Arc<Grant>,
-        target: &Path,
-    ) -> InvocationAuthority {
-        InvocationAuthority::new_targeted(
-            ModuleId(module.to_string()),
-            Digest(format!("sha256:{module}")),
-            run_id.clone(),
-            InvocationId(format!("inv-{module}")),
-            Arc::new(AtomicU64::new(0)),
-            grant,
-            target,
-        )
-        .unwrap()
-    }
-
     fn mcp_tool(name: &str) -> McpToolDescriptor {
         McpToolDescriptor {
             name: name.to_string(),
@@ -7897,24 +6522,12 @@ mod tests {
         }
     }
 
-    fn worker_bundle() -> WorkerBundle {
-        WorkerBundle {
-            specifier: "package:agentic-fuzz".to_string(),
-            module_id: ModuleId("agentic-fuzz".to_string()),
-            module_root: PathBuf::from("/tmp/module"),
-            entry: "dist/index.js".to_string(),
-            tier: ExecutorTier::Node,
-            digest: Digest("sha256:abc".to_string()),
-            descriptor_hash: "sha256:descriptor".to_string(),
-        }
-    }
-
-    fn approved_entry(bundle: &WorkerBundle) -> LockfileEntry {
+    fn approved_entry() -> LockfileEntry {
         LockfileEntry {
-            module_id: bundle.module_id.clone(),
-            digest: bundle.digest.clone(),
+            module_id: ModuleId("agentic-fuzz".to_string()),
+            digest: Digest("sha256:abc".to_string()),
             version: "1.0.0".to_string(),
-            descriptor_hash: bundle.descriptor_hash.clone(),
+            descriptor_hash: "sha256:descriptor".to_string(),
             grant: Grant::default(),
             signature_chain: Vec::new(),
             revoked: false,
@@ -7927,59 +6540,9 @@ mod tests {
         lockfile
     }
 
-    #[tokio::test]
-    async fn trust_verifier_pins_digest_to_lockfile_entry() {
-        let bundle = worker_bundle();
-        let lockfile = lockfile_with(approved_entry(&bundle));
-        let verifier = LockfileTrustVerifier::new(
-            Arc::new(lockfile),
-            Arc::new(FixedResolver(bundle)),
-            Arc::new(AllowSignatures),
-        );
-
-        let verified = verifier.verify("package:agentic-fuzz").await.unwrap();
-
-        assert_eq!(verified.digest, Digest("sha256:abc".to_string()));
-        assert_eq!(verified.module_id, ModuleId("agentic-fuzz".to_string()));
-        assert_eq!(verified.descriptor_hash, "sha256:descriptor");
-    }
-
-    #[tokio::test]
-    async fn trust_verifier_rejects_revoked_lockfile_entry() {
-        let bundle = worker_bundle();
-        let mut entry = approved_entry(&bundle);
-        entry.revoked = true;
-        let verifier = LockfileTrustVerifier::new(
-            Arc::new(lockfile_with(entry)),
-            Arc::new(FixedResolver(bundle)),
-            Arc::new(AllowSignatures),
-        );
-
-        let error = verifier.verify("package:agentic-fuzz").await.unwrap_err();
-
-        assert_eq!(error, TrustError::Revoked);
-    }
-
-    #[tokio::test]
-    async fn trust_verifier_rejects_descriptor_hash_drift() {
-        let bundle = worker_bundle();
-        let mut entry = approved_entry(&bundle);
-        entry.descriptor_hash = "sha256:old-descriptor".to_string();
-        let verifier = LockfileTrustVerifier::new(
-            Arc::new(lockfile_with(entry)),
-            Arc::new(FixedResolver(bundle)),
-            Arc::new(AllowSignatures),
-        );
-
-        let error = verifier.verify("package:agentic-fuzz").await.unwrap_err();
-
-        assert_eq!(error, TrustError::DescriptorHashMismatch);
-    }
-
     #[test]
     fn lockfile_round_trips_json_and_validates_digest_keys() {
-        let bundle = worker_bundle();
-        let mut lockfile = lockfile_with(approved_entry(&bundle));
+        let mut lockfile = lockfile_with(approved_entry());
         let temp = tempfile::tempdir().unwrap();
         let path = temp.path().join("kuzushi.lock");
 
@@ -7988,7 +6551,7 @@ mod tests {
 
         assert_eq!(read, lockfile);
 
-        lockfile.modules.get_mut(&bundle.digest.0).unwrap().revoked = true;
+        lockfile.modules.get_mut("sha256:abc").unwrap().revoked = true;
         lockfile.write_json(&path).unwrap();
         let replaced = KuzushiLockfile::read_json(&path).unwrap();
         let temp_files = fs::read_dir(temp.path())
@@ -8003,11 +6566,10 @@ mod tests {
 
     #[test]
     fn lockfile_rejects_digest_key_mismatch() {
-        let bundle = worker_bundle();
         let mut lockfile = KuzushiLockfile::default();
         lockfile
             .modules
-            .insert("sha256:wrong".to_string(), approved_entry(&bundle));
+            .insert("sha256:wrong".to_string(), approved_entry());
 
         let error = lockfile
             .write_json(tempfile::NamedTempFile::new().unwrap().path())
@@ -8045,8 +6607,7 @@ mod tests {
 
     #[test]
     fn grant_and_lockfile_use_schema_facing_json_names() {
-        let bundle = worker_bundle();
-        let mut entry = approved_entry(&bundle);
+        let mut entry = approved_entry();
         entry.grant.exec = Some(vec![ExecGrant {
             bin: "tool".to_string(),
             argv_allow: vec!["--version".to_string()],
@@ -8139,8 +6700,7 @@ mod tests {
 
     #[test]
     fn configured_signature_verifier_accepts_trusted_ed25519_chain() {
-        let bundle = worker_bundle();
-        let mut entry = approved_entry(&bundle);
+        let mut entry = approved_entry();
         sign_entry(&mut entry);
         let verifier = ConfiguredSignatureVerifier::new(vec![signature_trust_key()]);
 
@@ -8149,8 +6709,7 @@ mod tests {
 
     #[test]
     fn configured_signature_verifier_rejects_tampered_signature_payload() {
-        let bundle = worker_bundle();
-        let mut entry = approved_entry(&bundle);
+        let mut entry = approved_entry();
         sign_entry(&mut entry);
         entry.descriptor_hash = "sha256:tampered".to_string();
         let verifier = ConfiguredSignatureVerifier::new(vec![signature_trust_key()]);
@@ -8162,8 +6721,7 @@ mod tests {
 
     #[test]
     fn configured_signature_verifier_rejects_grant_widening_after_signing() {
-        let bundle = worker_bundle();
-        let mut entry = approved_entry(&bundle);
+        let mut entry = approved_entry();
         sign_entry(&mut entry);
         entry.grant.artifacts = Some(ArtifactsGrant {
             write: true,
@@ -8178,8 +6736,7 @@ mod tests {
 
     #[test]
     fn configured_signature_verifier_requires_trusted_key() {
-        let bundle = worker_bundle();
-        let mut entry = approved_entry(&bundle);
+        let mut entry = approved_entry();
         sign_entry(&mut entry);
         let verifier = ConfiguredSignatureVerifier::default();
 
@@ -8712,31 +7269,6 @@ mod tests {
         assert_eq!(total_bytes, 3);
     }
 
-    #[tokio::test]
-    async fn fs_write_enforces_byte_quota() {
-        let effects = Arc::new(Effects::default());
-        let broker = broker(effects);
-        let inv = invocation_for(
-            "fs-quota",
-            Grant {
-                fs: vec![FsScopeGrant {
-                    scope: FsScope::Workspace,
-                    mode: FsMode::Rw,
-                    max_bytes: Some(3),
-                    max_files: None,
-                }],
-                ..Grant::default()
-            },
-        );
-
-        let error = broker
-            .fs_write(&inv, FsScope::Workspace, "out.txt", b"toolong".to_vec())
-            .await
-            .unwrap_err();
-
-        assert_eq!(error, KwpError::quota("fs.bytes"));
-    }
-
     #[test]
     fn workspace_fs_broker_rejects_control_paths() {
         assert_eq!(
@@ -9060,64 +7592,35 @@ mod tests {
         assert_eq!(error, KwpError::NoActiveInvocation);
     }
 
-    #[tokio::test]
-    async fn module_without_mcp_grant_cannot_call_mcp() {
-        let effects = Arc::new(Effects::default());
-        let broker = broker(effects.clone());
-        let inv = invocation_for("agentic-fuzz", Grant::default());
+    #[test]
+    fn mcp_grant_allows_only_listed_tools() {
+        let grant = mcp_grant(&["compile"]);
+        let catalog = symcc_catalog();
+        let invocation = InvocationId("inv_binary-hunt".to_string());
+        let mut allowed = mcp_request("binary-hunt", "compile");
+        let mut unlisted = mcp_request("binary-hunt", "export_corpus");
 
-        let error = broker
-            .mcp_call(&inv, mcp_request("agentic-fuzz", "compile"))
-            .await
-            .unwrap_err();
-
-        assert_eq!(error, KwpError::denied("mcp"));
-        assert!(effects.mcp_sessions.lock().await.is_empty());
-        assert_eq!(effects.audit.lock().await[0].decision, AuditDecision::Deny);
-    }
-
-    #[tokio::test]
-    async fn mcp_grant_allows_only_listed_tools() {
-        let effects = Arc::new(Effects::default());
-        let broker = broker(effects.clone());
-        let inv = invocation_for("binary-hunt", mcp_grant(&["compile"]));
-
-        broker
-            .mcp_call(&inv, mcp_request("binary-hunt", "compile"))
-            .await
-            .unwrap();
-        let error = broker
-            .mcp_call(&inv, mcp_request("binary-hunt", "export_corpus"))
-            .await
-            .unwrap_err();
+        authorize_mcp_grant(&grant, &catalog, &invocation, &mut allowed).unwrap();
+        let error = authorize_mcp_grant(&grant, &catalog, &invocation, &mut unlisted).unwrap_err();
 
         assert_eq!(error, KwpError::denied("mcp.tool"));
-        assert_eq!(effects.mcp_sessions.lock().await.len(), 1);
     }
 
-    #[tokio::test]
-    async fn shared_mcp_pool_uses_per_invocation_sessions() {
-        let effects = Arc::new(Effects::default());
-        let broker = broker(effects.clone());
-        let binary = invocation_for("binary-hunt", mcp_grant(&["compile"]));
-        let fuzz = invocation_for("agentic-fuzz", mcp_grant(&["compile"]));
-
-        broker
-            .mcp_call(&binary, mcp_request("binary-hunt", "compile"))
-            .await
-            .unwrap();
-        broker
-            .mcp_call(&fuzz, mcp_request("agentic-fuzz", "compile"))
-            .await
-            .unwrap();
-
-        let sessions = effects.mcp_sessions.lock().await;
-        assert_eq!(sessions.len(), 2);
-        assert_ne!(sessions[0].invocation_id, sessions[1].invocation_id);
+    fn symcc_catalog() -> McpCatalog {
+        let mut catalog = McpCatalog::default();
+        catalog.insert(McpCatalogEntry {
+            alias: "symcc".to_string(),
+            descriptor_hash: "sha256:descriptor".to_string(),
+            tools: BTreeMap::from([
+                ("compile".to_string(), mcp_tool("compile")),
+                ("export_corpus".to_string(), mcp_tool("export_corpus")),
+            ]),
+        });
+        catalog
     }
 
     #[test]
-    fn hanging_mcp_server_is_killed_at_the_stricter_call_deadline() {
+    fn hanging_mcp_server_is_killed_at_the_call_deadline() {
         let temp = tempfile::tempdir().unwrap();
         let script = temp.path().join("hanging-mcp.mjs");
         fs::write(
@@ -9140,14 +7643,13 @@ mod tests {
             run_id: RunId("run-test".to_string()),
             invocation_id: InvocationId("inv-test".to_string()),
         };
-        let timeout = mcp_call_timeout(mount.timeout_ms, Some(100));
+        let timeout = Duration::from_millis(100);
         let started = Instant::now();
 
         let error = McpStdioClient::spawn(&mount, &session, timeout, None)
             .err()
             .unwrap();
 
-        assert_eq!(timeout, Duration::from_millis(100));
         assert_eq!(error, KwpError::Deadline);
         assert!(started.elapsed() < Duration::from_secs(2));
     }
@@ -9179,39 +7681,30 @@ mod tests {
         }
     }
 
-    #[tokio::test]
-    async fn fuzz_run_requires_fuzz_grant_and_allowed_engine() {
-        let effects = Arc::new(Effects::default());
-        let broker = broker(effects.clone());
-        let inv = invocation_for(
-            "agentic-fuzz",
-            Grant {
-                fuzz: Some(FuzzGrant {
-                    engines: vec![FuzzEngine::CargoFuzz],
-                    max_jobs_per_invocation: Some(1),
-                    max_cpu_seconds_per_invocation: Some(30),
-                    max_artifacts_bytes_per_invocation: Some(1024),
-                    network: false,
-                }),
-                artifacts: Some(ArtifactsGrant {
-                    write: true,
-                    max_bytes_per_invocation: Some(1024),
-                }),
-                ..Grant::default()
-            },
-        );
+    #[test]
+    fn fuzz_run_requires_an_allowed_engine() {
+        let grant = Grant {
+            fuzz: Some(FuzzGrant {
+                engines: vec![FuzzEngine::CargoFuzz],
+                max_jobs_per_invocation: Some(1),
+                max_cpu_seconds_per_invocation: Some(30),
+                max_artifacts_bytes_per_invocation: Some(1024),
+                network: false,
+            }),
+            artifacts: Some(ArtifactsGrant {
+                write: true,
+                max_bytes_per_invocation: Some(1024),
+            }),
+            ..Grant::default()
+        };
+        let invocation = InvocationId("inv_agentic-fuzz".to_string());
 
-        broker
-            .fuzz_run(&inv, fuzz_request(FuzzEngine::CargoFuzz))
-            .await
-            .unwrap();
-        let error = broker
-            .fuzz_run(&inv, fuzz_request(FuzzEngine::Libfuzzer))
-            .await
-            .unwrap_err();
+        authorize_fuzz_grant(&grant, &invocation, &fuzz_request(FuzzEngine::CargoFuzz)).unwrap();
+        let error =
+            authorize_fuzz_grant(&grant, &invocation, &fuzz_request(FuzzEngine::Libfuzzer))
+                .unwrap_err();
 
         assert_eq!(error, KwpError::denied("fuzz.engine"));
-        assert_eq!(effects.fuzz_requests.lock().await.len(), 1);
     }
 
     #[test]

@@ -182,8 +182,9 @@ fn unresolved_success_keeps_conservative_charge_after_reopen() {
 
 #[test]
 fn exact_zero_and_sequential_invocations_remain_distinct_from_run_total() {
+    let target = tempfile::tempdir().unwrap();
     let run_id = RunId("ledger-cost-reports".to_string());
-    let ledger = RunCostLedgerLease::acquire_legacy(&run_id);
+    let ledger = RunCostLedgerLease::acquire(target.path(), &run_id).unwrap();
     let zero = InvocationId("zero".to_string());
     let first = InvocationId("first".to_string());
     let second = InvocationId("second".to_string());
@@ -264,20 +265,6 @@ fn canonical_run_cost_does_not_double_count_an_unresolved_reservation() {
 
     let reopened = RunCostLedgerLease::acquire(target.path(), &run_id).unwrap();
     assert_eq!(reopened.run_cost().unwrap(), 1.0);
-}
-
-#[test]
-fn legacy_unqualified_compatibility_ledger_is_explicitly_not_durable() {
-    let run_id = RunId("legacy-only".to_string());
-    {
-        let legacy = RunCostLedgerLease::acquire_legacy(&run_id);
-        commit(&legacy, &InvocationId("first".to_string()), 0.5, 1.0);
-        assert!(memory::registry_contains(&run_id));
-    }
-    assert!(!memory::registry_contains(&run_id));
-
-    let reopened = RunCostLedgerLease::acquire_legacy(&run_id);
-    assert_eq!(reopened.run_cost().unwrap(), 0.0);
 }
 
 #[test]
