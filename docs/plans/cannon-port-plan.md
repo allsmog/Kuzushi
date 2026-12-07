@@ -4,7 +4,7 @@
 > **Decision (2026-07-02):** Direction **A** — port cannon *into* Kuzushi as native
 > Rust, keeping Kuzushi's broad surface. Write the full phased plan before touching code.
 > **Sources:** the three design artifacts (overview / runtime / engagement), five
-> file-grounded code maps of cannon (`~/vibe-code/vuln-scan-cannon-harness`) and Kuzushi,
+> file-grounded code maps of cannon and Kuzushi,
 > plus `PERMUTATION.md` / `BENCHMARK.md`. Every claim below carries a `file:line` anchor
 > so the plan can be executed against the real tree, not the artifacts' prose.
 

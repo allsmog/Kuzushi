@@ -62,10 +62,8 @@ impl<'a> PatchProcessControl<'a> {
 
     pub(crate) fn run_git(self, cwd: &Path, args: &[&str], label: &str) -> Result<Output> {
         self.ensure_active()?;
-        let mut command = Command::new("git");
-        configure_safe_git_command(&mut command);
-        command.args(args).current_dir(cwd).stdin(Stdio::null());
-        configure_minimal_environment(&mut command, cwd);
+        let mut command = minimal_git_command(cwd, args);
+        command.stdin(Stdio::null());
         self.output(&mut command, label)
     }
 
@@ -77,10 +75,7 @@ impl<'a> PatchProcessControl<'a> {
         label: &str,
     ) -> Result<Output> {
         self.ensure_active()?;
-        let mut command = Command::new("git");
-        configure_safe_git_command(&mut command);
-        command.args(args).current_dir(cwd);
-        configure_minimal_environment(&mut command, cwd);
+        let mut command = minimal_git_command(cwd, args);
         crate::bounded_subprocess::output_with_input_and_control(
             &mut command,
             label,
@@ -100,10 +95,7 @@ impl<'a> PatchProcessControl<'a> {
         label: &str,
     ) -> Result<Output> {
         self.ensure_active()?;
-        let mut command = Command::new("git");
-        configure_safe_git_command(&mut command);
-        command.args(args).current_dir(cwd);
-        configure_minimal_environment(&mut command, cwd);
+        let mut command = minimal_git_command(cwd, args);
         crate::bounded_subprocess::output_with_input_to_file_and_control(
             &mut command,
             label,
@@ -577,6 +569,15 @@ fn macos_sandbox_is_usable() -> bool {
     })
 }
 
+fn minimal_git_command(cwd: &Path, args: &[&str]) -> Command {
+    let mut command = Command::new("git");
+    configure_minimal_environment(&mut command, cwd);
+    crate::git_command::apply_safe_git_for_repo(&mut command, cwd);
+    crate::git_command::append_safe_git_args(&mut command, args);
+    command.current_dir(cwd);
+    command
+}
+
 fn configure_minimal_environment(command: &mut Command, cwd: &Path) {
     command.env_clear();
     if let Some(path) = std::env::var_os("PATH") {
@@ -594,15 +595,6 @@ fn configure_minimal_environment(command: &mut Command, cwd: &Path) {
         .env("GIT_OPTIONAL_LOCKS", "0")
         .env("GIT_LFS_SKIP_SMUDGE", "1")
         .env("GIT_TERMINAL_PROMPT", "0");
-}
-
-fn configure_safe_git_command(command: &mut Command) {
-    command.args([
-        "-c",
-        "core.hooksPath=/dev/null",
-        "-c",
-        "core.fsmonitor=false",
-    ]);
 }
 
 fn configure_validation_environment(command: &mut Command, cwd: &Path) -> Result<()> {

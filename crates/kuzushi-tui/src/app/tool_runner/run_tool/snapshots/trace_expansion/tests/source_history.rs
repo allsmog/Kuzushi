@@ -199,7 +199,7 @@ fn prepare_source_history(root: &Path, fingerprint: &str) -> (String, String) {
 }
 
 #[test]
-fn prepare_native_trace_history_fixture() {
+fn trace_history_fixture_resolves_the_current_claim() {
     let owned = tempfile::tempdir().unwrap();
     prepare_source_history(owned.path(), "finding");
     let snapshot = load_trace_snapshot(owned.path(), "finding")
@@ -207,9 +207,13 @@ fn prepare_native_trace_history_fixture() {
         .unwrap();
     assert_eq!(snapshot.steps.len(), 1);
     assert_eq!(snapshot.steps[0].symbol, "CURRENT GREETING CLAIM");
-    let Some(root) = std::env::var_os("KUZUSHI_TRACE_FIXTURE_OUT") else {
-        return;
-    };
+}
+
+#[test]
+#[ignore = "fixture generator: runs only with KUZUSHI_TRACE_FIXTURE_OUT set"]
+fn prepare_native_trace_history_fixture() {
+    let root = std::env::var_os("KUZUSHI_TRACE_FIXTURE_OUT")
+        .expect("KUZUSHI_TRACE_FIXTURE_OUT names the fixture output");
     let root = std::path::PathBuf::from(root);
     let receipt: serde_json::Value =
         serde_json::from_slice(&std::fs::read(root.join(".kuzushi/lesson-fixture.json")).unwrap())

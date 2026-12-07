@@ -362,7 +362,7 @@ function requireExecutableBitRestored(job, name) {
 test("every native-artifact job restores the executable bit before running the CLI", () => {
   const full = workflow("ci-full");
   const consumers = nativeArtifactJobs(full);
-  assert.ok(consumers.length >= 4, "Full CI must still consume the native artifact");
+  assert.ok(consumers.length >= 3, "Full CI must still consume the native artifact");
   for (const [name, job] of consumers) {
     requireExecutableBitRestored(job, name);
     const stripped = structuredClone(job);
@@ -381,4 +381,144 @@ test("every native-artifact job restores the executable bit before running the C
       );
     assert.throws(() => requireExecutableBitRestored(stripped, name));
   }
+});
+
+// GitHub skips a run only when EVERY changed file matches `paths-ignore`, so
+// quick CI may skip a prose-only pull request but never one that touches
+// executable, packaging, or workflow content. A `paths:` allow-list would
+// invert the default from run to skip and is refused outright.
+const quickCiUnskippablePaths = [
+  ".github/**",
+  "scripts/**",
+  "crates/**",
+  "Cargo.lock",
+  "pnpm-lock.yaml",
+  "package.json",
+];
+
+function requireQuickCiPathFilter(document) {
+  const pullRequest = document.on.pull_request;
+  assert.equal(pullRequest.paths, undefined, "quick CI must not use a paths allow-list");
+  const ignored = pullRequest["paths-ignore"] ?? [];
+  for (const path of quickCiUnskippablePaths) {
+    assert.ok(!ignored.includes(path), `quick CI must not ignore ${path}`);
+  }
+}
+
+test("quick CI path filter never skips executable or workflow changes", () => {
+  const ci = workflow("ci");
+  requireQuickCiPathFilter(ci);
+  const allowList = structuredClone(ci);
+  allowList.on.pull_request.paths = ["crates/**"];
+  assert.throws(() => requireQuickCiPathFilter(allowList));
+  const skipsScripts = structuredClone(ci);
+  skipsScripts.on.pull_request["paths-ignore"].push("scripts/**");
+  assert.throws(() => requireQuickCiPathFilter(skipsScripts));
+});
+
+function requireQuickAndFullCiSplit(quick, full) {
+  assert.equal(quick.on.schedule, undefined, "quick CI must not run on a schedule");
+  assert.equal(full.on.pull_request, undefined, "full CI must not run per pull request");
+  assert.equal(full.on.push, undefined, "full CI must not run per push");
+  const fullOnlyJobs = Object.keys(full.jobs).filter((job) => job !== "quality-gauntlet");
+  for (const job of fullOnlyJobs) {
+    assert.ok(!Object.hasOwn(quick.jobs, job), `quick CI must not run full-CI job ${job}`);
+  }
+}
+
+test("heavy jobs stay in full CI and never run per pull request", () => {
+  const ci = workflow("ci");
+  const full = workflow("ci-full");
+  requireQuickAndFullCiSplit(ci, full);
+  const scheduledQuick = structuredClone(ci);
+  scheduledQuick.on.schedule = [{ cron: "0 0 * * *" }];
+  assert.throws(() => requireQuickAndFullCiSplit(scheduledQuick, full));
+  const heavyQuick = structuredClone(ci);
+  heavyQuick.jobs.coverage = full.jobs.coverage;
+  assert.throws(() => requireQuickAndFullCiSplit(heavyQuick, full));
+  const pullRequestFull = structuredClone(full);
+  pullRequestFull.on.pull_request = {};
+  assert.throws(() => requireQuickAndFullCiSplit(ci, pullRequestFull));
+});
+
+function rustSetupSteps(document) {
+  return Object.values(document.jobs ?? {}).flatMap((job) =>
+    (job.steps ?? []).filter((step) => step.uses?.startsWith("moonrepo/setup-rust@")),
+  );
+}
+
+/// rust-toolchain.toml is the single Rust version source; a workflow that
+/// pins its own toolchain silently drifts from local builds and the MSRV.
+function requireWorkspaceRustToolchain(document) {
+  assert.equal(document.env?.RUST_VERSION, undefined, "RUST_VERSION duplicates the toolchain");
+  for (const step of rustSetupSteps(document)) {
+    assert.equal(step.with?.["inherit-toolchain"], true, "setup-rust must inherit the toolchain");
+    assert.equal(step.with?.toolchain, undefined, "setup-rust must not pin a toolchain inline");
+  }
+}
+
+test("every Rust toolchain install inherits rust-toolchain.toml", () => {
+  for (const name of ["ci", "ci-full", "release-candidate"]) {
+    const document = workflow(name);
+    assert.ok(rustSetupSteps(document).length > 0, `${name} installs Rust`);
+    requireWorkspaceRustToolchain(document);
+  }
+  const pinned = structuredClone(workflow("ci"));
+  rustSetupSteps(pinned)[0].with.toolchain = "1.90.0";
+  assert.throws(() => requireWorkspaceRustToolchain(pinned));
+  const duplicated = structuredClone(workflow("ci"));
+  duplicated.env = { RUST_VERSION: "1.90.0" };
+  assert.throws(() => requireWorkspaceRustToolchain(duplicated));
+});
+
+function nodeSetupSteps(document) {
+  return Object.values(document.jobs ?? {}).flatMap((job) =>
+    (job.steps ?? []).filter(
+      (step) =>
+        step.uses === "./.github/actions/setup-node-pnpm" ||
+        step.uses?.startsWith("actions/setup-node@"),
+    ),
+  );
+}
+
+/// `.nvmrc` is the single Node version source for release workflows; pinning
+/// Node 22 inline silently splits release assembly/smoke from repository CI.
+function requireWorkspaceNodeVersion(document) {
+  for (const step of nodeSetupSteps(document)) {
+    assert.equal(step.with?.["node-version"], undefined, "workflow must not pin node-version");
+    if (step.uses.startsWith("actions/setup-node@")) {
+      assert.equal(
+        step.with?.["node-version-file"],
+        ".nvmrc",
+        "actions/setup-node must read .nvmrc",
+      );
+    }
+  }
+}
+
+test("release and reference workflows inherit .nvmrc while verify-pack keeps the Node 22 floor", () => {
+  for (const name of [
+    "release",
+    "release-candidate",
+    "published-release-smoke",
+    "kuzushi-reference",
+  ]) {
+    const document = workflow(name);
+    assert.ok(nodeSetupSteps(document).length > 0, `${name} installs Node`);
+    requireWorkspaceNodeVersion(document);
+  }
+
+  const pinned = structuredClone(workflow("release-candidate"));
+  nodeSetupSteps(pinned)[0].with = { "node-version": "22" };
+  assert.throws(() => requireWorkspaceNodeVersion(pinned));
+
+  const missingFile = structuredClone(workflow("published-release-smoke"));
+  delete nodeSetupSteps(missingFile)[0].with["node-version-file"];
+  assert.throws(() => requireWorkspaceNodeVersion(missingFile));
+
+  const fullCi = workflow("ci-full");
+  const verifyPackNode = fullCi.jobs["verify-pack"].steps.find(
+    (step) => step.uses === "./.github/actions/setup-node-pnpm",
+  );
+  assert.equal(verifyPackNode?.with?.["node-version"], "22.11.0");
 });

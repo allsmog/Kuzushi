@@ -109,12 +109,6 @@ pub struct ScanRunComparison {
 }
 
 impl ScanRunComparison {
-    pub fn count_of(&self, class: ScanComparisonClass) -> usize {
-        self.findings
-            .iter()
-            .filter(|finding| finding.class == class)
-            .count()
-    }
 }
 
 /// Compares two recorded runs by durable finding identity.

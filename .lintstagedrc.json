@@ -1,4 +1,0 @@
-{
-  "*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,json,jsonc}": ["biome check --write --no-errors-on-unmatched"],
-  "*.{md,yml,yaml}": ["biome format --write --no-errors-on-unmatched"]
-}

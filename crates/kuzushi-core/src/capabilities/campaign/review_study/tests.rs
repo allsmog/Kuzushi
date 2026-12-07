@@ -436,10 +436,9 @@ fn review_approval_reads_workspace_findings_when_the_optional_handle_is_absent()
 }
 
 #[test]
+#[ignore = "fixture generator: runs only with KUZUSHI_REVIEW_STUDY_FIXTURE_OUT set"]
 fn prepare_native_review_study_fixture() {
-    let Some(root) = std::env::var_os("KUZUSHI_REVIEW_STUDY_FIXTURE_OUT") else {
-        return;
-    };
+    let root = std::env::var_os("KUZUSHI_REVIEW_STUDY_FIXTURE_OUT").expect("KUZUSHI_REVIEW_STUDY_FIXTURE_OUT names the fixture output");
     let root = std::path::PathBuf::from(root);
     assert!(root.is_absolute() && !root.join(".kuzushi/review-study-fixture.json").exists());
     for file in ["app.py", "config.env"] {

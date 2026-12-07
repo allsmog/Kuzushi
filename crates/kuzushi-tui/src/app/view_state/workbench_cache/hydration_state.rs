@@ -220,9 +220,6 @@ impl WorkbenchCache {
             ViewHydrationKey::PathState { path } => {
                 self.cached_path_state(target, path).is_not_requested()
             }
-            ViewHydrationKey::DirectoryListing { path } => self
-                .cached_directory_listing(target, path)
-                .is_not_requested(),
             ViewHydrationKey::PromptOverrideHash { path } => self
                 .cached_prompt_override_hash(target, path)
                 .is_not_requested(),
@@ -675,12 +672,6 @@ impl WorkbenchCache {
                 self.store_path_state(path, state);
             }
             (
-                ViewHydrationKey::DirectoryListing { path },
-                ViewHydrationValue::DirectoryListing(state),
-            ) => {
-                self.store_directory_listing(path, state);
-            }
-            (
                 ViewHydrationKey::PromptOverrideHash { path },
                 ViewHydrationValue::PromptOverrideHash(state),
             ) => self.prompt_overrides.store(path, state),
@@ -710,15 +701,6 @@ impl WorkbenchCache {
             &mut self.path_states,
             path,
             PathStateCache { state },
-            MAX_PATH_CACHE_ENTRIES,
-        );
-    }
-
-    fn store_directory_listing(&mut self, path: PathBuf, state: DirectoryListingState) {
-        insert_bounded(
-            &mut self.directory_listings,
-            path,
-            DirectoryListingCache { state },
             MAX_PATH_CACHE_ENTRIES,
         );
     }
@@ -851,7 +833,6 @@ fn artifact_hydration_group(key: &ViewHydrationKey) -> HydrationGroup {
         | Key::HarnessFile
         | Key::JsonFile { .. }
         | Key::PathState { .. }
-        | Key::DirectoryListing { .. }
         | Key::PromptOverrideHash { .. } => HydrationGroup::Workspace,
         Key::ExecutableOptions { .. }
         | Key::HealthChecks { .. }

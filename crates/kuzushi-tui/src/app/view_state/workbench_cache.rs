@@ -4,10 +4,10 @@ use crate::ui_view_models::{DfdModel, EntryPointBreakdown, RiskByModule, Worklis
 use audit_dataflow::FindingAuditDataflowCache;
 use cache_entries::{
     project_scope_tree_for_target, run_summary_index_from_entries, CompletionValuesCache,
-    DirectoryListingCache, FileCompletionValuesCache, GitMetadataCache, JsonFileCache,
-    LatestRunPointerCache, PathStateCache, ProjectModelDocumentCache, PromptMutationsCache,
-    RunArtifactTextCache, RunProjectionCache, RunSummaryEntriesCache, ScanRecommendationsCache,
-    ScopeTreeCache, SourceFileCache, StrategyQueueCache, TargetBaseCache, TargetProfileCache,
+    FileCompletionValuesCache, GitMetadataCache, JsonFileCache, LatestRunPointerCache,
+    PathStateCache, ProjectModelDocumentCache, PromptMutationsCache, RunArtifactTextCache,
+    RunProjectionCache, RunSummaryEntriesCache, ScanRecommendationsCache, ScopeTreeCache,
+    SourceFileCache, StrategyQueueCache, TargetBaseCache, TargetProfileCache,
 };
 #[cfg(test)]
 use cache_entries::{read_json_file, RunSummaryCache, RunSummaryCacheKey};
@@ -70,8 +70,7 @@ mod study_usage;
 mod tests;
 mod view_model_fragments;
 pub(crate) use cache_entries::{
-    DirectoryListingState, JsonFileState, PathState, ProjectScopeTreeState, PromptMutationsState,
-    StrategyQueueState,
+    JsonFileState, PathState, ProjectScopeTreeState, PromptMutationsState, StrategyQueueState,
 };
 pub(crate) use view_model_fragments::{
     DfdModelCacheKey, EntryPointBreakdownCacheKey, ReviewQueueCacheKey, RiskByModuleCacheKey,
@@ -121,7 +120,6 @@ pub(crate) struct WorkbenchCache {
     json_files: BTreeMap<PathBuf, JsonFileCache>,
     json_file_generation: u64,
     path_states: BTreeMap<PathBuf, PathStateCache>,
-    directory_listings: BTreeMap<PathBuf, DirectoryListingCache>,
     run_projections: BTreeMap<(PathBuf, String), RunProjectionCache>,
     run_result_document: Option<(PathBuf, ViewHydrationKey, RunResultDocumentRead)>,
     run_request_context: Option<(PathBuf, String, crate::app::RunRequestContextRead)>,
@@ -544,7 +542,6 @@ impl WorkbenchCache {
         self.harness_file = None;
         self.json_files.clear();
         self.path_states.clear();
-        self.directory_listings.clear();
         self.file_completion_values = None;
         self.bump_completion_generation();
         self.run_projections.clear();
@@ -718,9 +715,6 @@ impl WorkbenchCache {
     fn invalidate_path_caches(&mut self, path: &Path, state_root: &Path, broad: bool) {
         self.json_files.remove(path);
         self.path_states.remove(path);
-        if let Some(parent) = path.parent() {
-            self.directory_listings.remove(parent);
-        }
         if broad {
             self.invalidate_state_root(state_root);
         }
@@ -807,8 +801,6 @@ impl WorkbenchCache {
         self.json_files
             .retain(|cached, _| !cached.starts_with(state_root));
         self.path_states
-            .retain(|cached, _| !cached.starts_with(state_root));
-        self.directory_listings
             .retain(|cached, _| !cached.starts_with(state_root));
         self.threat_model_store = None;
         self.map_run_context.clear();

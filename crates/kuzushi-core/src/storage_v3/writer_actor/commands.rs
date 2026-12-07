@@ -278,11 +278,6 @@ impl StorageWriterActorHandle {
             .await
     }
 
-    pub async fn try_decision(&self, command: DecisionCommand) -> Result<super::WriteReceipt> {
-        self.try_send(&self.decision_tx, WriterCommand::Decision(command))
-            .await
-    }
-
     pub async fn watcher(&self, command: WatcherCommand) -> Result<super::WriteReceipt> {
         self.send(&self.watcher_tx, WriterCommand::Watcher(command))
             .await
@@ -305,19 +300,6 @@ impl StorageWriterActorHandle {
         tx.send(ActorEnvelope::new(command, reply_tx))
             .await
             .context("storage writer actor is stopped")?;
-        reply_rx
-            .await
-            .context("storage writer actor dropped reply")?
-    }
-
-    async fn try_send(
-        &self,
-        tx: &tokio_mpsc::Sender<ActorEnvelope>,
-        command: WriterCommand,
-    ) -> Result<super::WriteReceipt> {
-        let (reply_tx, reply_rx) = oneshot::channel();
-        tx.try_send(ActorEnvelope::new(command, reply_tx))
-            .context("storage writer actor lane is busy")?;
         reply_rx
             .await
             .context("storage writer actor dropped reply")?

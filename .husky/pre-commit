@@ -1,8 +1,13 @@
 # Kuzushi pre-commit hook
-# Keeps hook fast (<5s target). Only formats/lints staged files.
+# Keeps hook fast (<5s target). Check-only on staged files via Biome.
 # Escape hatches (see docs/devex/05-conventions-assessment.md):
 #   - HUSKY=0 git commit ...       # skip all hooks
 #   - git commit --no-verify ...   # skip hooks for this commit
-#   - SKIP=<task> git commit ...   # skip a specific lint-staged task
 
-pnpm lint-staged
+pnpm exec biome check --staged --no-errors-on-unmatched --error-on-warnings || {
+  echo "" >&2
+  echo "pre-commit: staged files failed Biome check." >&2
+  echo "  Fix with:   pnpm fix" >&2
+  echo "  Bypass:     git commit --no-verify  (or HUSKY=0)" >&2
+  exit 1
+}

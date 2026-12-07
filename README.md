@@ -642,7 +642,8 @@ replay state. New phase attempts write `phase-attempts.v2.jsonl` alongside the
 same workflow-v1 record shape during that format's compatibility window; both
 ledgers preserve the additive `blocked` outcome for policy refusals.
 Pre-cutover artifacts are left unchanged rather than rewritten in place. See
-[RELEASING.md](./RELEASING.md) for the migration plan.
+the [run-lifecycle migration notes](./docs/migrations/runtime-and-run-lifecycle.md#typed-run-lifecycle-cutover-unreleased)
+for the migration plan.
 
 Current implementation boundaries are documented in
 [docs/modules.md](docs/modules.md),
@@ -674,23 +675,8 @@ Useful package scripts:
 | `pnpm quality:architecture` | Gate DDD boundaries, artifact/result-envelope contracts, env discipline, and the dispatch and run-lifecycle boundaries. |
 | `pnpm quality:model-safety` | Gate the no-silent-fallback model/runtime policy. |
 | `pnpm doctor` | Run source-checkout development diagnostics; use `kuzushi doctor` for Rust CLI preflight. |
-| `pnpm check:docs` | Guard port-contract docs, public docs/workflows, stale Rust CLI command examples, and retired TS runtime imports. |
+| `pnpm check:docs` | Guard release-version sync, upstream attribution, public identity, stale Rust CLI command examples, and relative Markdown links. |
 | `pnpm export:source [path]` | Create a clean source tarball from tracked files with local state excluded. |
-
-Design and audit documents for the current UX/data redesign live at the repo
-root:
-
-- [`ACCEPTED_FABLE_RECOMMENDATIONS.md`](./ACCEPTED_FABLE_RECOMMENDATIONS.md)
-  maps generic UX recommendations back to real scanner semantics.
-- [`REAL_IMPLEMENTATION_SPEC.md`](./REAL_IMPLEMENTATION_SPEC.md) is the
-  implementation-ready spec for UX, TUI, CLI, data, state, persistence,
-  reporting, migration, and tests.
-- [`DOMAIN_RISK_REVIEW.md`](./DOMAIN_RISK_REVIEW.md) records wording,
-  confidence/status, report, data-loss, and review-workflow risks.
-- [`GPT_IMPLEMENTATION_BRIEF.md`](./GPT_IMPLEMENTATION_BRIEF.md) captures the
-  implementation priorities, constraints, files to inspect, and required tests.
-- [`REDESIGN_COMPLETION_AUDIT.md`](./REDESIGN_COMPLETION_AUDIT.md) records the
-  commands and evidence used to verify this branch.
 
 ## Node Support Boundary
 
@@ -708,7 +694,9 @@ authoring SDK from this package.
 
 ## Contributing and security
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, tests, and pull requests.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, tests, and pull requests, and
+[docs/README.md](docs/README.md) for an index of every guide, contract, and
+migration note.
 Kuzushi is available under the [MIT license](LICENSE). Follow
 [SECURITY.md](SECURITY.md) to report vulnerabilities privately; do not put
 exploit details in a public issue.

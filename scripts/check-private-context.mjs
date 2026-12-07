@@ -37,7 +37,7 @@ const PRIVATE_SHORT_NAME_CAMEL = new RegExp(
 );
 const SPARK_NAME = new RegExp(`(^|[^A-Za-z0-9])${SPARK_TERM}(?=$|[^A-Za-z0-9])`, "i");
 const PRIVATE_HOME_ACCOUNT = `${["shaya", "un"].join("")}[._-]?${["ne", "jad"].join("")}`;
-const PRIVATE_HOME = new RegExp(`/(?:Users|home)/${PRIVATE_HOME_ACCOUNT}(?:/|$)`, "i");
+const PRIVATE_HOME = new RegExp(`/(?:Users|home)/${PRIVATE_HOME_ACCOUNT}(?![A-Za-z0-9])`, "i");
 const PUBLIC_SPARK_SPAN = new RegExp(
   `(?:apache ${SPARK_TERM}|openai(?: codex)? ${SPARK_TERM}|openai(?: oauth)? gpt-[0-9A-Za-z.-]+ codex ${SPARK_TERM}|${SPARK_TERM}[-_ ]java|${SPARK_TERM}\\.${SPARK_TERM}|jvm\\.${SPARK_TERM}|${SPARK_TERM}_glyphs)`,
   "gi",

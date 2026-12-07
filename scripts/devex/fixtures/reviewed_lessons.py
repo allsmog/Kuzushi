@@ -12,7 +12,7 @@ from rejected_context import execute
 def prepare(root, evidence):
     env = dict(os.environ, KUZUSHI_LESSON_FIXTURE_OUT=str(root))
     result = subprocess.run([os.environ["KUZUSHI_LESSON_TEST_BIN"], "--exact",
-        "app::lessons::tests::fixture::prepare_native_reviewed_lesson_fixture", "--nocapture"],
+        "app::lessons::tests::fixture::prepare_native_reviewed_lesson_fixture", "--ignored", "--nocapture"],
         env=env, capture_output=True, text=True, timeout=30, check=True)
     (evidence / "preparation.log").write_text(result.stdout + result.stderr)
     record_prepared(root, evidence)

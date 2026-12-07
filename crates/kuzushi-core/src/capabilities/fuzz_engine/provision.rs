@@ -9,7 +9,6 @@
 use super::engine_cli::afe_repo_is_valid;
 use anyhow::{Context, Result};
 use std::path::{Path, PathBuf};
-use std::process::Command;
 use std::time::Duration;
 
 pub const DEFAULT_AFE_GIT_URL: &str = "git@github.com:allsmog/agentic-fuzz-engine.git";
@@ -103,7 +102,7 @@ fn clone_pinned_rev(spec: &ProvisionSpec, staging: &Path) -> Result<()> {
 }
 
 fn run_git(spec: &ProvisionSpec, cwd: &Path, args: &[&str]) -> Result<()> {
-    let mut command = Command::new("git");
+    let mut command = crate::git_command::safe_git_command();
     command
         .args(args)
         .current_dir(cwd)
@@ -152,6 +151,7 @@ fn publish(staging: &Path, dest: &Path) -> Result<PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::process::Command;
 
     fn git(cwd: &Path, args: &[&str]) {
         let output = Command::new("git")

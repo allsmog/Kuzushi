@@ -1,6 +1,4 @@
-use crate::{
-    build_provenance, BootSplashCheck, BootSplashCheckState, BootSplashSnapshot, ShellApp,
-};
+use crate::{build_provenance, BootSplashCheck, BootSplashCheckState, ShellApp};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct BootSplashModel {
@@ -11,24 +9,6 @@ pub(crate) struct BootSplashModel {
 }
 
 pub(crate) fn boot_splash_model(app: &ShellApp) -> BootSplashModel {
-    app.boot_splash_snapshot()
-        .cloned()
-        .map(BootSplashModel::from)
-        .unwrap_or_else(|| default_boot_splash_model(app))
-}
-
-impl From<BootSplashSnapshot> for BootSplashModel {
-    fn from(snapshot: BootSplashSnapshot) -> Self {
-        Self {
-            version_line: snapshot.version_line,
-            checks: snapshot.checks,
-            primary_hint: snapshot.primary_hint,
-            secondary_hint: snapshot.secondary_hint,
-        }
-    }
-}
-
-fn default_boot_splash_model(app: &ShellApp) -> BootSplashModel {
     let provenance = build_provenance();
     BootSplashModel {
         version_line: format!(
@@ -99,32 +79,5 @@ fn build_git_cell(git_sha: &str, dirty: bool) -> String {
         format!("{git_sha}+dirty")
     } else {
         git_sha.to_string()
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use kuzushi_core::V2Config;
-
-    #[test]
-    fn boot_splash_model_uses_route_owned_snapshot() {
-        let mut app = ShellApp::new(V2Config::default(), None);
-        app.replace_boot_splash_snapshot_for_test(Some(BootSplashSnapshot {
-            version_line: "v-snapshot".to_string(),
-            checks: vec![BootSplashCheck::new(
-                BootSplashCheckState::Ok,
-                "config",
-                "loaded",
-            )],
-            primary_hint: "primary".to_string(),
-            secondary_hint: "secondary".to_string(),
-        }));
-
-        let model = boot_splash_model(&app);
-
-        assert_eq!(model.version_line, "v-snapshot");
-        assert_eq!(model.primary_hint, "primary");
-        assert_eq!(model.checks.len(), 1);
     }
 }

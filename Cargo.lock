@@ -543,7 +543,7 @@ dependencies = [
  "cpg-frontend",
  "tree-sitter",
  "tree-sitter-cpp",
- "tree-sitter-go 0.25.0",
+ "tree-sitter-go",
  "tree-sitter-java",
  "tree-sitter-javascript",
  "tree-sitter-python",
@@ -2031,17 +2031,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "kuzushi-build-info"
+version = "0.24.0-alpha.14"
+
+[[package]]
 name = "kuzushi-cli"
 version = "0.24.0-alpha.14"
 dependencies = [
  "anyhow",
  "clap",
+ "kuzushi-build-info",
  "kuzushi-core",
  "kuzushi-cpg",
  "kuzushi-mcp-common",
  "kuzushi-mcp-treesitter",
  "kuzushi-openai",
  "kuzushi-tui",
+ "kuzushi-workspace-hack",
  "same-file",
  "serde",
  "serde_json",
@@ -2057,6 +2063,7 @@ version = "0.24.0-alpha.14"
 dependencies = [
  "anyhow",
  "kuzushi-mcp-common",
+ "kuzushi-workspace-hack",
  "serde",
  "serde_json",
  "tempfile",
@@ -2084,6 +2091,7 @@ dependencies = [
  "kuzushi-descriptor",
  "kuzushi-mcp-common",
  "kuzushi-sandbox",
+ "kuzushi-workspace-hack",
  "libc",
  "notify",
  "quick-xml",
@@ -2105,7 +2113,7 @@ dependencies = [
  "tree-sitter",
  "tree-sitter-c",
  "tree-sitter-cpp",
- "tree-sitter-go 0.23.4",
+ "tree-sitter-go",
  "tree-sitter-java",
  "tree-sitter-javascript",
  "tree-sitter-php",
@@ -2129,6 +2137,7 @@ dependencies = [
  "cpg-cli",
  "cpg-core",
  "cpg-incremental",
+ "kuzushi-workspace-hack",
  "regex",
  "tempfile",
 ]
@@ -2137,6 +2146,7 @@ dependencies = [
 name = "kuzushi-descriptor"
 version = "0.24.0-alpha.14"
 dependencies = [
+ "kuzushi-workspace-hack",
  "serde",
  "serde_json",
 ]
@@ -2153,24 +2163,13 @@ dependencies = [
 ]
 
 [[package]]
-name = "kuzushi-fleet"
-version = "0.24.0-alpha.14"
-dependencies = [
- "anyhow",
- "clap",
- "serde",
- "serde_json",
- "tempfile",
- "toml",
-]
-
-[[package]]
 name = "kuzushi-mcp-clang"
 version = "0.24.0-alpha.14"
 dependencies = [
  "anyhow",
  "async-trait",
  "kuzushi-mcp-common",
+ "kuzushi-workspace-hack",
  "libc",
  "serde",
  "serde_json",
@@ -2188,6 +2187,7 @@ dependencies = [
  "blake3",
  "dirs",
  "kuzushi-mcp-common",
+ "kuzushi-workspace-hack",
  "libc",
  "serde_json",
  "tempfile",
@@ -2204,6 +2204,7 @@ dependencies = [
  "dirs",
  "futures",
  "jsonschema",
+ "kuzushi-workspace-hack",
  "libc",
  "percent-encoding",
  "serde",
@@ -2222,6 +2223,7 @@ dependencies = [
  "anyhow",
  "async-trait",
  "kuzushi-mcp-common",
+ "kuzushi-workspace-hack",
  "serde_json",
  "tempfile",
  "tokio",
@@ -2235,7 +2237,7 @@ dependencies = [
  "async-trait",
  "kuzushi-cpg",
  "kuzushi-mcp-common",
- "regex",
+ "kuzushi-workspace-hack",
  "serde_json",
  "tempfile",
  "tokio",
@@ -2248,6 +2250,7 @@ dependencies = [
  "anyhow",
  "async-trait",
  "kuzushi-mcp-common",
+ "kuzushi-workspace-hack",
  "serde_json",
  "tempfile",
  "tokio",
@@ -2260,6 +2263,7 @@ dependencies = [
  "anyhow",
  "async-trait",
  "kuzushi-mcp-common",
+ "kuzushi-workspace-hack",
  "rusqlite",
  "serde_json",
  "tempfile",
@@ -2273,8 +2277,8 @@ dependencies = [
  "anyhow",
  "async-trait",
  "kuzushi-mcp-common",
+ "kuzushi-workspace-hack",
  "serde_json",
- "tempfile",
  "tokio",
 ]
 
@@ -2285,6 +2289,7 @@ dependencies = [
  "anyhow",
  "async-trait",
  "kuzushi-mcp-common",
+ "kuzushi-workspace-hack",
  "libc",
  "serde",
  "serde_json",
@@ -2299,6 +2304,7 @@ dependencies = [
  "anyhow",
  "async-trait",
  "kuzushi-mcp-common",
+ "kuzushi-workspace-hack",
  "serde_json",
  "tempfile",
  "tokio",
@@ -2311,6 +2317,7 @@ dependencies = [
  "anyhow",
  "async-trait",
  "kuzushi-mcp-common",
+ "kuzushi-workspace-hack",
  "serde_json",
  "tempfile",
  "tokio",
@@ -2323,13 +2330,14 @@ dependencies = [
  "anyhow",
  "async-trait",
  "kuzushi-mcp-common",
+ "kuzushi-workspace-hack",
  "serde_json",
  "tempfile",
  "tokio",
  "tree-sitter",
  "tree-sitter-c",
  "tree-sitter-cpp",
- "tree-sitter-go 0.23.4",
+ "tree-sitter-go",
  "tree-sitter-java",
  "tree-sitter-javascript",
  "tree-sitter-php",
@@ -2346,6 +2354,7 @@ dependencies = [
  "anyhow",
  "async-trait",
  "kuzushi-mcp-common",
+ "kuzushi-workspace-hack",
  "serde_json",
  "tempfile",
  "tokio",
@@ -2359,7 +2368,7 @@ dependencies = [
  "async-trait",
  "dirs",
  "kuzushi-core",
- "libc",
+ "kuzushi-workspace-hack",
  "reqwest",
  "serde",
  "serde_json",
@@ -2372,7 +2381,7 @@ name = "kuzushi-sandbox"
 version = "0.24.0-alpha.14"
 dependencies = [
  "kuzushi-mcp-common",
- "libc",
+ "kuzushi-workspace-hack",
  "serde",
  "tempfile",
  "thiserror 2.0.21",
@@ -2388,6 +2397,7 @@ dependencies = [
  "ctor",
  "kuzushi-core",
  "kuzushi-openai",
+ "kuzushi-workspace-hack",
  "libc",
  "pulldown-cmark",
  "ratatui",
@@ -2399,6 +2409,48 @@ dependencies = [
  "unicode-segmentation",
  "unicode-width",
  "uuid",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "kuzushi-workspace-hack"
+version = "0.24.0-alpha.14"
+dependencies = [
+ "aho-corasick",
+ "bitflags 2.13.0",
+ "cranelift-bitset",
+ "crc32fast",
+ "either",
+ "errno",
+ "form_urlencoded",
+ "futures-channel",
+ "futures-core",
+ "futures-sink",
+ "hashbrown 0.16.1",
+ "hashbrown 0.17.0",
+ "idna",
+ "indexmap",
+ "libc",
+ "memchr",
+ "mio",
+ "once_cell",
+ "percent-encoding",
+ "proc-macro2",
+ "pulley-interpreter",
+ "quote",
+ "regex-automata",
+ "regex-syntax",
+ "rustix",
+ "semver",
+ "serde",
+ "serde_core",
+ "serde_json",
+ "smallvec",
+ "syn 2.0.117",
+ "syn 3.0.3",
+ "tokio",
+ "wasmtime-internal-core",
+ "winapi",
  "windows-sys 0.61.2",
 ]
 
@@ -4517,16 +4569,6 @@ name = "tree-sitter-cpp"
 version = "0.23.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "df2196ea9d47b4ab4a31b9297eaa5a5d19a0b121dceb9f118f6790ad0ab94743"
-dependencies = [
- "cc",
- "tree-sitter-language",
-]
-
-[[package]]
-name = "tree-sitter-go"
-version = "0.23.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b13d476345220dbe600147dd444165c5791bf85ef53e28acbedd46112ee18431"
 dependencies = [
  "cc",
  "tree-sitter-language",

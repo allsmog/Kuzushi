@@ -11,12 +11,6 @@ fn actor_discovery_is_experimental_and_cannot_publish_a_scan_checkpoint() {
         Some(crate::modules::ModuleMaturity::Labs)
     );
     assert!(!tool.phase_result);
-    assert!(
-        !registry
-            .resolve_tool("carlini-threat-hunt:run")
-            .unwrap()
-            .phase_result
-    );
     for input in [
         json!({"maxActors":9}),
         json!({"runsPerActor":4}),

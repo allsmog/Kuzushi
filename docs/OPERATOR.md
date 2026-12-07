@@ -973,7 +973,6 @@ repairs model output implicitly. Source limits, accepted `scanScopeRef`, frozen
 dispatch. Shared files remain context only. Malformed findings or citations fail
 without import, and detected source drift withholds historical candidates from
 the ledger. Artifacts use separate run paths. Findings remain unverified.
-See the [bounded deep-discovery audit](assessments/bounded-deep-discovery-2026-10-16.md).
 
 Deep discovery retains full cited source separately from what the model saw.
 `maxSnapshotBytes` defaults to 16 MiB and caps this retention at 512 MiB overall,
@@ -981,4 +980,4 @@ with a 64 MiB per-file safety limit. The model still receives only the frozen
 prefixes shown in Replay. Stored observations bind the authenticated original
 snapshot and bytes. If capture cannot establish that binding or exceeds its
 limit, the result retains unpublished candidates and the paid call, with no
-automatic retry. See the [captured-source assessment](assessments/captured-observation-sources-2026-10-16.md).
+automatic retry.

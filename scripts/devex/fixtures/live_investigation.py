@@ -11,7 +11,7 @@ MODEL = "openai-codex:gpt-6-luna"
 INVESTIGATION = "live-owned-investigation-20261010"
 CONTEXT = "live-owned-map-20261010"
 SCAN = "live-owned-scans-20261010"
-OWNER = Path("/Users/shayaunnejad")
+OWNER = Path.home()
 FIXTURE = Path("/private/tmp/kuzushi-live-owned-investigation-20261010")
 CONTROL = FIXTURE / "control"
 

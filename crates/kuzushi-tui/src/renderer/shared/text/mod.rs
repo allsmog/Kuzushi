@@ -41,11 +41,6 @@ pub(crate) fn join_segments(values: &[String]) -> String {
         .join(theme::STATUS_SEPARATOR)
 }
 
-pub(crate) fn short_sentence(value: &str, max_chars: usize) -> String {
-    let first = value.split('.').next().unwrap_or(value).trim();
-    fit(first, max_chars)
-}
-
 pub(crate) fn fit(value: &str, max_chars: usize) -> String {
     if max_chars == 0 {
         return String::new();

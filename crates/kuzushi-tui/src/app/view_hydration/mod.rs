@@ -308,9 +308,6 @@ pub(crate) enum ViewHydrationKey {
     PathState {
         path: PathBuf,
     },
-    DirectoryListing {
-        path: PathBuf,
-    },
     PromptOverrideHash {
         path: PathBuf,
     },
@@ -378,7 +375,6 @@ pub(crate) enum ViewHydrationValue {
     HarnessFile(Option<String>),
     JsonFile(JsonFileHydration),
     PathState(PathState),
-    DirectoryListing(DirectoryListingState),
     PromptOverrideHash(Result<Option<String>, String>),
     HealthChecks(ViewHealthChecks),
     TargetProfile(TargetProfile),
@@ -760,7 +756,6 @@ impl ShellApp {
         for view in [
             ShellView::Workbench,
             ShellView::Recommend,
-            ShellView::Module,
             ShellView::PromptsEditor,
             ShellView::Threat,
             ShellView::Health,

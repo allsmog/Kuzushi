@@ -1653,7 +1653,7 @@ fn run_carlini_threat_hunt_reaches_langgraph_runtime_bridge_and_persists() {
         .arg("--target")
         .arg(&repo)
         .arg("run")
-        .arg("carlini-threat-hunt:run")
+        .arg("offense-review:threat-hunt")
         .arg("--input")
         .arg(approved_model_input(
             &repo,
@@ -1813,7 +1813,7 @@ fn run_carlini_threat_hunt_without_model_fails_without_silent_fallback() {
         .arg("--target")
         .arg(&repo)
         .arg("run")
-        .arg("carlini-threat-hunt:run")
+        .arg("offense-review:threat-hunt")
         .output()
         .unwrap();
 
@@ -1825,7 +1825,7 @@ fn run_carlini_threat_hunt_without_model_fails_without_silent_fallback() {
     );
     assert_latest_refused_run_bundle(
         &repo,
-        "carlini-threat-hunt:run",
+        "offense-review:threat-hunt",
         "requires an explicit model",
     );
 }

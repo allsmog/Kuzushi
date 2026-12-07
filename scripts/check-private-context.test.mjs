@@ -64,6 +64,7 @@ test("private names, attribution, unknown Spark context, and developer homes fai
     "// Spark Java support\nconst SPARK_CONTROL_PLANE = true;",
     "/Users/" + "shaya" + "unnejad/vibe-code/project",
     "/Users/" + "Shaya" + "un.Ne" + "jad/Desktop/project",
+    'OWNER = Path("/Users/' + "shaya" + 'unnejad")',
     "c" + "dm_cluster",
     "R" + "SCGateway",
     "Rub" + "rikClient",

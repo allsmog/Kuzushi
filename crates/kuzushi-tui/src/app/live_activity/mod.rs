@@ -265,7 +265,6 @@ fn model_backed_tool(tool_name: &str) -> bool {
             | "verify:finding"
             | "patch:finding"
             | "agentic-sast:scan"
-            | "carlini-threat-hunt:run"
             | "offense-review:threat-hunt"
             | "threat-model:build"
             | "vendor-assessment:assess"

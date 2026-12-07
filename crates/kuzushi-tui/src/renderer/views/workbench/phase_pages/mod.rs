@@ -8,11 +8,11 @@ use ratatui::layout::Rect;
 use ratatui::prelude::{Frame, Line, Span};
 use ratatui::widgets::{Paragraph, Widget, Wrap};
 
-mod confirm;
 mod fix;
 mod header;
-mod hunt;
 mod map;
+mod prove;
+mod review;
 mod scan;
 
 pub(in crate::renderer::views) use header::{compact_review_header_lines, phase_header_lines};
@@ -72,11 +72,11 @@ pub(in crate::renderer::views) fn render_phase_cockpit_body(
                 map::render(frame, surface.rect, app, map, &model.header, surface_state)
             }
             PhaseCockpitBody::Scan(scan) => scan::render(frame, surface.rect, scan, surface_state),
-            PhaseCockpitBody::Review(hunt) => {
-                hunt::render(frame, surface.rect, app, hunt, surface_state)
+            PhaseCockpitBody::Review(review) => {
+                review::render(frame, surface.rect, app, review, surface_state)
             }
-            PhaseCockpitBody::Prove(confirm) => {
-                confirm::render(frame, surface.rect, confirm, surface_state)
+            PhaseCockpitBody::Prove(prove) => {
+                prove::render(frame, surface.rect, prove, surface_state)
             }
             PhaseCockpitBody::Fix(fix) => fix::render(frame, surface.rect, fix, surface_state),
         }
@@ -91,8 +91,8 @@ pub(in crate::renderer::views) fn phase_cockpit_plain_lines(
     match &model.body {
         PhaseCockpitBody::Map(map) => map::plain_lines(app, map, &model.header, width),
         PhaseCockpitBody::Scan(scan) => scan::plain_lines(scan, width),
-        PhaseCockpitBody::Review(hunt) => hunt::plain_lines(hunt, width),
-        PhaseCockpitBody::Prove(confirm) => confirm::plain_lines(confirm, width),
+        PhaseCockpitBody::Review(review) => review::plain_lines(review, width),
+        PhaseCockpitBody::Prove(prove) => prove::plain_lines(prove, width),
         PhaseCockpitBody::Fix(fix) => fix::plain_lines(fix, width),
     }
 }

@@ -1,6 +1,6 @@
 use super::super::jsonl::{ensure_jsonl_append_growth, JsonlLimits};
 use super::super::{
-    ensure_jsonl_append_target, ensure_kwp_audit_parent, open_jsonl_append,
+    ensure_jsonl_append_target, ensure_kwp_audit_parent,
     path_exists_without_follow, read_kwp_audit_anchor, write_kwp_audit_anchor, KwpAuditLogRecord,
     KwpError,
 };
@@ -50,7 +50,7 @@ impl OpenAuditLog {
         validate_extension(&records, checkpoint)?;
         ensure_kwp_audit_parent(&paths.log)?;
         ensure_jsonl_append_target(&paths.log, "audit.log")?;
-        let file = open_jsonl_append(&paths.log).map_err(|error| open_error(&paths.log, error))?;
+        let file = crate::append_file::open_append_no_follow(&paths.log).map_err(|error| open_error(&paths.log, error))?;
         let file_state = AuditFileState::for_open_path(&file, &paths.log)?;
         Ok(Self {
             file,

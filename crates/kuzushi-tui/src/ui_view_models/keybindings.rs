@@ -293,7 +293,6 @@ fn view_owns_its_input_contract(app: &ShellApp) -> bool {
             crate::ShellView::FilePicker
                 | crate::ShellView::Setup
                 | crate::ShellView::Report
-                | crate::ShellView::ConfirmDialog
                 | crate::ShellView::QuitConfirm
                 | crate::ShellView::Keymap
                 | crate::ShellView::ThemePicker

@@ -450,9 +450,6 @@ fn read_workspace_file_value(target: &Path, key: &ViewHydrationKey) -> Option<Vi
         ViewHydrationKey::PathState { path } => Some(ViewHydrationValue::PathState(
             inspect_view_path(target, path),
         )),
-        ViewHydrationKey::DirectoryListing { path } => Some(ViewHydrationValue::DirectoryListing(
-            read_directory(target, path),
-        )),
         ViewHydrationKey::PromptOverrideHash { path } => Some(
             ViewHydrationValue::PromptOverrideHash(prompt_override_hash(target, path)),
         ),

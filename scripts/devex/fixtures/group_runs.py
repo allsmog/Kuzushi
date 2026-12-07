@@ -12,7 +12,7 @@ from rejected_context import execute
 def prepare(root, evidence):
     environment = dict(os.environ, KUZUSHI_GROUP_RUN_FIXTURE_OUT=str(root))
     result = subprocess.run([os.environ["KUZUSHI_GROUP_RUN_TEST_BIN"], "--exact",
-        "app::relationships::groups::tests::source_selection::prepare_native_group_run_fixture", "--nocapture"],
+        "app::relationships::groups::tests::source_selection::prepare_native_group_run_fixture", "--ignored", "--nocapture"],
         env=environment, text=True, capture_output=True, timeout=30, check=True)
     (evidence / "preparation.log").write_text(result.stdout + result.stderr)
     receipt = json.loads((root / ".kuzushi/group-run-fixture.json").read_text())

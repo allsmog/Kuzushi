@@ -2,7 +2,6 @@ use self::support::resolve_tool_target;
 use crate::findings::FindingStore;
 use crate::runtime::AgentRuntime;
 use anyhow::{Context, Result};
-pub(in crate::modules) use bounty_module::*;
 pub(in crate::modules) use campaign_module::*;
 pub(in crate::modules) use carlini_threat_hunt_module::*;
 pub(in crate::modules) use classifier_score::run_classifier_score_tool;
@@ -117,7 +116,6 @@ mod verification_mode;
 mod verify;
 mod workspace_tools;
 
-mod bounty_module;
 mod campaign_module;
 mod carlini_threat_hunt_module;
 mod codeql_db_module;

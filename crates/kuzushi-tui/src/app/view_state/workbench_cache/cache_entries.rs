@@ -83,14 +83,6 @@ pub(crate) enum PathState {
     Unreadable,
 }
 
-#[derive(Debug, Clone)]
-pub(crate) enum DirectoryListingState {
-    Ready(Vec<PathBuf>),
-    Missing,
-    NonDirectory,
-    Unreadable,
-}
-
 #[derive(Debug)]
 pub(super) struct RunProjectionCache {
     pub(super) state: Result<kuzushi_core::run_lifecycle::RunProjectionRead, String>,
@@ -220,11 +212,6 @@ pub(super) struct JsonFileCache {
 #[derive(Debug)]
 pub(super) struct PathStateCache {
     pub(super) state: PathState,
-}
-
-#[derive(Debug)]
-pub(super) struct DirectoryListingCache {
-    pub(super) state: DirectoryListingState,
 }
 
 #[derive(Debug)]

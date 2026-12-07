@@ -23,7 +23,6 @@ on:
     paths-ignore:
       - "**/*.md"
       - "docs/**"
-      - "plans/**"
       - "design/**"
   merge_group:
   workflow_dispatch:
@@ -59,7 +58,6 @@ permissions:
   contents: read
 
 env:
-  NODE_VERSION: "26.3.1"
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
   CARGO_INCREMENTAL: "0"
   CARGO_PROFILE_DEV_DEBUG: "0"
@@ -92,7 +90,7 @@ jobs:
       platform-launcher: ${{ steps.platform.outputs.launcher }}
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
     runs-on: ${{ fromJSON(inputs.self_hosted && '["self-hosted","macOS","ARM64","kuzushi-mac"]' || '["ubuntu-latest"]') }}
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -102,16 +100,17 @@ jobs:
         run: |
           sudo rm -rf -- /usr/local/lib/android /usr/local/.ghcup /opt/ghc
           df -h "$GITHUB_WORKSPACE"
-      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
+      - uses: ./.github/actions/setup-node-pnpm
       - uses: moonrepo/setup-rust@abb2d32350334249b178c401e5ec5836e0cd88d3
         with:
           inherit-toolchain: true
           cache: true
-      - run: pnpm install --frozen-lockfile
+      - name: Lint pull request commit messages
+        if: ${{ github.event_name == 'pull_request' }}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: pnpm exec commitlint --from "$BASE_SHA" --to "$HEAD_SHA"
       # The Docker path runs on the default GitHub-hosted ubuntu image, the only
       # runner here with a daemon running. The opt-in self-hosted Mac has none,
       # so it lints with the native binary at the same pinned version.
@@ -131,12 +130,17 @@ jobs:
       - name: Run quick repository contract
         env:
           KUZUSHI_CRAP_RISK_BASE_REF: ${{ inputs.quality_base_ref || github.event.pull_request.base.sha || github.event.before || 'HEAD^' }}
-        run: pnpm verify:quick:summary
+        run: pnpm verify:quick:summary --skip cargo-check
+      # Clippy compiles everything `cargo check --all-targets` does, so the
+      # quick contract skips its own cargo-check step here and the workspace
+      # is type-checked once per run instead of twice.
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
 
-  # Clippy and the Rust test suite. `verify:quick` runs neither, so without
-  # this job a pull request could merge with no `cargo test` run at all. It
-  # runs for every ready PR head, the merge queue, and manual dispatch. A
-  # previous head cannot supply a Rust-test receipt for a later synchronize.
+  # The Rust test suite. `verify:quick` does not run it, so without this job
+  # a pull request could merge with no `cargo test` run at all. It runs for
+  # every ready PR head, the merge queue, and manual dispatch. A previous
+  # head cannot supply a Rust-test receipt for a later synchronize.
   rust-tests:
     name: rust-tests
     needs: quality-gauntlet
@@ -150,18 +154,13 @@ jobs:
         run: |
           sudo rm -rf -- /usr/local/lib/android /usr/local/.ghcup /opt/ghc
           df -h "$GITHUB_WORKSPACE"
-      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      # Rust tests spawn repository Node scripts that import installed packages.
+      - uses: ./.github/actions/setup-node-pnpm
       - uses: moonrepo/setup-rust@abb2d32350334249b178c401e5ec5836e0cd88d3
         with:
           inherit-toolchain: true
           cache: true
       - uses: ./.github/actions/install-patch-validation-sandbox
-      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       # The kuzushi-bdd-tui journeys drive the real shell inside tmux.
       - name: Install tmux
         if: runner.os == 'Linux'
@@ -225,7 +224,7 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         if: ${{ needs.quality-gauntlet.outputs.platform-launcher == 'true' }}
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version-file: .nvmrc
       - name: Native launcher contracts
         if: ${{ needs.quality-gauntlet.outputs.platform-launcher == 'true' }}
         run: node --test scripts/native-runtime-contract.test.mjs scripts/native-launch.test.mjs scripts/stage-native-binary.test.mjs

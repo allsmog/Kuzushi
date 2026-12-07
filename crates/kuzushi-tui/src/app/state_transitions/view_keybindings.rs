@@ -1,7 +1,7 @@
 use super::view_keybinding_groups::{
     activity_keybindings, actor_detail_keybindings, campaign_keybindings, catalog_keybindings,
-    home_keybindings, prompts_editor_keybindings, recommend_keybindings, threat_keybindings,
-    tune_keybindings, workbench_keybindings,
+    prompts_editor_keybindings, recommend_keybindings, threat_keybindings, tune_keybindings,
+    workbench_keybindings,
 };
 use super::view_keybinding_helpers::{
     back_keybinding, bind, bind_char, pause_scan_keybindings, resume_scan_keybindings,
@@ -69,13 +69,11 @@ impl ShellApp {
             ],
             ShellView::Replay => self.replay_view_keybindings(),
             ShellView::Catalog => catalog_keybindings(self.router.catalog().is_expanded()),
-            ShellView::Home => home_keybindings(),
             ShellView::Workbench => workbench_keybindings(self),
             ShellView::Recommend => recommend_keybindings(
                 !crate::ui_view_models::recommendation_components(self).is_empty(),
             ),
             ShellView::Threat => threat_keybindings(),
-            ShellView::ModuleRun => self.module_run_keybindings(),
             ShellView::ActorDetail => actor_detail_keybindings(),
             ShellView::PromptsEditor => prompts_editor_keybindings(),
             ShellView::Tune => tune_keybindings(),
@@ -208,27 +206,6 @@ impl ShellApp {
         )
     }
 
-    pub(super) fn module_run_keybindings(&self) -> Vec<ViewKeybinding> {
-        let mut bindings = [('1', 1), ('2', 2), ('3', 3), ('4', 4)]
-            .into_iter()
-            .map(|(digit, actor)| {
-                bind(
-                    HotkeyTrigger::Char(digit),
-                    "1..4",
-                    "actor",
-                    ViewHotkeyAction::ActorDetail(actor),
-                )
-            })
-            .collect::<Vec<_>>();
-        if self.can_pause_scan_hotkey() {
-            bindings.extend(pause_scan_keybindings());
-        }
-        if self.can_resume_scan_hotkey() {
-            bindings.extend(resume_scan_keybindings());
-        }
-        bindings
-    }
-
     pub(super) fn can_pause_scan_hotkey(&self) -> bool {
         self.scan().is_some_and(|scan| scan.running)
             && self.scan_cancel_token().is_some()
@@ -260,30 +237,6 @@ mod keymap_collision_tests {
             .find(|binding| binding.action == ViewHotkeyAction::CampaignLaunch)
             .unwrap();
         assert_eq!(binding.label, "launch");
-    }
-
-    /// The four actor digits are one-based on screen ("1..4"), so an
-    /// off-by-one here would open the wrong actor for every key.
-    #[test]
-    fn actor_digits_open_the_actor_the_operator_pressed() {
-        let app = ShellApp::new(V2Config::default(), None);
-        let actors = app
-            .module_run_keybindings()
-            .into_iter()
-            .filter_map(|binding| match binding.action {
-                ViewHotkeyAction::ActorDetail(index) => Some((binding.trigger, index)),
-                _ => None,
-            })
-            .collect::<Vec<_>>();
-        assert_eq!(
-            actors,
-            vec![
-                (HotkeyTrigger::Char('1'), 1),
-                (HotkeyTrigger::Char('2'), 2),
-                (HotkeyTrigger::Char('3'), 3),
-                (HotkeyTrigger::Char('4'), 4),
-            ]
-        );
     }
 
     /// Dispatch is first-match over the composed list, so a duplicate trigger
@@ -322,10 +275,8 @@ mod keymap_collision_tests {
     fn every_view_keymap_is_free_of_accidental_collisions() {
         let app = ShellApp::new(V2Config::default(), None);
         let views = [
-            ShellView::Home,
             ShellView::Catalog,
             ShellView::Recommend,
-            ShellView::ModuleRun,
             ShellView::Workbench,
             ShellView::Tune,
             ShellView::Threat,

@@ -9,7 +9,7 @@ One command, deterministic, loud on failure:
 ```sh
 git clone <your-fork>
 cd Kuzushi
-pnpm setup          # verifies pinned Rust + Node 22, then runs pnpm install
+pnpm setup          # verifies pinned Rust + Node >= 22, then runs pnpm install
 pnpm doctor         # re-check the environment at any time (read-only)
 pnpm verify:quick    # Node tests, Rust format/check, architecture, docs, and policy gates
 ```
@@ -25,26 +25,29 @@ Before a release or when reproducing CI end to end, install the pinned
 `cargo-llvm-cov` and `cargo-mutants` versions printed by the commands, then run
 `pnpm verify:ci`. It runs the quick checks plus measured coverage, strict
 Clippy, cargo-deny, full Rust tests, changed-code mutation sampling, native/package
-assembly, and e2e smoke serially. The dedicated Node 22 compatibility lane,
-Linux bubblewrap/AppArmor setup, and artifact transfer are
+assembly, and e2e smoke serially. The Node 22 floor lane (Full CI's
+`verify-pack` job), Linux bubblewrap/AppArmor setup, and artifact transfer are
 matrix/infrastructure checks and remain CI-only; the receipt lists those
 exceptions explicitly.
 
-Pull requests run one fail-fast Linux quality gauntlet when they are opened,
-reopened, or marked ready for review. Pushing more commits does not start more
-runs; use the manual command below when you deliberately need fresh results.
-Merge-queue candidates and pushes to `main` also get one quick pass. The quick
-workflow contains no cross-platform or deep-quality jobs, so ordinary PR events
-cannot instantiate that paid fan-out. The full suite runs weekly, before every
-tagged release, or when deliberately requested for a branch:
+Ready pull requests run the quick workflow when they are opened, reopened,
+marked ready for review, or updated with new commits; drafts allocate no runner.
+It lints the PR's commit messages, runs the fail-fast quality gauntlet
+(`verify:quick` plus Clippy) and then the Rust test suite. macOS and Windows
+runtime suites join only when the change touches platform-sensitive code.
+Merge-queue candidates get the same pass; there is no post-merge run on `main`.
+A pull request that changes only Markdown, `docs/`, or `design/` skips the
+workflow. Coverage, mutation, packaging, and e2e jobs live only in the full
+suite, which runs monthly, before every tagged release, or when deliberately
+requested for a branch:
 
 ```sh
 gh workflow run ci-full.yml --ref <branch>
 ```
 
 Use a full run before merging platform, packaging, release, coverage-policy, or
-mutation-policy changes. For an ordinary PR, run the quick local contract after
-intermediate pushes; marking a draft ready requests the hosted quick gate once.
+mutation-policy changes. For an ordinary PR, iterate as a draft with the quick
+local contract; every push to a ready PR starts a fresh hosted quick run.
 
 Requires Rust 1.96.1 (including rustfmt and Clippy) and Node 22+ to run the
 CLI. Development pins Node 26.3.1, the version CI uses: the KWP dynamic-module
@@ -96,6 +99,29 @@ pnpm test:mutations                 # kill all platform-active mutants for small
 cargo deny check advisories licenses bans sources  # dependency policy used by CI
 pnpm build:native                   # assemble the native npm runtime
 cargo build --workspace --locked    # build the native product and MCP servers
+```
+
+### Workspace `default-members` and `cargo-hakari`
+
+Plain `cargo build` and `cargo test` (without `--workspace` or `-p`) compile
+only `default-members` in `Cargo.toml`, skipping the opt-in `kuzushi-bdd-tui`
+harness and `kuzushi-eval` recall scorer. Pass `-p <crate>` or `--workspace`
+when working on those crates.
+
+Shared third-party dependency features across the product crates are unified by
+`crates/kuzushi-workspace-hack` (configured in `.config/hakari.toml`), so
+switching between `-p <crate>` and `--workspace` builds reuses one compiled
+dependency set instead of rebuilding per-crate feature splits.
+`kuzushi-build-info` is intentionally excluded (zero dependencies so commits
+only rebuild build provenance), and `kuzushi-bdd-tui` / `kuzushi-eval` stay in
+`traversal-excludes` so test-only dependencies do not leak into product builds.
+
+Whenever you add, remove, or change dependencies or workspace crates, refresh
+the workspace-hack crate:
+
+```sh
+cargo hakari generate && cargo hakari manage-deps
+cargo hakari verify
 ```
 
 Benchmark corpus setup:

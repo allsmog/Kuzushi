@@ -611,17 +611,6 @@ impl ShellApp {
         match command {
             ShellCommand::Model(model) => Some(self.reduce_model_command(model)),
             ShellCommand::Full(target) => Some(self.reduce_full_command(target.clone())),
-            ShellCommand::Scan(target) => Some(vec![ShellEffect::OpenGuidedScan(GuidedScanOpen {
-                target: target.clone(),
-            })]),
-            ShellCommand::ScriptedScan(Some(target)) => {
-                Some(self.request_target_activation(TargetActivation {
-                    path: target.clone(),
-                    selected_scope: None,
-                    source: TargetActivationSource::ScriptedScan,
-                }))
-            }
-            ShellCommand::ScriptedScan(None) => Some(self.reduce_scan_start(None, None)),
             ShellCommand::Target(path) => Some(self.reduce_target_command(path.as_deref())),
             ShellCommand::TargetRevision(reference) => {
                 Some(self.reduce_target_revision_command(reference))
@@ -1328,10 +1317,7 @@ impl ShellApp {
             || self.engagement.has_pending_prereq_prompt()
             || !self.engagement.planning_queues_empty()
             || self.should_quit()
-            || matches!(
-                self.shell_view(),
-                ShellView::QuitConfirm | ShellView::ConfirmDialog
-            )
+            || matches!(self.shell_view(), ShellView::QuitConfirm)
     }
 
     pub(crate) fn open_run_diff_view(&mut self, left: String, right: String) {
@@ -1611,7 +1597,7 @@ mod run_focus_steer_tests {
     fn background_restores_the_captured_origin_without_canceling() {
         let mut app = ShellApp::new(V2Config::default(), None);
         let mut session = ActivitySession::new("run-live").with_run_focus_origin(RunFocusOrigin {
-            view: ShellView::Home,
+            view: ShellView::Recommend,
             input_mode: InputMode::Navigate,
             auto_return: true,
         });
@@ -1621,7 +1607,7 @@ mod run_focus_steer_tests {
 
         app.background_handoff();
 
-        assert_eq!(app.shell_view(), ShellView::Home);
+        assert_eq!(app.shell_view(), ShellView::Recommend);
         assert_eq!(app.input_mode(), InputMode::Navigate);
         assert!(app
             .activity()

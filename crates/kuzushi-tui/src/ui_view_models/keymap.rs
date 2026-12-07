@@ -1,38 +1,17 @@
-use super::{cost_model, format_session_cost};
-use crate::{
-    KeymapBindingRow, KeymapFooter, KeymapSection, KeymapSnapshot, KeymapStatus, ShellApp,
-};
+use super::{keybinds, screen_footer, screen_status, ScreenFooter, ScreenStatus};
+use crate::{KeymapBindingRow, KeymapSection, ShellApp};
 use std::collections::BTreeSet;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct KeymapModel {
-    pub(crate) status: KeymapStatus,
+    pub(crate) status: ScreenStatus,
     pub(crate) event_time: String,
     pub(crate) sections: Vec<KeymapSection>,
     pub(crate) note: String,
-    pub(crate) footer: KeymapFooter,
+    pub(crate) footer: ScreenFooter,
 }
 
 pub(crate) fn keymap_model(app: &ShellApp) -> KeymapModel {
-    app.keymap_snapshot()
-        .cloned()
-        .map(KeymapModel::from)
-        .unwrap_or_else(|| default_keymap_model(app))
-}
-
-impl From<KeymapSnapshot> for KeymapModel {
-    fn from(snapshot: KeymapSnapshot) -> Self {
-        Self {
-            status: snapshot.status,
-            event_time: snapshot.event_time,
-            sections: snapshot.sections,
-            note: snapshot.note,
-            footer: snapshot.footer,
-        }
-    }
-}
-
-fn default_keymap_model(app: &ShellApp) -> KeymapModel {
     let note = app
         .ui()
         .keymap_error()
@@ -41,36 +20,12 @@ fn default_keymap_model(app: &ShellApp) -> KeymapModel {
             "the footer and this view are generated from the effective action keymap".to_string()
         });
     KeymapModel {
-        status: default_status(app),
+        status: screen_status(app, "help"),
         event_time: "--:--:--".to_string(),
         sections: default_keymap_sections(app),
         note,
         footer: default_footer(app),
     }
-}
-
-fn default_status(app: &ShellApp) -> KeymapStatus {
-    KeymapStatus {
-        target: app
-            .target()
-            .map(|path| path.display().to_string())
-            .unwrap_or_else(|| "none".to_string()),
-        ctx: "not built".to_string(),
-        model: app
-            .config()
-            .model
-            .clone()
-            .unwrap_or_else(|| "unconfigured".to_string()),
-        module: "help".to_string(),
-        cost: default_cost(app),
-    }
-}
-
-fn default_cost(app: &ShellApp) -> String {
-    cost_model(app)
-        .budget_status
-        .map(|status| status.cells[1].clone())
-        .unwrap_or_else(|| format_session_cost(0.0))
 }
 
 pub(crate) fn default_keymap_sections(app: &ShellApp) -> Vec<KeymapSection> {
@@ -240,16 +195,9 @@ fn section(name: &str, blurb: &str, rows: &[(&str, &str)]) -> KeymapSection {
     )
 }
 
-fn default_footer(app: &ShellApp) -> KeymapFooter {
-    KeymapFooter {
-        stage: "help · keymap".to_string(),
-        findings: app.findings_total_count(),
-        keybinds: vec![
-            ("j/k".to_string(), "row".to_string()),
-            ("Esc/q".to_string(), "close".to_string()),
-        ],
-        prompt_module: "help".to_string(),
-    }
+fn default_footer(app: &ShellApp) -> ScreenFooter {
+    let binds = keybinds(&[("j/k", "row"), ("Esc/q", "close")]);
+    screen_footer(app, "help · keymap", binds, Some("help"))
 }
 
 #[cfg(test)]
@@ -257,18 +205,6 @@ mod tests {
     use super::*;
     use crate::commands::{parse_command, ShellCommand};
     use kuzushi_core::V2Config;
-
-    #[test]
-    fn keymap_model_uses_route_owned_snapshot() {
-        let mut app = ShellApp::new(V2Config::default(), None);
-        app.replace_keymap_snapshot_for_test(Some(snapshot()));
-
-        let model = keymap_model(&app);
-
-        assert_eq!(model.event_time, "12:00:00");
-        assert_eq!(model.sections[0].name, "ROUTE");
-        assert_eq!(model.footer.prompt_module, "keys");
-    }
 
     #[test]
     fn default_keymap_advertised_command_examples_parse() {
@@ -330,30 +266,6 @@ mod tests {
         assert!(!model.note.contains("doesn't do anything"));
     }
 
-    fn snapshot() -> KeymapSnapshot {
-        KeymapSnapshot {
-            status: KeymapStatus {
-                target: "target".to_string(),
-                ctx: "ctx".to_string(),
-                model: "model".to_string(),
-                module: "keys".to_string(),
-                cost: "$0.00".to_string(),
-            },
-            event_time: "12:00:00".to_string(),
-            sections: vec![KeymapSection::new(
-                "ROUTE",
-                "owned",
-                vec![KeymapBindingRow::new("?", "help")],
-            )],
-            note: "note".to_string(),
-            footer: KeymapFooter {
-                stage: "keymap".to_string(),
-                findings: 0,
-                keybinds: Vec::new(),
-                prompt_module: "keys".to_string(),
-            },
-        }
-    }
     #[test]
     fn options_keymap_matches_selection_and_the_open_field_editor() {
         use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};

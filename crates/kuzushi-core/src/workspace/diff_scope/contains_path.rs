@@ -29,11 +29,12 @@ pub fn git_diff_files(target: &Path, since_ref: &str, include_worktree: bool) ->
         "diff_scope: since_ref contains forbidden characters"
     );
 
-    let mut cmd = Command::new("git");
+    let mut cmd = crate::git_command::safe_git_command_for_repo(target);
     // -z prints each name's raw bytes followed by NUL. Without it git quotes
     // any name holding a non-ASCII byte, a quote, a backslash or a control
     // character, and a quoted name names no file on disk.
-    cmd.arg("-C").arg(target).arg("diff").arg("--name-only").arg("-z");
+    cmd.arg("-C").arg(target);
+    crate::git_command::append_safe_git_args(&mut cmd, &["diff", "--name-only", "-z"]);
     if include_worktree {
         cmd.arg(trimmed);
     } else {

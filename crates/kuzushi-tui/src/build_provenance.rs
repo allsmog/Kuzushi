@@ -1,7 +1,11 @@
-//! Runtime access to the compile-time build provenance embedded by
-//! `build.rs`. This is what makes a published npm release binary and a
-//! `pnpm dev` working-tree build visibly different: same version string,
-//! different `(sha · profile)` suffix.
+//! Runtime access to the build provenance the binary entry point installs
+//! from `kuzushi_build_info`. This is what makes a published npm release
+//! binary and a `pnpm dev` working-tree build visibly different: same version
+//! string, different `(sha · profile)` suffix. The shell never reads git
+//! state at compile time, so a new commit does not recompile this crate; a
+//! process that installs nothing reports `unknown` provenance.
+
+use std::sync::OnceLock;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct BuildProvenance {
@@ -11,13 +15,28 @@ pub struct BuildProvenance {
     pub profile: &'static str,
 }
 
+static INSTALLED: OnceLock<BuildProvenance> = OnceLock::new();
+
+const UNINSTALLED: BuildProvenance = BuildProvenance {
+    version: env!("CARGO_PKG_VERSION"),
+    git_sha: "unknown",
+    dirty: false,
+    profile: "unknown",
+};
+
+/// Record the running binary's git sha, dirty flag, and cargo profile. Call
+/// once at startup, before anything renders a version; the first call wins.
+pub fn install_build_provenance(git_sha: &'static str, dirty: bool, profile: &'static str) {
+    let _ = INSTALLED.set(BuildProvenance {
+        git_sha,
+        dirty,
+        profile,
+        ..UNINSTALLED
+    });
+}
+
 pub fn build_provenance() -> BuildProvenance {
-    BuildProvenance {
-        version: env!("CARGO_PKG_VERSION"),
-        git_sha: env!("KUZUSHI_BUILD_GIT_SHA"),
-        dirty: env!("KUZUSHI_BUILD_GIT_DIRTY") == "1",
-        profile: env!("KUZUSHI_BUILD_PROFILE"),
-    }
+    INSTALLED.get().copied().unwrap_or(UNINSTALLED)
 }
 
 /// `/config` summary cell: `0.24.0-alpha.4 · ac5a80f12+dirty · debug`.
@@ -76,10 +95,21 @@ mod tests {
     }
 
     #[test]
-    fn provenance_is_populated_at_compile_time() {
+    fn provenance_is_always_populated() {
         let p = build_provenance();
         assert!(!p.version.is_empty());
         assert!(!p.git_sha.is_empty());
         assert!(!p.profile.is_empty());
+    }
+
+    #[test]
+    fn uninstalled_provenance_is_honestly_unknown() {
+        let expected = BuildProvenance {
+            version: env!("CARGO_PKG_VERSION"),
+            git_sha: "unknown",
+            dirty: false,
+            profile: "unknown",
+        };
+        assert_eq!(UNINSTALLED, expected);
     }
 }

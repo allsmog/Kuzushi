@@ -24,7 +24,6 @@ const AUDITED_ENV_READ_FILES: &[&str] = &[
     // PATH / HOME process integration.
     "app/tool_runner/run_tool/background/preflight.rs", // PATH
     "app/onboarding/task_row.rs", // PATH + KUZUSHI_CODEQL_BIN CLI presence probe
-    "ui_view_models/home_cockpit.rs", // HOME for ~ display
     // Compatibility adapter reads (documented in AGENTS.md).
     "app/shell_lifecycle/construction.rs", // ui.auto_open_viz compat value
     // Test / devex hooks.
@@ -106,10 +105,6 @@ const AUDITED_PANIC_SITES: &[(&str, &str)] = &[
     (
         "ui_view_models/failure_handoff.rs",
         "failures artifact must be in shared canonical spec",
-    ),
-    (
-        "ui_view_models/home_cockpit.rs",
-        "run metadata artifact must be in shared canonical spec",
     ),
     (
         "ui_view_models/run_timeline.rs",

@@ -419,10 +419,7 @@ fn patch_validation_confirm(
 }
 
 fn threat_dependent_tool(tool_name: &str) -> bool {
-    matches!(
-        tool_name,
-        "carlini-threat-hunt:run" | "offense-review:threat-hunt"
-    )
+    tool_name == "offense-review:threat-hunt"
 }
 
 #[derive(Clone)]

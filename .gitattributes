@@ -1,12 +1,5 @@
-# Mark machine-generated trees so GitHub collapses their diffs, excludes
-# them from language stats, and reviewers aren't nagged by noise.
-#
-# See docs/devex/04-codegen-assessment.md and generated/README.md.
-
-generated/**    linguist-generated=true
-generated/**    -diff
-
-# Lockfiles and test snapshots are not interesting to read in PRs.
+# Lockfiles and test snapshots are machine-generated: GitHub collapses their
+# diffs and excludes them from language stats.
 pnpm-lock.yaml  linguist-generated=true
 *.snap          linguist-generated=true
 

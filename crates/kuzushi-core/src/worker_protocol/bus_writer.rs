@@ -2,7 +2,8 @@ use super::jsonl::{
     ensure_jsonl_append_growth, read_bounded_jsonl, serialize_bounded_jsonl,
     verified_jsonl_file_len, MissingFile, BUS_JSONL_LIMITS,
 };
-use super::{ensure_jsonl_append_target, open_jsonl_append, KwpBusEvent, KwpError};
+use super::{ensure_jsonl_append_target, KwpBusEvent, KwpError};
+
 use crate::file_lock::ExclusiveFileLock;
 use std::ffi::OsString;
 use std::fs;
@@ -18,7 +19,7 @@ pub(super) fn append_bounded_bus_event(path: &Path, event: &KwpBusEvent) -> Resu
     let existing = read_bounded_jsonl::<KwpBusEvent>(path, BUS_JSONL_LIMITS, MissingFile::Empty)?;
     ensure_bus_payload_fits(event)?;
     let line = serialize_bounded_jsonl(event, BUS_JSONL_LIMITS)?;
-    let mut file = open_jsonl_append(path).map_err(|error| open_error(path, error))?;
+    let mut file = crate::append_file::open_append_no_follow(path).map_err(|error| open_error(path, error))?;
     let current_bytes = verified_jsonl_file_len(&file, path, BUS_JSONL_LIMITS)?;
     ensure_jsonl_append_growth(current_bytes, existing.len(), line.len(), BUS_JSONL_LIMITS)?;
     append_line(&mut file, &line).map_err(|error| append_error(path, error))?;

@@ -99,10 +99,10 @@ fn measure_ledger(workspace: &WorkspaceTarget) -> serde_json::Value {
 }
 
 #[test]
+#[ignore = "fixture generator: runs only with KUZUSHI_LARGE_REVIEW_MEASURE_ROOT set"]
 fn measure_existing_large_review_fixture() {
-    let Some(path) = std::env::var_os("KUZUSHI_LARGE_REVIEW_MEASURE_ROOT") else {
-        return;
-    };
+    let path = std::env::var_os("KUZUSHI_LARGE_REVIEW_MEASURE_ROOT")
+        .expect("KUZUSHI_LARGE_REVIEW_MEASURE_ROOT names the fixture output");
     let root = std::path::PathBuf::from(path);
     let workspace = WorkspaceTarget::new(&root).unwrap();
     let mut receipt = measure_ledger(&workspace);
@@ -119,10 +119,10 @@ fn measure_existing_large_review_fixture() {
 }
 
 #[test]
+#[ignore = "fixture generator: runs only with KUZUSHI_LARGE_REVIEW_WRITER_ROOT set"]
 fn write_bounded_large_review_fixture_decisions() {
-    let Some(path) = std::env::var_os("KUZUSHI_LARGE_REVIEW_WRITER_ROOT") else {
-        return;
-    };
+    let path = std::env::var_os("KUZUSHI_LARGE_REVIEW_WRITER_ROOT")
+        .expect("KUZUSHI_LARGE_REVIEW_WRITER_ROOT names the fixture output");
     let receipt_path = std::env::var_os("KUZUSHI_LARGE_REVIEW_WRITER_RECEIPT").unwrap();
     let root = std::path::PathBuf::from(path);
     let workspace = WorkspaceTarget::new(&root).unwrap();
@@ -156,10 +156,10 @@ fn write_bounded_large_review_fixture_decisions() {
 }
 
 #[test]
+#[ignore = "fixture generator: runs only with KUZUSHI_LARGE_REVIEW_FIXTURE_OUT set"]
 fn prepare_large_review_measurement_fixture() {
-    let Some(path) = std::env::var_os("KUZUSHI_LARGE_REVIEW_FIXTURE_OUT") else {
-        return;
-    };
+    let path = std::env::var_os("KUZUSHI_LARGE_REVIEW_FIXTURE_OUT")
+        .expect("KUZUSHI_LARGE_REVIEW_FIXTURE_OUT names the fixture output");
     let count = std::env::var("KUZUSHI_LARGE_REVIEW_FIXTURE_COUNT")
         .unwrap()
         .parse::<usize>()

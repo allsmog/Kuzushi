@@ -10,7 +10,6 @@ import {
   toolResultArtifacts,
 } from "./canonical-run-artifacts.mjs";
 import {
-  rustArrayConstantBody,
   rustCanonicalRunArtifactSpecs,
   rustFunctionBody,
   rustStringArrayConstant,
@@ -641,7 +640,6 @@ function tuiFindingsDbLabelFailures(root) {
   return [
     ...workspaceFindingsDbLabelChecks(readFileSync(workspacePath, "utf8")),
     ...emptyStateFindingsDbLabelChecks(readFileSync(emptyStatePath, "utf8")),
-    modulePlaybookFindingsDbLabelFailures(root),
   ].filter(Boolean);
 }
 
@@ -682,22 +680,6 @@ function emptyStateFindingsDbLabelChecks(emptyStateSource) {
       ? "TUI findings empty state must not hardcode .kuzushi/v3/index.sqlite3"
       : null,
   ];
-}
-
-function modulePlaybookFindingsDbLabelFailures(root) {
-  const file = "crates/kuzushi-tui/src/renderer/shared/catalog/module_playbook_lines.rs";
-  const sourcePath = path.join(root, file);
-  if (!existsSync(sourcePath)) return [`TUI module playbook findings DB label: missing ${file}`];
-  const source = readFileSync(sourcePath, "utf8");
-  const productionSource = source.split("#[cfg(test)]")[0];
-  return [
-    source.includes("findings_db_relative_path")
-      ? null
-      : "TUI module playbook findings DB label must use findings_db_relative_path",
-    productionSource.includes(".kuzushi/v3/index.sqlite3")
-      ? "TUI module playbook findings DB label must not hardcode .kuzushi/v3/index.sqlite3"
-      : null,
-  ].filter(Boolean);
 }
 
 function tuiKnowledgeBaseAttachmentStorePathFailures(root) {
@@ -984,24 +966,7 @@ function tuiContextSnapshotRelativePathFailures(root) {
     countOccurrences(productionSource, ".kuzushi/context-snapshot.json") === 0
       ? null
       : "TUI context snapshot production source must not hardcode context snapshot path",
-    ...tuiContextSnapshotRendererLabelFailures(root),
     ...tuiQuickstartContextSnapshotLabelFailures(root),
-  ].filter(Boolean);
-}
-
-function tuiContextSnapshotRendererLabelFailures(root) {
-  const file = "crates/kuzushi-tui/src/renderer/views/module/append_sast_pipeline_progress.rs";
-  const sourcePath = path.join(root, file);
-  if (!existsSync(sourcePath)) return [`TUI context snapshot renderer label: missing ${file}`];
-  const source = readFileSync(sourcePath, "utf8");
-  const productionSource = source.split("#[cfg(test)]")[0];
-  return [
-    source.includes("context_snapshot_relative_path()")
-      ? null
-      : "TUI module context progress must use context_snapshot_relative_path",
-    productionSource.includes(".kuzushi/context-snapshot.json")
-      ? "TUI module context progress must not hardcode .kuzushi/context-snapshot.json"
-      : null,
   ].filter(Boolean);
 }
 
@@ -1190,39 +1155,12 @@ function promptPathHelperDerivationFailures(helper) {
   ];
 }
 
-export function checkHomeCockpitArtifactRail(root) {
-  const file = "crates/kuzushi-tui/src/ui_view_models/home_cockpit.rs";
-  const sourcePath = path.join(root, file);
-  if (!existsSync(sourcePath)) return [`home cockpit artifact rail: missing ${file}`];
-  const source = readFileSync(sourcePath, "utf8");
-  const expected = homeCockpitExpectedArtifacts();
-  const filtered = homeCockpitFilteredArtifacts(source);
-  return [
-    source.includes("canonical_run_artifact_specs")
-      ? null
-      : "home cockpit artifact rail must use canonical_run_artifact_specs",
-    source.includes("filter(home_artifact_belongs_in_rail)")
-      ? null
-      : "home cockpit artifact rail must filter shared canonical specs",
-    source.includes("HomeArtifactSpec::new")
-      ? "home cockpit artifact rail must not duplicate artifact leaves locally"
-      : null,
-    ...missingEntries(expected, filtered, "home cockpit artifact rail missing artifact"),
-    ...missingEntries(filtered, expected, "home cockpit artifact rail has uncontracted artifact"),
-    ...duplicateEntries(filtered).map(
-      (artifact) => `home cockpit artifact rail duplicates artifact ${artifact}`,
-    ),
-    ...homeCockpitRunMetadataFailures(source),
-  ].filter(Boolean);
-}
-
 function promptPathConsumerFailures(root) {
   const consumers = [
     "crates/kuzushi-core/src/run_artifacts/run_reproducibility_metadata.rs",
     "crates/kuzushi-tui/src/app/prompts/tune_action_count/prompt_paths.rs",
     "crates/kuzushi-tui/src/app/prompts/tune_action_count/prompt_list.rs",
     "crates/kuzushi-tui/src/app/prompts/tune_action_count/house_rules.rs",
-    "crates/kuzushi-tui/src/ui_view_models/module_detail.rs",
     "crates/kuzushi-tui/src/ui_view_models/prompt_tuning.rs",
   ];
   return consumers.flatMap((file) => promptPathConsumerFailure(root, file));
@@ -1427,7 +1365,6 @@ export function checkTuiThreatModelArtifactLeaf(root) {
       ? null
       : "TUI threat model missing-input label must use the persistent artifact file name",
     ...tuiThreatRendererPathFailures(root),
-    ...tuiModulePlaybookPathFailures(root),
     ...tuiLiveActivityThreatModelPathFailures(root),
   ].filter(Boolean);
 }
@@ -1495,45 +1432,6 @@ function tuiLiveActivityThreatModelPathFailures(root) {
       ];
     })
     .filter(Boolean);
-}
-
-function tuiModulePlaybookPathFailures(root) {
-  const file = "crates/kuzushi-tui/src/renderer/shared/catalog/module_playbook_lines.rs";
-  const sourcePath = path.join(root, file);
-  if (!existsSync(sourcePath)) return [`TUI module playbook path helpers: missing ${file}`];
-  const source = readFileSync(sourcePath, "utf8");
-  const productionSource = source.split("#[cfg(test)]")[0];
-  return [
-    source.includes("enum PlaybookText") ? null : "TUI module playbook paths must use PlaybookText",
-    source.includes("ContextSnapshotRun") && source.includes("ContextSnapshotPath")
-      ? null
-      : "TUI module playbook context rows must use context snapshot playbook variants",
-    source.includes("ThreatModelPath")
-      ? null
-      : "TUI module playbook threat-model rows must use threat-model playbook variant",
-    source.includes("FindingsDbPath") && source.includes("FindingsDbPathWithSarif")
-      ? null
-      : "TUI module playbook findings rows must use findings DB playbook variants",
-    source.includes("context_snapshot_relative_path()")
-      ? null
-      : "TUI module playbook context rows must use context_snapshot_relative_path",
-    source.includes("findings_db_relative_path()")
-      ? null
-      : "TUI module playbook findings rows must use findings_db_relative_path",
-    source.includes("threat_model_relative_path()")
-      ? null
-      : "TUI module playbook threat-model rows must use threat_model_relative_path",
-    productionSource.includes("context_snapshot_relative_path") &&
-    productionSource.includes("findings_db_relative_path") &&
-    productionSource.includes("threat_model_relative_path")
-      ? null
-      : "TUI module playbook path helpers must import view-model artifact labels",
-    countOccurrences(productionSource, ".kuzushi/context-snapshot.json") === 0 &&
-    countOccurrences(productionSource, ".kuzushi/v3/index.sqlite3") === 0 &&
-    countOccurrences(productionSource, ".kuzushi/threat-model.json") === 0
-      ? null
-      : "TUI module playbook production source must keep persistent artifact labels centralized",
-  ].filter(Boolean);
 }
 
 export function checkTuiRunTimelineArtifactLeaves(root) {
@@ -1880,7 +1778,6 @@ function tuiRunsRootConsumerFailures(root) {
 function tuiLatestRunConsumerFailures(root) {
   const consumers = [
     "crates/kuzushi-tui/src/ui_view_models/recommendation.rs",
-    "crates/kuzushi-tui/src/ui_view_models/home_cockpit.rs",
     "crates/kuzushi-tui/src/ui_view_models/failure_handoff.rs",
   ];
   return consumers.flatMap((file) => tuiLatestRunConsumerFailure(root, file));
@@ -1921,36 +1818,6 @@ function tuiRunsRootConsumerFailure(root, file) {
     source.includes(".kuzushi/v3/runs")
       ? `TUI runs-root consumer must not hardcode .kuzushi/v3/runs: ${file}`
       : null,
-  ].filter(Boolean);
-}
-
-function homeCockpitExpectedArtifacts() {
-  const timelineArtifacts = new Set(["run.json", "events.jsonl", "items.jsonl"]);
-  return requiredRunArtifacts.filter((artifact) => !timelineArtifacts.has(artifact));
-}
-
-function homeCockpitFilteredArtifacts(source) {
-  const body = rustArrayConstantBody(source, "HOME_TIMELINE_ARTIFACTS");
-  if (body === null) return [];
-  const hidden = new Set([...body.matchAll(/"([^"]+)"/g)].map((match) => match[1]));
-  return requiredRunArtifacts.filter((artifact) => !hidden.has(artifact));
-}
-
-function homeCockpitRunMetadataFailures(source) {
-  return [
-    source.includes('canonical_run_artifact_spec("run.json")')
-      ? null
-      : "home cockpit run status must use shared run metadata artifact spec",
-    source.includes("fn run_metadata_artifact_leaf() -> &'static str")
-      ? null
-      : "home cockpit run status must centralize metadata artifact leaf",
-    source.includes("run_artifact_text(app, run, run_metadata_artifact_leaf())") &&
-    source.includes(".cached_run_artifact_text(")
-      ? null
-      : "home cockpit run status must use the hydrated safe-reader cache with the shared metadata leaf",
-    source.includes("malformed_run_metadata_label")
-      ? null
-      : "home cockpit run status must share malformed metadata label",
   ].filter(Boolean);
 }
 

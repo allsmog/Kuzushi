@@ -40,7 +40,7 @@ mod tests {
         let root = tempfile::tempdir().unwrap();
         let mut app = ShellApp::new(kuzushi_core::V2Config::default(), None);
         app.set_target(Some(root.path().into()));
-        app.set_shell_view(ShellView::Module);
+        app.set_shell_view(ShellView::Tools);
         let state = ScopeReviewState::new(root.path().into());
         *app.router.scope_review_mut() = Some(state.clone());
         app.router.report_mut().set_study(Some(ReportStudyRef {

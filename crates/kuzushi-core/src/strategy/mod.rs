@@ -283,12 +283,6 @@ impl StrategyProposal {
         self.failure = None;
         self.updated_at_ms = now_ms();
     }
-
-    pub fn mark_failed(&mut self, failure: impl Into<String>) {
-        self.status = StrategyProposalStatus::Failed;
-        self.failure = Some(failure.into());
-        self.updated_at_ms = now_ms();
-    }
 }
 
 pub fn estimate_strategy_cost(estimated_rounds: u32, cost_per_round_usd: f64, verify: bool) -> f64 {

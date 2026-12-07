@@ -9,6 +9,7 @@ use std::path::Path;
 /// The lock file is opened with `O_NOFOLLOW` on Unix so a repository-controlled
 /// symlink cannot redirect the ownership boundary outside the intended state
 /// directory.
+#[derive(Debug)]
 pub(crate) struct ExclusiveFileLock {
     _file: File,
 }

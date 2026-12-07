@@ -119,10 +119,6 @@ impl FindingStore {
         Ok(())
     }
 
-    pub fn complete_scan_run(&self, id: &str, status: &str, findings_count: usize) -> Result<()> {
-        self.record_run_finished(id, status, findings_count)
-    }
-
     /// The recorded lifecycle status of a run, if the run is known.
     pub(crate) fn run_status(&self, run_id: &str) -> Result<Option<String>> {
         self.conn

@@ -1,6 +1,6 @@
 use super::*;
 use crate::worker_protocol::{
-    kwp_audit_log_integrity, now_unix_ms, open_jsonl_append, read_kwp_audit_log,
+    kwp_audit_log_integrity, now_unix_ms, read_kwp_audit_log,
     serialize_kwp_audit_record, write_kwp_audit_anchor, AuditDecision, Digest, InvocationId,
     KwpAuditLogBody, KwpAuditLogRecord, ModuleId, RunId, KWP_AUDIT_ANCHOR_FILE,
 };
@@ -81,7 +81,7 @@ fn interrupted_append_is_rejected_when_a_new_writer_opens() {
     let lease = fixture.acquire();
     lease.append(body(&fixture.run_id, "first")).unwrap();
     drop(lease);
-    let mut file = open_jsonl_append(&fixture.log_path).unwrap();
+    let mut file = crate::append_file::open_append_no_follow(&fixture.log_path).unwrap();
     writeln!(file, "{{\"partial\":true}}").unwrap();
     file.sync_all().unwrap();
 
@@ -102,7 +102,7 @@ fn valid_looking_unjournaled_tail_is_rejected() {
         Some(records[0].hash.clone()),
     )
     .unwrap();
-    let mut file = open_jsonl_append(&fixture.log_path).unwrap();
+    let mut file = crate::append_file::open_append_no_follow(&fixture.log_path).unwrap();
     append_line(&mut file, &serialize_kwp_audit_record(&record).unwrap()).unwrap();
     file.sync_all().unwrap();
 

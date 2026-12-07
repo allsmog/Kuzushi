@@ -50,15 +50,6 @@ pub struct WorkspaceView {
     pub status: String,
 }
 
-#[derive(Debug, Clone, Default, PartialEq)]
-pub struct ReconSnapshot {
-    pub hosts: Vec<ReconHost>,
-    pub services: Vec<ReconService>,
-    pub notes: Vec<ReconNote>,
-    pub last_tool: Option<String>,
-    pub last_target: Option<String>,
-}
-
 #[derive(Debug, Clone, Default)]
 pub struct PwnView {
     pub target: Option<PathBuf>,
@@ -80,27 +71,13 @@ pub struct AuthLoginView {
     pub store_path: String,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum InterruptionView {
-    BudgetHardStop,
-    BudgetStop,
-    NoBinary,
-    NoModel,
-    NoPlugin,
-    NetworkDown,
-    RateLimited,
-}
-
 // EnumIter (test-only) backs the renderer wiring registry test: every
 // variant must reach a real screen instead of the unwired-view fallback.
 #[cfg_attr(test, derive(strum::EnumIter))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ShellView {
-    Home,
     Catalog,
     Recommend,
-    Module,
-    ModuleRun,
     /// Canonical phase-native cockpit for Map, Scan, Review, Prove, and Fix. The
     /// active page owns a screen composition of semantic surfaces while DFD,
     /// terrain, heatmap, attack tree, replay, chains, and trace open as
@@ -177,9 +154,6 @@ pub enum ShellView {
     /// Exit confirmation surface for dirty/in-flight sessions. See
     /// `design/mockups/quit-confirm.jsx`.
     QuitConfirm,
-    /// Approval/refusal queue for runtime tool gates. See
-    /// `design/mockups/confirm-dialog.jsx`.
-    ConfirmDialog,
     /// Theme and accessibility preview surface. See
     /// `design/mockups/theme-picker.jsx`.
     ThemePicker,
@@ -193,7 +167,6 @@ pub enum ShellView {
     /// `design/mockups/err-no-model.jsx`, `err-no-binary.jsx`,
     /// `err-no-plugin.jsx`, `rate-limited.jsx`, `network-down.jsx`,
     /// `budget-stop.jsx`, and `budget-hard-stop.jsx`.
-    Interruption,
     /// Patch review view — RATIONALE / DIFF / TESTS / GUARDRAIL.
     /// String is the finding alias the patch addresses.
     Patch,
@@ -329,18 +302,6 @@ impl WorkbenchPage {
         }
     }
 
-    #[allow(dead_code)] // Legacy page cycling; guided navigation uses investigation_neighbor.
-    pub fn next(self) -> Self {
-        let index = self.index();
-        Self::ALL[(index + 1) % Self::ALL.len()]
-    }
-
-    #[allow(dead_code)] // Legacy page cycling; guided navigation uses investigation_neighbor.
-    pub fn prev(self) -> Self {
-        let index = self.index();
-        Self::ALL[(index + Self::ALL.len() - 1) % Self::ALL.len()]
-    }
-
     /// The surface focused when the operator lands on this page. Matches the
     /// first row each page's surface-spec builder emits, so the stored focus
     /// and the plan's `primary` fallback agree.
@@ -376,11 +337,6 @@ impl WorkbenchPage {
             Self::Prove => PhaseSurfaceId::ProveReceipt,
             Self::Fix => PhaseSurfaceId::FixDfd,
         }
-    }
-
-    #[allow(dead_code)] // Supports the retained legacy page cycling methods.
-    fn index(self) -> usize {
-        Self::ALL.iter().position(|page| *page == self).unwrap_or(0)
     }
 }
 
@@ -508,13 +464,7 @@ mod workbench_page_tests {
     }
 
     #[test]
-    fn pages_cycle_map_scan_review_prove_fix() {
-        assert_eq!(WorkbenchPage::Map.next(), WorkbenchPage::Scan);
-        assert_eq!(WorkbenchPage::Scan.next(), WorkbenchPage::Review);
-        assert_eq!(WorkbenchPage::Review.next(), WorkbenchPage::Prove);
-        assert_eq!(WorkbenchPage::Prove.next(), WorkbenchPage::Fix);
-        assert_eq!(WorkbenchPage::Fix.next(), WorkbenchPage::Map);
-        assert_eq!(WorkbenchPage::Map.prev(), WorkbenchPage::Fix);
+    fn pages_round_trip_through_workflow_phases() {
         for &phase in WorkflowPhase::ORDER {
             assert_eq!(WorkbenchPage::from_phase(phase).phase(), phase);
         }

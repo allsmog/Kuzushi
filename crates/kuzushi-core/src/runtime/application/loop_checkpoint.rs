@@ -26,15 +26,12 @@ pub(super) struct LoopCheckpointStore {
     runtime_contract_fingerprint: String,
 }
 
+/// Ownership of one resumable loop's checkpoint. The lock explicitly
+/// releases on drop, even if a concurrent process spawn briefly inherited
+/// the descriptor before its close-on-exec boundary.
 #[derive(Debug)]
-pub(super) struct LoopCheckpointLease(fs::File);
-
-impl Drop for LoopCheckpointLease {
-    fn drop(&mut self) {
-        // Explicitly release ownership even if a concurrent process spawn
-        // briefly inherited the descriptor before its close-on-exec boundary.
-        let _ = self.0.unlock();
-    }
+pub(super) struct LoopCheckpointLease {
+    _lock: crate::file_lock::ExclusiveFileLock,
 }
 
 #[derive(serde::Serialize, serde::Deserialize)]
@@ -70,15 +67,9 @@ impl LoopCheckpointStore {
     pub(super) fn acquire_lease(&self) -> Result<LoopCheckpointLease> {
         let parent = self.path.parent().context("checkpoint has no parent")?;
         fs::create_dir_all(parent)?;
-        let file = fs::OpenOptions::new()
-            .read(true)
-            .write(true)
-            .create(true)
-            .truncate(false)
-            .open(self.path.with_extension("lock"))?;
-        file.try_lock()
+        let lock = crate::file_lock::ExclusiveFileLock::try_acquire(&self.path.with_extension("lock"))?
             .context("an identical resumable loop is already running")?;
-        let lease = LoopCheckpointLease(file);
+        let lease = LoopCheckpointLease { _lock: lock };
         self.require_reconciled_checkpoint()?;
         Ok(lease)
     }

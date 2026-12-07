@@ -60,10 +60,10 @@ pub(super) fn prepare(
 }
 
 #[test]
+#[ignore = "fixture generator: runs only with KUZUSHI_LESSON_FIXTURE_OUT set"]
 fn prepare_native_reviewed_lesson_fixture() {
-    let Some(root) = std::env::var_os("KUZUSHI_LESSON_FIXTURE_OUT") else {
-        return;
-    };
+    let root = std::env::var_os("KUZUSHI_LESSON_FIXTURE_OUT")
+        .expect("KUZUSHI_LESSON_FIXTURE_OUT names the fixture output");
     let root = PathBuf::from(root);
     let (workspace, store, base) = prepare(&root);
     let receipt = serde_json::json!({"findingId":store.list_all_findings().unwrap()[0].id,"baseRef":base,"findingsAreSynthetic":true,"providerRequests":0,"sourceExecuted":false});

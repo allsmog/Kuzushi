@@ -1,13 +1,13 @@
 [workspace]
 members = [
   "crates/kuzushi-bdd-tui",
+  "crates/kuzushi-build-info",
   "crates/kuzushi-cli",
   "crates/kuzushi-codeindex",
   "crates/kuzushi-core",
   "crates/kuzushi-cpg",
   "crates/kuzushi-descriptor",
   "crates/kuzushi-eval",
-  "crates/kuzushi-fleet",
   "crates/kuzushi-mcp-clang",
   "crates/kuzushi-mcp-codeql",
   "crates/kuzushi-mcp-common",
@@ -24,6 +24,36 @@ members = [
   "crates/kuzushi-openai",
   "crates/kuzushi-sandbox",
   "crates/kuzushi-tui",
+  "crates/kuzushi-workspace-hack",
+]
+# Plain `cargo build`/`cargo test` (no `--workspace`/`-p`) cover the product
+# crates only. The tmux cucumber harness (kuzushi-bdd-tui) and the recall
+# scorer (kuzushi-eval) are opt-in: build them with `-p` or `--workspace`.
+# Keep this list in step with `members` when adding or removing a crate.
+default-members = [
+  "crates/kuzushi-build-info",
+  "crates/kuzushi-cli",
+  "crates/kuzushi-codeindex",
+  "crates/kuzushi-core",
+  "crates/kuzushi-cpg",
+  "crates/kuzushi-descriptor",
+  "crates/kuzushi-mcp-clang",
+  "crates/kuzushi-mcp-codeql",
+  "crates/kuzushi-mcp-common",
+  "crates/kuzushi-mcp-context",
+  "crates/kuzushi-mcp-cpg",
+  "crates/kuzushi-mcp-entry-points",
+  "crates/kuzushi-mcp-findings",
+  "crates/kuzushi-mcp-gtags",
+  "crates/kuzushi-mcp-revng",
+  "crates/kuzushi-mcp-threat-intel",
+  "crates/kuzushi-mcp-threat-model",
+  "crates/kuzushi-mcp-treesitter",
+  "crates/kuzushi-mcp-x-ray",
+  "crates/kuzushi-openai",
+  "crates/kuzushi-sandbox",
+  "crates/kuzushi-tui",
+  "crates/kuzushi-workspace-hack",
 ]
 resolver = "2"
 exclude = ["third-party/crossterm"]
@@ -123,10 +153,11 @@ anyhow = "1.0"
 # The exact revision is the public v0.1.1 release and keeps source builds and
 # release artifacts reproducible.
 # Pin ritual: bump `rev` + rerun the e2e verification list in docs. NOTE:
-# cpg-lang crates pull tree-sitter grammar
-# crates at different majors than kuzushi-mcp-treesitter's — safe while that
-# crate stays a standalone binary; linking both into one binary would collide on
-# the grammar C symbols (tree_sitter_c etc.).
+# cpg-lang crates link tree-sitter grammar crates into the `kuzushi` binary
+# beside kuzushi-core's. Two versions of one grammar crate would both define
+# its C symbols (tree_sitter_go etc.), so the grammar versions declared below
+# must match the ones the pinned cpg-lang crates resolve; recheck them when
+# bumping `rev` (cargo deny's duplicate-version ban reports a re-split).
 cpg-analysis = { git = "https://github.com/allsmog/oxidized-joern.git", rev = "eb69c9543356f3f1eddcb7fa5ded8ac5fde4d843" }
 cpg-cli = { git = "https://github.com/allsmog/oxidized-joern.git", rev = "eb69c9543356f3f1eddcb7fa5ded8ac5fde4d843" }
 cpg-core = { git = "https://github.com/allsmog/oxidized-joern.git", rev = "eb69c9543356f3f1eddcb7fa5ded8ac5fde4d843" }
@@ -140,6 +171,11 @@ crossterm = "=0.29.0"
 # operator's real ~/.kuzushi state.
 ctor = "1.0"
 dirs = "6.0"
+futures = "0.3"
+# Workspace-hack crate managed by cargo-hakari (.config/hakari.toml). The caret
+# prefix matches the current prerelease line for cargo-hakari while leaving
+# `[workspace.package].version` as the single literal version entry in this file.
+kuzushi-workspace-hack = { version = "^0.24.0-alpha.14", path = "crates/kuzushi-workspace-hack" }
 libc = "0.2"
 rustix = { version = "1.1.4", features = ["fs"] }
 ratatui = { version = "0.30.2", default-features = false, features = ["crossterm_0_29", "layout-cache", "underline-color"] }
@@ -151,14 +187,37 @@ serde = { version = "1.0", features = ["derive"] }
 # read, so a 17-digit cost must parse back to the identical f64.
 serde_json = { version = "1.0", features = ["float_roundtrip", "raw_value"] }
 shlex = "2.0"
+sha2 = "0.11"
 tempfile = "3.14"
 thiserror = "2.0"
 tokio = { version = "1.42", features = ["fs", "io-std", "io-util", "macros", "process", "rt-multi-thread", "signal", "sync", "time"] }
 toml = "1.1"
+# Tree-sitter runtime and grammars, shared by kuzushi-core (syntactic
+# narrowing) and kuzushi-mcp-treesitter. Keep each grammar on the version the
+# pinned cpg-lang crates use (see the cpg-rs note above).
+tree-sitter = "0.26"
+tree-sitter-c = "0.24"
+tree-sitter-cpp = "0.23"
+tree-sitter-go = "0.25"
+tree-sitter-java = "0.23"
+tree-sitter-javascript = "0.25"
+tree-sitter-php = "0.24"
+tree-sitter-python = "0.25"
+tree-sitter-ruby = "0.23"
+tree-sitter-rust = "0.24"
+tree-sitter-typescript = "0.23"
 unicode-width = "0.2"
 unicode-segmentation = "1.13.2"
+url = "2"
 pulldown-cmark = { version = "0.13.4", default-features = false }
+# One declaration for every consumer: core asks for `blocking`, kuzushi-openai
+# for `json`. Requesting the union here keeps `cargo test -p <crate>` and
+# `--workspace` builds on the same feature set, so core is compiled once.
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls-native-roots"] }
+regex = "1.10"
 uuid = { version = "1.11", features = ["v4"] }
+# Windows-only targets add the Win32 feature modules they call.
+windows-sys = "0.61"
 # Floor is the patched 49.x line, not merely a compatible one: the plugin
 # sandbox compiles and runs untrusted guest modules, and 49.0.6 fixes
 # host-process aborts in builds without the `gc` and `threads` features --

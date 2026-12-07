@@ -27,7 +27,7 @@ fn fixture() -> (tempfile::TempDir, ShellApp, ThreatModelRef, ThreatModelRef) {
     let beta = commit(root.path(), "Beta");
     let mut app = ShellApp::new(V2Config::default(), None);
     app.set_target(Some(root.path().to_path_buf()));
-    app.set_shell_view(ShellView::Home);
+    app.set_shell_view(ShellView::Recommend);
     app.hydrate_all_view_data_for_test();
     app.open_context_history();
     app.router.threat_mut().open(ThreatView::Models);
@@ -150,7 +150,7 @@ fn history_navigation_preserves_draft_origin_and_local_scroll() {
     key(&mut app, KeyCode::Esc);
     assert_eq!(app.context_history().unwrap().scroll, scroll);
     key(&mut app, KeyCode::Esc);
-    assert_eq!(app.shell_view(), ShellView::Home);
+    assert_eq!(app.shell_view(), ShellView::Recommend);
     assert_eq!(app.input(), "Preserved operator draft α");
 }
 

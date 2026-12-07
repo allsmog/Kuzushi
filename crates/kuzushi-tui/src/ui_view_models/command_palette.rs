@@ -1,11 +1,11 @@
-use super::{cost_model, format_session_cost};
-use crate::{CommandPaletteFooter, CommandPaletteSnapshot, CommandPaletteStatus, ShellApp};
+use super::{keybinds, screen_footer, screen_status, ScreenFooter, ScreenStatus};
+use crate::ShellApp;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct CommandPaletteModel {
-    pub(crate) status: CommandPaletteStatus,
+    pub(crate) status: ScreenStatus,
     pub(crate) rows: Vec<PaletteRow>,
-    pub(crate) footer: CommandPaletteFooter,
+    pub(crate) footer: ScreenFooter,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -23,33 +23,11 @@ pub(crate) enum PaletteRow {
     Empty(String),
     Guidance(String),
     Blank,
-    Legacy(String),
 }
 
 pub(crate) fn command_palette_model(app: &ShellApp) -> CommandPaletteModel {
-    app.command_palette_snapshot()
-        .cloned()
-        .map(CommandPaletteModel::from)
-        .unwrap_or_else(|| default_command_palette_model(app))
-}
-
-impl From<CommandPaletteSnapshot> for CommandPaletteModel {
-    fn from(snapshot: CommandPaletteSnapshot) -> Self {
-        Self {
-            status: snapshot.status,
-            rows: snapshot
-                .body_rows
-                .into_iter()
-                .map(PaletteRow::Legacy)
-                .collect(),
-            footer: snapshot.footer,
-        }
-    }
-}
-
-fn default_command_palette_model(app: &ShellApp) -> CommandPaletteModel {
     CommandPaletteModel {
-        status: default_status(app),
+        status: screen_status(app, "palette"),
         rows: default_rows(app),
         footer: default_footer(app),
     }
@@ -126,45 +104,14 @@ fn palette_match_count_row(match_count: usize) -> String {
     format!("  matches {match_count}  ·  shown {shown}  ·  commands/tools/modules")
 }
 
-fn default_status(app: &ShellApp) -> CommandPaletteStatus {
-    CommandPaletteStatus {
-        target: app
-            .target()
-            .map(|path| path.display().to_string())
-            .unwrap_or_else(|| "none".to_string()),
-        ctx: "not built".to_string(),
-        model: app
-            .config()
-            .model
-            .clone()
-            .unwrap_or_else(|| "unconfigured".to_string()),
-        module: "palette".to_string(),
-        cost: default_cost(app),
-    }
-}
-
-fn default_cost(app: &ShellApp) -> String {
-    cost_model(app)
-        .budget_status
-        .map(|status| status.cells[1].clone())
-        .unwrap_or_else(|| format_session_cost(0.0))
-}
-
-fn default_footer(app: &ShellApp) -> CommandPaletteFooter {
-    CommandPaletteFooter {
-        stage: format!(
-            "palette · \"{}\" · {} commands",
-            app.router.command_palette().query(),
-            app.palette_entry_count()
-        ),
-        findings: app.findings_total_count(),
-        keybinds: vec![
-            ("↑/↓".to_string(), "match".to_string()),
-            ("enter".to_string(), "load".to_string()),
-            ("Esc".to_string(), "close".to_string()),
-        ],
-        prompt_module: Some("palette".to_string()),
-    }
+fn default_footer(app: &ShellApp) -> ScreenFooter {
+    let stage = format!(
+        "palette · \"{}\" · {} commands",
+        app.router.command_palette().query(),
+        app.palette_entry_count()
+    );
+    let binds = keybinds(&[("↑/↓", "match"), ("enter", "load"), ("Esc", "close")]);
+    screen_footer(app, stage, binds, Some("palette"))
 }
 
 #[cfg(test)]

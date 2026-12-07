@@ -10,7 +10,7 @@ pub(in crate::capabilities::carlini_threat_hunt) fn optional_string(
                 Value::String(text) => {
                     Ok(Some(text.trim().to_string()).filter(|text| !text.is_empty()))
                 }
-                _ => anyhow::bail!("carlini-threat-hunt:run {key} must be a string"),
+                _ => anyhow::bail!("offense-review:threat-hunt {key} must be a string"),
             };
         }
     }

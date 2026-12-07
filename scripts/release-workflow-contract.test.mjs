@@ -13,6 +13,7 @@ import {
   publisherWorkflowFailures,
   releaseCrossBuilds,
   releaseNativeBuildPlatforms,
+  releaseNodeVersionFailures,
   selfHostedMacLabels,
   selfHostedMatrixRunsOn,
 } from "./release-workflow-contract.mjs";
@@ -157,11 +158,50 @@ test("release publisher remains candidate-tagged and main-bound", () => {
   );
 });
 
+test("release and reference workflows inherit .nvmrc instead of pinning Node 22", () => {
+  const reference = workflow("kuzushi-reference.yml");
+  assert.deepEqual(releaseNodeVersionFailures(candidate, "release candidate"), []);
+  assert.deepEqual(releaseNodeVersionFailures(publisher, "release publisher"), []);
+  assert.deepEqual(releaseNodeVersionFailures(publishedSmoke, "published smoke"), []);
+  assert.deepEqual(releaseNodeVersionFailures(reference, "reference workflow"), []);
+
+  const pinnedComposite = candidate.replace(
+    "      - uses: ./.github/actions/setup-node-pnpm\n",
+    '      - uses: ./.github/actions/setup-node-pnpm\n        with:\n          node-version: "22"\n',
+  );
+  assert.match(
+    candidateWorkflowFailures(pinnedComposite).join("\n"),
+    /must inherit \.nvmrc instead of pinning node-version/,
+  );
+
+  const pinnedDirect = publisher.replace("node-version-file: .nvmrc", "node-version: 22");
+  const publisherErrors = publisherWorkflowFailures(pinnedDirect).join("\n");
+  assert.match(publisherErrors, /must inherit \.nvmrc instead of pinning node-version/);
+  assert.match(publisherErrors, /must set node-version-file: \.nvmrc/);
+
+  const pinnedSmoke = publishedSmoke.replace("node-version-file: .nvmrc", "node-version: 22");
+  assert.match(
+    publishedSmokeWorkflowFailures(pinnedSmoke).join("\n"),
+    /must inherit \.nvmrc instead of pinning node-version/,
+  );
+});
+
 test("all repository workflows use immutable external action refs", () => {
   const workflows = readdirSync(new URL("../.github/workflows/", import.meta.url))
     .filter((name) => /\.ya?ml$/.test(name))
     .map((name) => ({ name, source: workflow(name) }));
   assert.deepEqual(callGraphActionPinFailures(workflows), []);
+  const compositeActions = readdirSync(new URL("../.github/actions/", import.meta.url)).map(
+    (name) => ({ name, source: compositeAction(name) }),
+  );
+  assert.ok(compositeActions.length > 0);
+  assert.deepEqual(callGraphActionPinFailures(compositeActions), []);
+  assert.match(
+    callGraphActionPinFailures([
+      { name: "composite", source: "runs: {using: composite, steps: [{uses: owner/action@v1}]}" },
+    ]).join("\n"),
+    /full commit pin/,
+  );
   assert.deepEqual(actionlintImageFailures(fullCi), []);
   const reference = workflow("kuzushi-reference.yml");
   const unpinnedComment = reference.replace(
@@ -194,6 +234,10 @@ test("all repository workflows use immutable external action refs", () => {
     /full commit pin/,
   );
 });
+
+function compositeAction(name) {
+  return readFileSync(new URL(`../.github/actions/${name}/action.yml`, import.meta.url), "utf8");
+}
 
 function workflow(name) {
   return readFileSync(new URL(`../.github/workflows/${name}`, import.meta.url), "utf8");

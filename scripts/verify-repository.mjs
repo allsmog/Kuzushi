@@ -48,13 +48,13 @@ const ciPlan = Object.freeze([
 // receipt carries these so a reader never mistakes a local pass for full
 // matrix coverage.
 const hostMatrixExceptions = Object.freeze([
-  "Node 22 minimum-version compatibility runs in CI's dedicated Node 22 job.",
+  "Node 22 minimum-version compatibility runs in Full CI's verify-pack job.",
   "Linux bubblewrap/AppArmor setup and artifact upload/download run only on GitHub-hosted CI.",
   "Cross-platform compilation (Windows, Linux, the native release matrix) is not exercised by a single-host run.",
 ]);
 
-export function verificationExceptions(mode) {
-  const covered = new Set(verificationPlan(mode).map(({ name }) => name));
+export function verificationExceptions(mode, plan = verificationPlan(mode)) {
+  const covered = new Set(plan.map(({ name }) => name));
   const omitted = ciPlan.map(({ name }) => name).filter((name) => !covered.has(name));
   if (omitted.length === 0) return [...hostMatrixExceptions];
   return [...hostMatrixExceptions, `Mode ${mode} did not run: ${omitted.join(", ")}.`];
@@ -69,6 +69,17 @@ export function verificationPlan(mode) {
   if (mode === "quick") return quickPlan;
   if (mode === "ci") return ciPlan;
   throw new Error("verification mode must be quick or ci");
+}
+
+// CI runs some steps in a dedicated job (for example clippy, a superset of
+// `cargo check`). A skipped step changes the plan digest, so a receipt from a
+// reduced plan never verifies as the full plan.
+export function withoutSkippedSteps(plan, skipped) {
+  const unknown = skipped.filter((name) => !plan.some((item) => item.name === name));
+  if (unknown.length > 0) {
+    throw new Error(`cannot skip unknown verification step: ${unknown.join(", ")}`);
+  }
+  return plan.filter(({ name }) => !skipped.includes(name));
 }
 
 export function validatePnpmPlanScripts(plan, packageScripts) {
@@ -103,26 +114,41 @@ function validatePlans() {
 }
 
 export function parseArguments(args) {
-  let mode;
-  let summary = false;
-  let receipt = null;
+  const parsed = { mode: undefined, summary: false, receipt: null, skip: [] };
   for (let index = 0; index < args.length; index += 1) {
-    const arg = args[index];
-    if (arg === "--summary") {
-      summary = true;
-    } else if (arg === "--receipt") {
-      index += 1;
-      receipt = args[index];
-      if (!receipt) throw new Error("--receipt requires a file path");
-    } else if (arg.startsWith("-")) {
-      throw new Error(`unknown verification option: ${arg}`);
-    } else if (mode) {
-      throw new Error(`unexpected verification argument: ${arg}`);
-    } else {
-      mode = arg;
-    }
+    index = applyArgument(parsed, args, index);
   }
-  return { mode: mode ?? "quick", summary, receipt };
+  return { ...parsed, mode: parsed.mode ?? "quick" };
+}
+
+function applyArgument(parsed, args, index) {
+  const arg = args[index];
+  if (arg === "--summary") {
+    parsed.summary = true;
+    return index;
+  }
+  if (arg === "--receipt") {
+    parsed.receipt = requiredValue(args, index, "--receipt requires a file path");
+    return index + 1;
+  }
+  if (arg === "--skip") {
+    parsed.skip.push(requiredValue(args, index, "--skip requires a step name"));
+    return index + 1;
+  }
+  applyPositional(parsed, arg);
+  return index;
+}
+
+function requiredValue(args, index, message) {
+  const value = args[index + 1];
+  if (!value) throw new Error(message);
+  return value;
+}
+
+function applyPositional(parsed, arg) {
+  if (arg.startsWith("-")) throw new Error(`unknown verification option: ${arg}`);
+  if (parsed.mode) throw new Error(`unexpected verification argument: ${arg}`);
+  parsed.mode = arg;
 }
 
 // Every fact below is captured from a real command. A fact we cannot read is
@@ -214,7 +240,7 @@ function openReceipt(mode, plan) {
     toolchain: toolchainFacts(),
     host: `${process.platform}-${process.arch}`,
     plan: { mode, digest: planDigest(plan) },
-    exceptions: verificationExceptions(mode),
+    exceptions: verificationExceptions(mode, plan),
     steps: [],
     opened,
   };
@@ -240,9 +266,9 @@ async function runPlan(plan, receipt, summary, logDir) {
 }
 
 async function main() {
-  const { mode, summary, receipt: receiptOverride } = parseArguments(process.argv.slice(2));
+  const { mode, summary, receipt: receiptOverride, skip } = parseArguments(process.argv.slice(2));
   validatePlans();
-  const plan = verificationPlan(mode);
+  const plan = withoutSkippedSteps(verificationPlan(mode), skip);
   const receiptPath = receiptOverride ?? defaultReceiptPath();
   const opened = openReceipt(mode, plan);
   const logDir = path.join(path.dirname(receiptPath), "kuzushi-verify-logs", randomUUID());

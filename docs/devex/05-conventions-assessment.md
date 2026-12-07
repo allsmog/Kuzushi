@@ -25,7 +25,7 @@ The overarching principle: **fast hooks, clear escape hatches, no debate about t
 | `.commitlintrc*` / `commitlint.config.*` | Absent | Commit format only enforced by convention. |
 | `.github/CODEOWNERS` | Absent | No routing for reviews. |
 | `.gitmessage` | Absent | No local template. |
-| `lint-staged` / `husky` in `package.json` | Absent | No formatting on commit. |
+| Pre-commit hooks (`husky`) in `package.json` | Absent | No formatting or lint checks on commit. |
 
 Recent commits show a **loose conventional pattern**: `feat:`, `fix:`, `chore:`, `perf:`, `merge:`. Pattern is consistent enough to codify, but not enforced — so drift is inevitable without automation.
 
@@ -33,14 +33,13 @@ Recent commits show a **loose conventional pattern**: `feat:`, `fix:`, `chore:`,
 
 | Artifact | Status | Purpose |
 | --- | --- | --- |
-| `.husky/pre-commit` | Added | Runs `pnpm lint-staged` on staged files. Fast (<5s expected). |
+| `.husky/pre-commit` | Added | Runs check-only `pnpm exec biome check --staged --no-errors-on-unmatched --error-on-warnings` on staged files. Fast (<5s expected). |
 | `.husky/commit-msg` | Added | Runs `pnpm commitlint --edit "$1"` to enforce conventional commits. |
 | `commitlint.config.js` | Added | Extends `@commitlint/config-conventional`; custom type enum reflecting repo usage. |
-| `.lintstagedrc.json` | Added | Declarative, tool-agnostic. Defensive: no-ops when Biome missing. |
 | `.github/PULL_REQUEST_TEMPLATE.md` | Expanded | Summary / Changes / Test plan / Risks + rollback / Screenshots (conditional) / Checklist. |
 | `.github/CODEOWNERS` | Added | `@allsmog` default; sensitive paths (`.github/workflows/`, `src/agent-runtime/`) explicitly owned. |
 | `.gitmessage` | Added | Local template with type + scope + why/what sections. Activated via `git config commit.template .gitmessage`. |
-| `package.json` | Updated | `prepare: "husky"` script + devDependencies for `husky`, `lint-staged`, `@commitlint/cli`, `@commitlint/config-conventional`. |
+| `package.json` | Updated | `prepare: "husky"` script + devDependencies for `husky`, `@commitlint/cli`, `@commitlint/config-conventional`. |
 | `CLAUDE.md` | Addended | Short section on commit/hook conventions so agents follow them. |
 
 ## 3. Decisions & Rationale
@@ -48,7 +47,7 @@ Recent commits show a **loose conventional pattern**: `feat:`, `fix:`, `chore:`,
 ### 3.1 Hook selection — pre-commit + commit-msg only
 
 **Included:**
-- `pre-commit` → `pnpm lint-staged` (format + check only staged files).
+- `pre-commit` → `pnpm exec biome check --staged --no-errors-on-unmatched --error-on-warnings` (check-only on staged files; prints `pnpm fix` hint on failure).
 - `commit-msg` → `pnpm commitlint --edit "$1"` (validate conventional commit format).
 
 **Explicitly excluded:**
@@ -56,7 +55,7 @@ Recent commits show a **loose conventional pattern**: `feat:`, `fix:`, `chore:`,
 - No `prepare-commit-msg`. Offering the `.gitmessage` template via `git config commit.template` is enough; auto-rewriting commit messages is confusing.
 - No `post-commit`. These are almost always dev-machine specific.
 
-**Speed target:** pre-commit must stay under 5 seconds on an average laptop for a normal-sized change. `lint-staged` keeps scope minimal by design. We will audit this quarterly.
+**Speed target:** pre-commit must stay under 5 seconds on an average laptop for a normal-sized change. Biome's `--staged` flag keeps scope minimal by design. We will audit this quarterly.
 
 ### 3.2 Commitlint type enum
 
@@ -72,23 +71,25 @@ Max header length: **100 chars** (up from conventional-commits default of 72). R
 
 Body/footer rules: kept at defaults (blank line before body, footer for `Co-Authored-By:` etc. — already widely used).
 
-### 3.3 `lint-staged` configuration
+### 3.3 Biome `--staged` pre-commit check
 
-```json
-{
-  "*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,json,jsonc}": ["biome check --write --no-errors-on-unmatched"],
-  "*.{md,yml,yaml}": ["biome format --write --no-errors-on-unmatched"]
+```sh
+pnpm exec biome check --staged --no-errors-on-unmatched --error-on-warnings || {
+  echo "" >&2
+  echo "pre-commit: staged files failed Biome check." >&2
+  echo "  Fix with:   pnpm fix" >&2
+  echo "  Bypass:     git commit --no-verify  (or HUSKY=0)" >&2
+  exit 1
 }
 ```
 
-The first glob must keep listing every extension the CI Biome gate (`pnpm check`)
-actually checks, or unformatted code reaches `main` and fails there instead of at
-commit time. `scripts/check-format-hook-coverage.mjs` enforces that in
-`pnpm quality:architecture`.
-
-**Graceful degradation:** Biome will be installed by DX-3. Until then, `biome` on the `PATH` will not exist — `lint-staged` will fail loudly. To handle the transition window, the pre-commit hook first checks for the presence of either `biome.json` or a `biome` executable and **skips** lint-staged entirely if neither is found. See `.husky/pre-commit`.
-
-Once DX-3 lands Biome, drop the skip guard (file is self-documenting with a `# TODO(DX-3)` comment).
+Using Biome's native `--staged` mode keeps the pre-commit surface identical to
+the CI Biome gate (`pnpm check`) with a single source of truth (`biome.json`,
+with `vcs.enabled = true` and `vcs.clientKind = "git"`). The hook is
+check-only so it never rewrites the working tree or disrupts partial staging
+(`git add -p`), and `--no-errors-on-unmatched` lets Rust-only or doc-only
+commits pass cleanly. `scripts/check-format-hook-coverage.mjs` enforces this
+invariant in `pnpm quality:architecture`.
 
 ### 3.4 `.gitmessage` template
 
@@ -144,11 +145,11 @@ git commit --no-verify -m "wip: checkpoint before refactor"
 - WIP commits on personal branches that will be squashed before PR.
 - Emergency hotfix when formatting tooling is broken (Biome crashed, `node_modules` corrupted).
 - Initial commit of a large import (vendored code) that you don't want to reformat.
-- Commits that only touch files lint-staged doesn't match (rare — but happens with generated artifacts).
+- Commits that only touch generated or vendored artifacts Biome should not gate (unmatched file types already pass via `--no-errors-on-unmatched`).
 
 **When NOT acceptable:**
 - Your commit message doesn't match the format. Fix the message — this takes 10 seconds.
-- You're impatient. Run `pnpm lint-staged` yourself first to see what's wrong.
+- You're impatient. Run `pnpm exec biome check --staged --no-errors-on-unmatched --error-on-warnings` (or `pnpm fix`) yourself first to see what's wrong.
 - You're bypassing checks to land something on `main` that you know is broken.
 
 ### 4.2 Disable Husky entirely (session-scoped)
@@ -161,15 +162,7 @@ export HUSKY=0
 
 Husky v9+ honors `HUSKY=0` to skip all hook installation/execution. Useful in CI runners, scripts, or on machines where you deliberately opted out.
 
-### 4.3 Skip specific lint-staged tools
-
-```sh
-SKIP=biome git commit -m "..."
-```
-
-`lint-staged` supports the `SKIP` env to selectively drop tasks. Currently we only have one tool (Biome) so this is mostly future-proofing, but document it.
-
-### 4.4 Uninstall Husky locally (nuclear option)
+### 4.3 Uninstall Husky locally (nuclear option)
 
 ```sh
 git config core.hooksPath /dev/null
@@ -183,13 +176,13 @@ To prevent scope creep:
 
 - Run the full test suite. That's CI's job.
 - Run the TypeScript compiler on the whole project. Again: CI.
-- Auto-stage files that `biome check --write` modified. `lint-staged` does this automatically only for paths already staged; we don't expand.
+- Rewrite or auto-stage working-tree files. The pre-commit hook is check-only so partial staging (`git add -p`) is never modified; run `pnpm fix` explicitly when formatting or lint fixes are needed.
 - Block commits for TODO/FIXME comments, unused imports, or similar quality nags. Biome may flag these — but they're not blockers.
 - Run on merge commits. `.husky/pre-commit` inherits Git's normal "no pre-commit on merge with conflicts" semantics.
 
 ## 6. Validation performed
 
-- Packages installed: `husky@^9`, `lint-staged@^15`, `@commitlint/cli@^19`, `@commitlint/config-conventional@^19` (majors pinned via `^` per pnpm convention).
+- Packages installed: `husky@^9`, `@commitlint/cli@^19`, `@commitlint/config-conventional@^19` (majors pinned via `^` per pnpm convention).
 - `pnpm typecheck`: passes (no source changes).
 - `pnpm test`: passes (no source changes).
 - Local dummy commit test: ran `git commit --allow-empty -m "chore: verify commit-msg hook"` — commit-msg hook triggered and accepted valid conventional format; rejected a malformed `not conventional` message in a separate test. See validation transcript in section 9.
@@ -202,12 +195,12 @@ To prevent scope creep:
 | --- | --- | --- |
 | **DX-1 (bootstrap)** | Note below to add `git config commit.template .gitmessage` post-install. | Nothing blocking. |
 | **DX-2 (CI)** | CI should mirror the commit-msg check via `commitlint` in PR workflow (not required, but nice-to-have). | Nothing blocking. |
-| **DX-3 (lint/format)** | The `biome check --write` command in `.lintstagedrc.json` assumes DX-3 lands Biome. Hook falls back gracefully until then. | Biome installed with the `biome` executable reachable from repo root and a `biome.json` present. |
-| **DX-4 (codegen)** | Generated files should be added to `.biomeignore` (or equivalent) by DX-3 so lint-staged doesn't rewrite them. Non-blocking for DX-5. | Nothing blocking. |
+| **DX-3 (lint/format)** | `.husky/pre-commit` invokes `pnpm exec biome check --staged --no-errors-on-unmatched --error-on-warnings` using `biome.json` Git VCS integration. | Biome installed with `biome.json` (`vcs.enabled = true`, `vcs.clientKind = "git"`). |
+| **DX-4 (codegen)** | Generated files should stay excluded in `biome.json` `files.includes` so pre-commit doesn't flag them. Non-blocking for DX-5. | Nothing blocking. |
 
 ## 8. Follow-ups / future work
 
-- Add `lint-staged` rule for `*.sql` migration files once we pick a SQL formatter (low priority).
+- Add a SQL formatter rule once we pick a SQL formatter (low priority).
 - Consider a `danger-js` or GitHub Action-based PR description checker (enforces that the template sections aren't empty). Out of scope for DX-5.
 - Add an `issue_label_config.yml` for auto-labeling based on path. Out of scope.
 
@@ -215,7 +208,7 @@ To prevent scope creep:
 
 ```
 $ pnpm install
-# husky + lint-staged + commitlint dependencies install
+# husky + commitlint dependencies install
 
 $ ls .husky/
 commit-msg  pre-commit
@@ -241,8 +234,7 @@ $ HUSKY=0 git commit --allow-empty -m "bypass test"
 | --- | --- |
 | Skip hooks for one commit | `git commit --no-verify -m "..."` |
 | Skip hooks for my whole shell session | `export HUSKY=0` |
-| Skip a specific lint-staged task | `SKIP=biome git commit -m "..."` |
 | Disable hooks for this clone permanently | `git config core.hooksPath /dev/null` |
 | Re-enable hooks after disabling | `git config --unset core.hooksPath` |
-| See what would run without committing | `pnpm lint-staged --dry-run` |
-| Reformat everything manually | `pnpm biome check --write .` (after DX-3 lands) |
+| Check staged files without committing | `pnpm exec biome check --staged --no-errors-on-unmatched --error-on-warnings` |
+| Reformat and fix everything manually | `pnpm fix` |

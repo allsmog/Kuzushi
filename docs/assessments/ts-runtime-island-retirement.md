@@ -124,4 +124,4 @@ Retirement is complete only when:
    with an explicit migration note.
 
 The enforcement hook is `pnpm check:retired-ts-runtime`, which is also included
-in `pnpm check:docs`.
+in `pnpm quality:architecture`.

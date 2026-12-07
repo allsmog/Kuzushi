@@ -37,7 +37,7 @@ fn range(text: &str) -> (usize, usize, usize) {
 
 #[test]
 fn quit_full_shell_keeps_a_readable_body_and_actions_at_40_by_12() {
-    for origin in [None, Some(ShellView::Home)] {
+    for origin in [None, Some(ShellView::Recommend)] {
         let mut app = app_with_disclosures();
         app.router.set_overlay_origin(origin);
         let first = render(&mut app, 40, 12);
@@ -58,8 +58,8 @@ fn short_quit_frame_prioritizes_disclosures_over_a_previous_run_notice() {
     for required in [
         "CONFIRM SESSION EXIT",
         "NOT SAVED",
-        "draft 0",
-        "draft 1",
+        "queued commands",
+        "session budget",
         "y/Y exit",
         "n/N/Esc stay",
     ] {
@@ -73,11 +73,20 @@ fn short_quit_frame_prioritizes_disclosures_over_a_previous_run_notice() {
 
 #[test]
 fn quit_full_shell_pages_without_skips_or_end_debt() {
-    for (width, height) in [(40, 12), (80, 24), (120, 36)] {
-        for origin in [None, Some(ShellView::Home)] {
+    for (width, height) in [(40, 12), (80, 18), (120, 18)] {
+        for origin in [None, Some(ShellView::Recommend)] {
             check_pages(width, height, origin);
         }
     }
+}
+
+#[test]
+fn roomy_quit_frame_shows_every_disclosure_without_a_paging_hint() {
+    let mut app = app_with_disclosures();
+    let text = render(&mut app, 120, 36);
+    assert!(!text.lines().any(|line| line.contains(" / ")), "{text}");
+    assert!(text.contains("y/Y exit") && text.contains("n/N/Esc stay"));
+    assert_every_disclosure_seen(&app, &text);
 }
 
 #[test]
@@ -88,10 +97,10 @@ fn quit_resize_preserves_reading_and_cancel_restores_setup_and_draft() {
     press(&mut app, KeyCode::End);
     let narrow = range(&render(&mut app, 40, 12));
     assert_eq!(narrow.1, narrow.2);
-    let wide = range(&render(&mut app, 120, 36));
+    let wide = range(&render(&mut app, 120, 18));
     assert_eq!(wide.1, wide.2);
     press(&mut app, KeyCode::PageUp);
-    assert!(range(&render(&mut app, 120, 36)).0 < wide.0);
+    assert!(range(&render(&mut app, 120, 18)).0 < wide.0);
     let narrow = render(&mut app, 40, 12);
     assert!(narrow.contains("y/Y exit") && narrow.contains("n/N/Esc stay"));
     press(&mut app, KeyCode::Esc);
@@ -151,12 +160,7 @@ fn check_pages(width: u16, height: u16, origin: Option<ShellView>) {
         previous = current;
     }
     assert_eq!(previous.1, previous.2);
-    for n in 0..30 {
-        assert!(
-            covered.contains(&format!("draft {n} ·")),
-            "missing draft {n}"
-        );
-    }
+    assert_every_disclosure_seen(&app, &covered);
     check_end_and_restore(&mut app, width, height, previous.0);
 }
 

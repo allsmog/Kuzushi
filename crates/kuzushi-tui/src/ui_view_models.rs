@@ -50,6 +50,7 @@ mod actor_detail;
 mod advisory_chrome;
 mod ambient_progress;
 mod attack_surface;
+mod attack_surface_artifact;
 mod auth;
 mod boot_splash;
 mod campaign_job;
@@ -65,7 +66,6 @@ mod chrome_layout;
 mod command_palette;
 mod config;
 mod confirm_card;
-mod confirm_dialog;
 pub(crate) mod context_edit;
 pub(crate) mod context_history;
 mod context_snapshot;
@@ -80,7 +80,6 @@ mod finding_summary;
 mod findings;
 mod health;
 mod help;
-mod home_cockpit;
 mod investigation_allowance;
 pub(crate) use investigation_allowance::investigation_allowance_model;
 mod jobs_registry;
@@ -97,9 +96,6 @@ mod keymap;
 mod knowledge_base;
 mod live_activity;
 mod model_failure;
-mod module_detail;
-mod module_progress;
-mod module_run;
 pub(crate) use model_failure::model_failure_text;
 mod options;
 mod patch_review;
@@ -114,7 +110,6 @@ mod prompt_tuning;
 mod pwn;
 mod quit_confirm;
 mod rail;
-mod recent_module_activity;
 mod recommendation;
 mod report_preview;
 mod retry_card;
@@ -130,6 +125,7 @@ mod run_timeline;
 mod run_trace;
 mod sast_tasks;
 mod scan_summary;
+mod screen_chrome;
 mod screen_context;
 mod session_story;
 mod setup;
@@ -178,6 +174,11 @@ pub(crate) use ambient_progress::ambient_progress_chip;
 pub(crate) use attack_surface::{
     attack_surface_risk_model, AttackSurfaceRiskModel, AttackSurfaceRow,
 };
+#[cfg(test)]
+pub(crate) use attack_surface_artifact::attack_surface_artifact_version;
+pub(crate) use attack_surface_artifact::{
+    attack_surface_artifact_state, attack_surface_model, AttackSurfaceArtifactState,
+};
 pub(crate) use auth::{
     auth_env_summary, auth_login_model, auth_provider_rows, model_auth_status, oauth_model_status,
     oauth_summary, AuthLoginModel, AuthProviderRow, AuthProviderTone,
@@ -199,7 +200,6 @@ pub(crate) use config::{
     ConfigSummaryRow, PlainConfigModel, PlainConfigModelRow,
 };
 pub(crate) use confirm_card::{confirm_card_model, ConfirmCardModel};
-pub(crate) use confirm_dialog::{confirm_dialog_model, ConfirmDialogModel};
 pub(crate) use context_snapshot::{
     context_snapshot_model, context_snapshot_relative_path, context_snapshot_state,
     plain_context_model, ContextSnapshotDetails, ContextSnapshotModel, ContextSnapshotRunning,
@@ -240,13 +240,6 @@ pub(crate) use help::{
     help_model, plain_help_model, quickstart_model, HelpCommandRow, PlainHelpCategoryModel,
     PlainHelpModel, QuickstartStep,
 };
-#[cfg(test)]
-pub(crate) use home_cockpit::attack_surface_artifact_version;
-pub(crate) use home_cockpit::{
-    attack_surface_artifact_state, attack_surface_model, home_cockpit_model,
-    AttackSurfaceArtifactState, HomeArtifactRow, HomeCockpitModel, HomeFindingsCard, HomeNextCard,
-    HomeRunArtifactChip, HomeRunCard, HomeTopRiskRow,
-};
 pub(crate) use jobs_registry::{
     jobs_registry_model, JobHistoryState, JobRow, JobRunStatus, JobSource, JobsRegistryModel,
 };
@@ -271,17 +264,6 @@ pub(crate) use knowledge_base::{
 pub(crate) use live_activity::{
     plain_live_activity_model, plain_run_projection_model, PlainLiveActivityModel,
     PlainRunProjectionModel,
-};
-pub(crate) use module_detail::{
-    focused_module_detail_model, module_detail_model, ModuleDetailModel, ModuleKeyValueSection,
-};
-pub(crate) use module_progress::{
-    module_progress_model, ModuleProgressKind, ModuleProgressModel, ModuleProgressRow,
-    ModuleProgressSection,
-};
-pub(crate) use module_run::{
-    module_run_live_activity, module_run_summary, ModuleRunLiveActivity, ModuleRunStatusKind,
-    ModuleRunSummary,
 };
 pub(crate) use options::{
     option_display_name, options_model, options_tool_description, plain_options_model, OptionsBody,
@@ -334,10 +316,6 @@ pub(crate) use pwn::{
 };
 pub(crate) use quit_confirm::{has_volatile_session_state, quit_confirm_model, QuitConfirmModel};
 pub(crate) use rail::{rail_sections, RailSection};
-pub(crate) use recent_module_activity::{
-    recent_module_activity_model, ModuleActivityKind, ModuleActivityModel, ModuleActivityRow,
-    ModuleActivityTone,
-};
 pub(crate) use recommendation::{
     recommendation_artifact_needs_refresh, recommendation_components, recommendation_model,
     recommendation_run_id, ComponentRecommendationRow, RecommendationModel, RecommendationRow,
@@ -382,6 +360,9 @@ pub(crate) use run_trace::{
 };
 pub(crate) use sast_tasks::{
     plain_sast_tasks_model, sast_tasks_model, PlainSastTaskRow, PlainSastTasksModel, SastTasksModel,
+};
+pub(crate) use screen_chrome::{
+    keybinds, screen_footer, screen_status, screen_status_with_context, ScreenFooter, ScreenStatus,
 };
 #[cfg(test)]
 pub(crate) use screen_context::threat_model_scene_context;
@@ -465,6 +446,6 @@ pub(crate) use workspace::{
 };
 
 pub use crate::{
-    ActivityRouteState, ActivitySession, OptionsFilter, OptionsView, PaneFocus, ReconSnapshot,
-    ScanPanelState, ShellView, ThreatView,
+    ActivityRouteState, ActivitySession, OptionsFilter, OptionsView, PaneFocus, ScanPanelState,
+    ShellView, ThreatView,
 };

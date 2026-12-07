@@ -22,7 +22,7 @@ fn returning_to(view: ShellView) -> ShellApp {
 #[test]
 fn foreground_completion_keeps_newer_draft_cursor_and_printable_keys() {
     for origin in [
-        ShellView::Home,
+        ShellView::Recommend,
         ShellView::Logs,
         ShellView::Workbench,
         ShellView::Setup,
@@ -89,10 +89,10 @@ fn held_dispatcher_does_not_delay_foreground_origin_and_draft_return() {
 fn background_completion_keeps_the_operators_new_view_and_draft() {
     let mut app = returning_to(ShellView::Logs);
     app.activity_mut().unwrap().run_focus_backgrounded = true;
-    app.set_shell_view(ShellView::Home);
+    app.set_shell_view(ShellView::Recommend);
     app.set_input("held draft α");
     assert!(app.finalize_run_focus_if_idle());
-    assert_eq!(app.shell_view(), ShellView::Home);
+    assert_eq!(app.shell_view(), ShellView::Recommend);
     assert_eq!(app.input_mode(), InputMode::Prompt);
     assert_eq!(app.input(), "held draft α");
 }

@@ -98,10 +98,7 @@ impl ShellApp {
 
     fn confirmation_owns_paste(&self) -> bool {
         self.advisory().pending_confirm.is_some()
-            || matches!(
-                self.shell_view(),
-                ShellView::QuitConfirm | ShellView::ConfirmDialog
-            )
+            || matches!(self.shell_view(), ShellView::QuitConfirm)
     }
 
     fn prepare_picker_for_paste(&mut self) -> bool {

@@ -12,27 +12,21 @@ fn reader(width: u16, height: u16) -> ShellApp {
     app
 }
 
-fn populate(app: &mut ShellApp) {
-    let model = crate::ui_view_models::keymap_model(app);
-    let rows = (0..50)
-        .map(|i| {
-            crate::KeymapBindingRow::new(
-                "Ctrl+Shift+Alt+F12 / Ctrl+Shift+Alt+F11",
-                format!("action-row-{i:02} retains its complete description and résumé"),
-            )
-        })
-        .collect();
-    app.replace_keymap_snapshot_for_test(Some(crate::KeymapSnapshot {
-        status: model.status,
-        event_time: model.event_time,
-        sections: vec![crate::KeymapSection::new(
-            "READER",
-            "complete fixture controls",
-            rows,
-        )],
-        note: model.note,
-        footer: model.footer,
-    }));
+/// Every real binding row's action, which a paging reader must reach.
+fn keymap_actions(app: &ShellApp) -> Vec<String> {
+    crate::ui_view_models::keymap_model(app)
+        .sections
+        .into_iter()
+        .flat_map(|section| section.rows)
+        .map(|row| row.action)
+        .collect()
+}
+
+fn flattened(text: &str) -> String {
+    text.split_whitespace()
+        .filter(|word| *word != "│")
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 
 fn press(app: &mut ShellApp, code: KeyCode) {
@@ -70,28 +64,25 @@ fn keymap_reader_compact_view_has_six_reading_rows_and_current_controls_first() 
 fn keymap_reader_pages_preserve_every_action_and_complete_key_labels() {
     for (width, height) in [(40, 12), (80, 24)] {
         let mut app = reader(width, height);
-        populate(&mut app);
         let mut seen = String::new();
         for _ in 0..100 {
             seen.push_str(&body(&app).join("\n"));
+            seen.push('\n');
             press(&mut app, KeyCode::PageDown);
         }
-        for index in 0..50 {
+        let seen = flattened(&seen.replace('│', " "));
+        for action in keymap_actions(&app) {
             assert!(
-                seen.contains(&format!("action-row-{index:02}")),
-                "missing action {index} at {width}x{height}"
+                seen.contains(&flattened(&action)),
+                "missing action {action:?} at {width}x{height}"
             );
         }
-        assert!(seen.contains("Ctrl+Shift+Alt+F12"));
-        assert!(seen.contains("Ctrl+Shift+Alt+F11"));
-        assert!(seen.contains("résumé"));
     }
 }
 
 #[test]
 fn keymap_reader_recovers_from_tail_overscroll_and_resize() {
     let mut app = reader(40, 12);
-    populate(&mut app);
     press(&mut app, KeyCode::Char('G'));
     let tail = body(&app);
     press(&mut app, KeyCode::Char('k'));

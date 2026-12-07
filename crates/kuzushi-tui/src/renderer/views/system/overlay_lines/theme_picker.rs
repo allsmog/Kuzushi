@@ -1,6 +1,9 @@
+use super::super::{
+    screen_footer_keybind_line, screen_footer_stage_line, screen_prompt_line, screen_status_line,
+};
 use super::{blank, raw};
 use crate::ui_view_models::{theme_picker_model, ThemePickerModel};
-use crate::{ShellApp, ThemePaletteRow, ThemePickerFooter, ThemePickerStatus};
+use crate::{ShellApp, ThemePaletteRow};
 use ratatui::layout::Rect;
 use ratatui::text::Line;
 
@@ -18,15 +21,15 @@ fn theme_picker_model_lines(model: ThemePickerModel, width: usize) -> Vec<Line<'
     lines.push(raw(format!(" {}  …  {}", model.flow_time, model.flow_hint)));
     lines.push(blank());
     lines.push(raw("─".repeat(width)));
-    lines.push(raw(theme_footer_stage_line(width, &model.footer)));
-    lines.push(raw(theme_footer_keybind_line(&model.footer)));
-    lines.push(raw(format!(" kuzushi ({})>", model.footer.prompt_module)));
+    lines.push(raw(screen_footer_stage_line(width, &model.footer)));
+    lines.push(raw(screen_footer_keybind_line(&model.footer)));
+    lines.push(raw(screen_prompt_line(&model.footer)));
     lines
 }
 
 fn theme_header_lines(model: &ThemePickerModel, width: usize) -> Vec<Line<'static>> {
     vec![
-        theme_status_line(&model.status),
+        screen_status_line(&model.status),
         raw("─".repeat(width)),
         blank(),
         raw(format!(" {}  ●  /setg theme", model.event_time)),
@@ -81,13 +84,6 @@ fn push_theme_custom_lines(lines: &mut Vec<Line<'static>>, width: usize, rows: V
     lines.extend(rows.into_iter().map(raw));
 }
 
-fn theme_status_line(status: &ThemePickerStatus) -> Line<'static> {
-    raw(format!(
-        " KUZUSHI  target {}  ctx ✓ {}  model {}  module {}  cost {}",
-        status.target, status.ctx, status.model, status.module, status.cost
-    ))
-}
-
 fn theme_palette_line(palette: ThemePaletteRow, selected: bool) -> Line<'static> {
     if selected {
         return raw(format!(
@@ -125,23 +121,4 @@ fn theme_section_divider(width: usize, title: &str) -> Line<'static> {
     let used = 1 + lead.chars().count() + label.chars().count();
     let fill = width.saturating_sub(used).saturating_sub(1).max(1);
     raw(format!(" {lead}{label}{}", "─".repeat(fill)))
-}
-
-fn theme_footer_stage_line(width: usize, footer: &ThemePickerFooter) -> String {
-    let left = format!(" stage {} · routing direct", footer.stage);
-    let right = format!("Ctrl+C quit · findings {}", footer.findings);
-    let gap = width
-        .saturating_sub(left.chars().count() + right.chars().count())
-        .saturating_sub(1);
-    format!("{left}{}{right}", " ".repeat(gap))
-}
-
-fn theme_footer_keybind_line(footer: &ThemePickerFooter) -> String {
-    let body = footer
-        .keybinds
-        .iter()
-        .map(|(key, label)| format!("{key} {label}"))
-        .collect::<Vec<_>>()
-        .join("   ");
-    format!(" {body}")
 }

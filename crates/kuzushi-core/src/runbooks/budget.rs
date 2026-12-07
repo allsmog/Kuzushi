@@ -26,11 +26,6 @@ impl RunbookBudget {
         Ok(())
     }
 
-    pub fn remaining_cost_usd(&self) -> Option<f64> {
-        self.max_cost_usd
-            .map(|cap| (cap - self.spent_cost_usd).max(0.0))
-    }
-
     pub fn exhausted(&self) -> bool {
         self.max_cost_usd
             .is_some_and(|cap| self.spent_cost_usd >= cap)

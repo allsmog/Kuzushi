@@ -16,9 +16,11 @@ harness = false
 [dependencies]
 anyhow = { workspace = true }
 cucumber = "0.23"
-futures = "0.3"
 tempfile = { workspace = true }
 uuid = { workspace = true }
+
+[dev-dependencies]
+futures.workspace = true
 
 [lints]
 workspace = true

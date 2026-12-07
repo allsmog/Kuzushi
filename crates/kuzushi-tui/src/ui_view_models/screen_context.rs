@@ -65,11 +65,8 @@ fn shell_view_label(app: &ShellApp) -> String {
 
 fn core_shell_view_label(app: &ShellApp, view: &ShellView) -> Option<&'static str> {
     match view {
-        ShellView::Home => Some("Home"),
         ShellView::Catalog => Some("Capabilities"),
         ShellView::Recommend => Some("Recommend"),
-        ShellView::Module => Some("Module"),
-        ShellView::ModuleRun => Some("ModuleRun"),
         ShellView::Workbench => Some("Workbench"),
         ShellView::Setup => Some(setup_screen_label(app)),
         ShellView::Report => Some("Report"),
@@ -124,11 +121,9 @@ fn system_shell_view_label(view: &ShellView) -> Option<&'static str> {
         ShellView::Cost => Some("Cost"),
         ShellView::BootSplash => Some("BootSplash"),
         ShellView::QuitConfirm => Some("QuitConfirm"),
-        ShellView::ConfirmDialog => Some("ConfirmDialog"),
         ShellView::ThemePicker => Some("ThemePicker"),
         ShellView::Keymap => Some("Keymap"),
         ShellView::UpdateAvailable => Some("UpdateAvailable"),
-        ShellView::Interruption => Some("Interruption"),
         ShellView::CommandPalette => Some("CommandPalette"),
         ShellView::TargetPicker => Some("TargetPicker"),
         ShellView::PlanningPicker => Some("PlanningPicker"),

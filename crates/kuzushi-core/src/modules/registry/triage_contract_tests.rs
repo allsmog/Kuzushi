@@ -262,10 +262,9 @@ fn protect_public_example(store: &FindingStore) -> i64 {
 }
 
 #[test]
+#[ignore = "fixture generator: runs only with KUZUSHI_TRIAGE_FIXTURE_OUT set"]
 fn prepare_native_triage_source_fixture() {
-    let Some(root) = std::env::var_os("KUZUSHI_TRIAGE_FIXTURE_OUT") else {
-        return;
-    };
+    let root = std::env::var_os("KUZUSHI_TRIAGE_FIXTURE_OUT").expect("KUZUSHI_TRIAGE_FIXTURE_OUT names the fixture output");
     let root = std::path::PathBuf::from(root);
     assert!(root.is_absolute());
     assert!(!root.join(".kuzushi/triage-audit-fixture.json").exists());

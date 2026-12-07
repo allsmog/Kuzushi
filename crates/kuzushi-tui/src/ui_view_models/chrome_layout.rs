@@ -115,11 +115,10 @@ pub(crate) fn transcript_chrome_height(app: &ShellApp, terminal_height: u16) -> 
     if compact_reading_hides_transcript(app, terminal_height) {
         return 0;
     }
-    // ModuleRun, Quickstart, and Logs hide the embedded transcript strip
-    // so they paint full-screen. ModuleRun keeps the prompt; Quickstart
-    // (M1 §1.2) needs the room for the guided steps; Logs (M1 §1.1) is the
-    // transcript so a strip would be redundant. Activity hides all generic
-    // chrome via `activity_supplies_own_chrome`.
+    // Quickstart and Logs hide the embedded transcript strip so they paint
+    // full-screen. Quickstart (M1 §1.2) needs the room for the guided steps;
+    // Logs (M1 §1.1) is the transcript so a strip would be redundant. Activity
+    // hides all generic chrome via `activity_supplies_own_chrome`.
     if activity_supplies_own_chrome(app)
         || onboarding_supplies_own_guidance(app)
         || hides_transcript_chrome(&app.shell_view())
@@ -245,8 +244,7 @@ pub(crate) fn rail_width(app: &ShellApp, terminal_width: u16) -> u16 {
 fn hides_transcript_chrome(view: &ShellView) -> bool {
     matches!(
         view,
-        ShellView::ModuleRun
-            | ShellView::Quickstart
+        ShellView::Quickstart
             | ShellView::Logs
             | ShellView::Workbench
             | ShellView::Report
@@ -346,14 +344,6 @@ mod tests {
             remembered: false,
         });
         assert!(!compact_replay_reading(&app, 12));
-    }
-
-    #[test]
-    fn transcript_chrome_height_hides_during_module_run() {
-        assert_eq!(
-            transcript_chrome_height(&app_in_view(ShellView::ModuleRun), 24),
-            0
-        );
     }
 
     #[test]

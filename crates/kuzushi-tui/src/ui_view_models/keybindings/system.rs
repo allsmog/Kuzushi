@@ -26,11 +26,9 @@ pub(super) fn keybindings(app: &ShellApp) -> Option<Vec<FooterKeybinding>> {
         ShellView::Health => Some(health_keybindings(app)),
         ShellView::BootSplash => Some(boot_splash_keybindings()),
         ShellView::QuitConfirm => Some(quit_confirm_keybindings(app.has_running_work())),
-        ShellView::ConfirmDialog => Some(pending_confirm_keybindings(app)),
         ShellView::ThemePicker => Some(theme_picker_keybindings()),
         ShellView::Keymap => Some(keymap_keybindings()),
         ShellView::UpdateAvailable => Some(update_available_keybindings()),
-        ShellView::Interruption => Some(interruption_keybindings(app)),
         ShellView::Tools => Some(tools_keybindings(app)),
         ShellView::Config => Some(config_keybindings(app)),
         ShellView::Scene => Some(scene_keybindings(app)),
@@ -401,15 +399,6 @@ fn keymap_keybindings() -> Vec<FooterKeybinding> {
 
 fn update_available_keybindings() -> Vec<FooterKeybinding> {
     vec![bind("/update", "pull"), bind("/changelog", "notes")]
-}
-
-fn interruption_keybindings(app: &ShellApp) -> Vec<FooterKeybinding> {
-    let mut bindings = Vec::new();
-    push_view_keybindings(&mut bindings, app);
-    bindings.push(bind("doctor", "preflight"));
-    bindings.push(bind("auth", "credentials"));
-    bindings.push(bind("config", "policy"));
-    bindings
 }
 
 // The security-viz gallery is fully interactive but its controls live only in

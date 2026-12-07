@@ -16,7 +16,7 @@ fn scope_overlay_keeps_selected_study_hydration_after_tool_completion_changes_th
             campaign_id: "owned-study".into(),
             plan_sha256: "owned-digest".into(),
         }));
-    app.set_shell_view(ShellView::Module);
+    app.set_shell_view(ShellView::Tools);
     *app.router.scope_review_mut() = Some(crate::app::ScopeReviewState::new(
         app.target_owned().unwrap(),
     ));

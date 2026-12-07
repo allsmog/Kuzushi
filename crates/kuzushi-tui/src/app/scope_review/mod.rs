@@ -34,10 +34,7 @@ impl ShellApp {
 
     pub(crate) fn scope_review_is_visible(&self) -> bool {
         self.scope_review().is_some_and(|state| state.open)
-            && !matches!(
-                self.shell_view(),
-                crate::app::ShellView::QuitConfirm | crate::app::ShellView::ConfirmDialog
-            )
+            && !matches!(self.shell_view(), crate::app::ShellView::QuitConfirm)
     }
 
     pub(crate) fn open_scope_review(&mut self) -> Vec<crate::app::ShellEffect> {

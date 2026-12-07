@@ -3,8 +3,8 @@ use super::{
     PhaseAttemptLedgerV2, LEDGER_LOCK, MAX_EVENT_BYTES, MAX_LEDGER_BYTES, SCHEMA_VERSION,
 };
 use anyhow::{Context, Result};
-use std::fs::{self, OpenOptions};
-use std::io::{BufRead, BufReader, Write};
+use std::fs;
+use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
 
 pub(super) fn append_v2_event(target: &Path, event: PhaseAttemptEventV2) -> Result<PathBuf> {
@@ -14,10 +14,10 @@ pub(super) fn append_v2_event(target: &Path, event: PhaseAttemptEventV2) -> Resu
         .context("phase-attempts v2 path has no parent")?;
     fs::create_dir_all(parent)?;
     let _lock = crate::file_lock::ExclusiveFileLock::acquire(&parent.join(LEDGER_LOCK))?;
-    reject_unsafe_path(&path)?;
+    crate::jsonl_ledger::ensure_regular_ledger(&path, LEDGER_LABEL)?;
     // A writer killed mid-append leaves a newline-less partial line; the
     // strict duplicate scan below would otherwise fail on it forever.
-    crate::jsonl_tail::heal_torn_jsonl_tail_at(&path, MAX_EVENT_BYTES, "phase-attempt v2 ledger")?;
+    crate::jsonl_tail::heal_torn_jsonl_tail_at(&path, MAX_EVENT_BYTES, LEDGER_LABEL)?;
     let envelope = PhaseAttemptEnvelopeV2 {
         schema_version: SCHEMA_VERSION,
         record: event,
@@ -27,10 +27,7 @@ pub(super) fn append_v2_event(target: &Path, event: PhaseAttemptEventV2) -> Resu
     }
     let mut line = serde_json::to_vec(&envelope)?;
     line.push(b'\n');
-    validate_append_size(&path, line.len())?;
-    let mut file = open_append_file(&path)?;
-    file.write_all(&line)?;
-    file.sync_data()?;
+    crate::jsonl_ledger::append_ledger_record(&path, &line, LEDGER_BOUNDS, LEDGER_LABEL)?;
     Ok(path)
 }
 
@@ -111,50 +108,11 @@ fn apply_v2_event(ledger: &mut PhaseAttemptLedgerV2, event: PhaseAttemptEventV2)
     Ok(())
 }
 
-fn validate_append_size(path: &Path, line_len: usize) -> Result<()> {
-    anyhow::ensure!(
-        line_len <= MAX_EVENT_BYTES,
-        "phase-attempt v2 event exceeds size bound"
-    );
-    let current = fs::metadata(path)
-        .map(|metadata| metadata.len())
-        .unwrap_or_default();
-    anyhow::ensure!(
-        current.saturating_add(line_len as u64) <= MAX_LEDGER_BYTES,
-        "phase-attempt v2 ledger exceeds size bound"
-    );
-    Ok(())
-}
-
-fn reject_unsafe_path(path: &Path) -> Result<()> {
-    match fs::symlink_metadata(path) {
-        Ok(metadata) if metadata.file_type().is_symlink() => {
-            anyhow::bail!("phase-attempt v2 ledger must not be a symlink")
-        }
-        Ok(metadata) if !metadata.is_file() => {
-            anyhow::bail!("phase-attempt v2 ledger is not a file")
-        }
-        Ok(_) => Ok(()),
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
-        Err(error) => Err(error.into()),
-    }
-}
-
-#[cfg(unix)]
-fn open_append_file(path: &Path) -> Result<fs::File> {
-    use std::os::unix::fs::OpenOptionsExt;
-    Ok(OpenOptions::new()
-        .create(true)
-        .append(true)
-        .mode(0o600)
-        .custom_flags(libc::O_CLOEXEC | libc::O_NOFOLLOW)
-        .open(path)?)
-}
-
-#[cfg(not(unix))]
-fn open_append_file(path: &Path) -> Result<fs::File> {
-    Ok(OpenOptions::new().create(true).append(true).open(path)?)
-}
+const LEDGER_LABEL: &str = "phase-attempt v2 ledger";
+const LEDGER_BOUNDS: crate::jsonl_ledger::LedgerBounds = crate::jsonl_ledger::LedgerBounds {
+    max_record_bytes: MAX_EVENT_BYTES,
+    max_ledger_bytes: MAX_LEDGER_BYTES,
+};
 
 #[cfg(test)]
 mod tests {

@@ -15,10 +15,10 @@ const boundaries = [
   ["recommender", ["crates/kuzushi-core/src/capabilities/module_recommender"]],
   ["findings", ["crates/kuzushi-core/src/findings"]],
   ["proof", ["crates/kuzushi-core/src/proof"]],
-  ["run_trace", ["crates/kuzushi-core/src/run_trace.rs"]],
-  ["scanners", ["crates/kuzushi-core/src/scanners.rs"]],
+  ["run_trace", ["crates/kuzushi-core/src/run_artifacts"]],
+  ["scanners", ["crates/kuzushi-core/src/scan"]],
   ["triage", ["crates/kuzushi-core/src/triage.rs"]],
-  ["verify", ["crates/kuzushi-core/src/verify.rs"]],
+  ["verify", ["crates/kuzushi-core/src/verification"]],
   ["patch", ["crates/kuzushi-core/src/patch.rs", "crates/kuzushi-core/src/remediation/patch"]],
   ["report", ["crates/kuzushi-core/src/report.rs", "crates/kuzushi-core/src/report"]],
   ["failure", ["crates/kuzushi-core/src/run_artifacts/run_failures.rs"]],
@@ -77,7 +77,6 @@ const rules = [
   {
     name: "scanners normalize findings without triage or verification",
     roots: [
-      "crates/kuzushi-core/src/scanners.rs",
       "crates/kuzushi-core/src/scan",
       "crates/kuzushi-core/src/dep_hygiene.rs",
       "crates/kuzushi-core/src/secret_scan.rs",
@@ -154,7 +153,7 @@ const rules = [
   },
   {
     name: "verify attaches proof without scanner triage patch report or tool dispatch",
-    roots: ["crates/kuzushi-core/src/verify.rs", "crates/kuzushi-core/src/verification"],
+    roots: ["crates/kuzushi-core/src/verification"],
     forbidden:
       /\b(crate::(?:scan|scanners|modules::triage|triage|remediation|patch|report)|execute_tool|execute_tool_with_runtime)\b/,
   },
@@ -193,7 +192,7 @@ const rules = [
   },
   {
     name: "run trace records artifacts without scanner runtime or tool execution",
-    roots: ["crates/kuzushi-core/src/run_trace.rs", "crates/kuzushi-core/src/run_artifacts"],
+    roots: ["crates/kuzushi-core/src/run_artifacts"],
     forbidden:
       /\b(crate::(?:scan|scanners|verification|verify|triage|remediation|patch|report|modules::registry|capabilities::module_recommender)|AgentRuntime|AgentQueryRequest|TracedRuntime|Command::new|std::process::Command|execute_tool|execute_tool_with_runtime)\b/,
   },
@@ -255,7 +254,6 @@ const rules = [
   {
     name: "TUI catalog cockpit renderers do not parse artifacts directly",
     roots: ["crates/kuzushi-tui/src/renderer/views/catalog"],
-    allowed: ["crates/kuzushi-tui/src/renderer/views/catalog/home_lines.rs"],
     forbidden:
       /\b(std::fs|serde_json|read_to_string|PathBuf|Path::new|\.exists\()|\.glyph\b|\.state\b|artifact\.label\b|artifact\.path\b|surface\.(?:high_risk|max_risk_score|risk_tiers|top_surface)\b|risk_tier_summary|tier_rank/,
   },
@@ -279,40 +277,6 @@ const rules = [
     name: "TUI run alias renderer reads run-trace view model",
     roots: ["crates/kuzushi-tui/src/renderer/views/runs/trace_step_line.rs"],
     forbidden: /\b(sorted_finding_aliases|app\.findings|Finding|\.fingerprint|\.title)\b/,
-  },
-  {
-    name: "TUI module detail renderers read prompt view models",
-    roots: ["crates/kuzushi-tui/src/renderer/views/module/module_lines.rs"],
-    forbidden: /\b(std::fs|read_dir|read_to_string|PathBuf|Path::new|\.exists\()/,
-  },
-  {
-    name: "TUI module detail renderer reads module detail view model",
-    roots: ["crates/kuzushi-tui/src/renderer/views/module/module_lines.rs"],
-    forbidden:
-      /kuzushi_core::(?:BuiltinModule|ToolDescriptor)|\.registry\.modules\(|\.tools\(\)|\.metadata\(\)|app\.focused_module|\bmodule_detail_model\(|ModuleToolModel|\.description\b|\.headless\b|module\.(?:visible_tools|stored_options|prompts|log_count)\b|OPTIONS ·|PROMPTS ·|STATS · this session|No shell tools are exposed/,
-  },
-  {
-    name: "TUI module progress renderer reads module-progress view model",
-    roots: ["crates/kuzushi-tui/src/renderer/views/module/append_progress_section.rs"],
-    forbidden:
-      /\b(option_store|sast_task_rows|serde_json|crate::app::SastTaskRow|sast_tasks_model|app\.(?:focused_module|scan_progress))\b/,
-  },
-  {
-    name: "TUI recent module activity renderer reads activity view model",
-    roots: ["crates/kuzushi-tui/src/renderer/views/module/recent_module_activity_lines.rs"],
-    forbidden:
-      /\b(LogLine|recon_snapshot|carlini_snapshot|agentic_sast_snapshot|\.log\b|crate::app::ReconSnapshot|kuzushi_core::(?:CarliniThreatHuntReport|AgenticSastReport|ReconService|Finding)|ModuleActivityRow::(?:Transcript|ReconService|ReconHost|Finding))\b|\.(?:prefix|body|host|port|service|banner|label|state|rule_id|location)\b/,
-  },
-  {
-    name: "TUI context progress renderer reads context snapshot view model",
-    roots: ["crates/kuzushi-tui/src/renderer/views/module/append_sast_pipeline_progress.rs"],
-    forbidden: /app\.context_view|ContextSnapshotView|\.snapshot_path|\.exists\b/,
-  },
-  {
-    name: "TUI module run renderer reads module-run view model",
-    roots: ["crates/kuzushi-tui/src/renderer/views/module/from_app.rs"],
-    forbidden:
-      /app\.(?:target|live_activity|findings|scan|spinner_phase)\b|ScanPanelState|running_tool_name|module_run_target|module_run_stage|module_run_findings|run_label_without_id|ModuleRunSummary::from_app/,
   },
   {
     name: "TUI chrome cards read chrome-card view models",
@@ -357,19 +321,8 @@ const rules = [
   {
     name: "TUI findings renderers read findings view models",
     roots: ["crates/kuzushi-tui/src/renderer/views/workbench"],
-    allowed: [
-      "crates/kuzushi-tui/src/renderer/views/workbench/panes/center.rs",
-      "crates/kuzushi-tui/src/renderer/views/workbench/panes/hunt.rs",
-      "crates/kuzushi-tui/src/renderer/views/workbench/panes/phase.rs",
-    ],
     forbidden:
       /\bkuzushi_core::Finding\b|sorted_finding_aliases|stable_finding_alias|project_finding|proof_state_label|runtime_validation_label|finding_(?:location|verdict_label|confidence_label|cwe_label|source_label|evidence_preview)|app\.findings|app\.selected_finding|findings_cursor|context_view/,
-  },
-  {
-    name: "TUI module findings preview reads findings view model",
-    roots: ["crates/kuzushi-tui/src/renderer/views/module/append_findings_preview.rs"],
-    forbidden:
-      /\bShellApp\b|app\.findings|sorted_finding_aliases|finding_location|kuzushi_core::Finding|model\.(?:rows|total|triaged|pending)\b|\.iter\(\)\.take\(8\)|FINDINGS ·/,
   },
   {
     name: "TUI transcript chrome reads transcript view model",
@@ -454,12 +407,6 @@ const rules = [
     allowed: ["crates/kuzushi-tui/src/renderer/views/catalog/recommend_lines.rs"],
     forbidden:
       /kuzushi_core::(?:BuiltinModule|ToolDescriptor)|\bModuleKind\b|\.registry\.modules\(|\.tools\(\)|\.metadata\(\)|catalog_expanded|compact_catalog_width|priority_glyph|\.priority\b|\.requires_runtime\b|\.tool\b|\.reason\b|\.recommendations\b|module\.(?:id|description)\b|short_sentence\(|["']RECOMMEND["']|detail\(["'](?:recommendations|run)["']|no recommendations artifact|module-recommender:recommend|trace <run>|recommend reads the latest|generate it through/,
-  },
-  {
-    name: "TUI home renderer reads home view model",
-    roots: ["crates/kuzushi-tui/src/renderer/views/catalog/home_lines.rs"],
-    forbidden:
-      /detail\(["'](?:target|latest run|run status|modules|findings)["']|["']HOME["']|rails:|quickstart|scan \.|model\.(?:target|latest_run|run_status|module_count|finding_count)\b/,
   },
   {
     name: "TUI compact catalog reads catalog view model",

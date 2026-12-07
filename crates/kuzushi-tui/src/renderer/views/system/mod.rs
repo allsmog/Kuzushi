@@ -19,7 +19,6 @@ pub(in crate::renderer) use command_palette_lines::*;
 pub(in crate::renderer) use config_lines::*;
 pub(in crate::renderer) use cost_lines::*;
 pub(in crate::renderer) use health_lines::*;
-pub(in crate::renderer) use interruption_lines::*;
 pub(crate) use overlay_lines::keymap_reader_scroll;
 pub(in crate::renderer) use overlay_lines::*;
 pub(in crate::renderer) use permission_policy_lines::*;
@@ -30,10 +29,9 @@ mod command_palette_lines;
 mod config_lines;
 mod cost_lines;
 mod health_lines;
-mod interruption_content;
-mod interruption_lines;
 mod overlay_lines;
 mod permission_policy_lines;
+mod screen_chrome;
 mod tools_lines;
 pub(crate) use auth_lines::auth_lines;
 pub(crate) use auth_provider_rows::{auth_provider_line, auth_provider_lines};
@@ -43,11 +41,12 @@ pub(crate) use cost_lines::cost_budget_bar;
 pub(crate) use cost_lines::cost_lines;
 pub(crate) use cost_lines::{cost_max_scroll, cost_page_rows};
 pub(crate) use health_lines::health_lines;
-pub(crate) use interruption_lines::interruption_lines;
 pub(crate) use overlay_lines::{
-    boot_splash_lines, confirm_dialog_lines, keymap_lines, quit_confirm_lines,
-    quit_disclosure_viewport, render_compact_quit, render_system_overlay, theme_picker_lines,
-    update_available_lines,
+    boot_splash_lines, keymap_lines, quit_confirm_lines, quit_disclosure_viewport,
+    render_compact_quit, render_system_overlay, theme_picker_lines, update_available_lines,
 };
 pub(crate) use permission_policy_lines::permission_policy_lines;
+pub(crate) use screen_chrome::{
+    screen_footer_keybind_line, screen_footer_stage_line, screen_prompt_line, screen_status_line,
+};
 pub(crate) use tools_lines::tools_lines;

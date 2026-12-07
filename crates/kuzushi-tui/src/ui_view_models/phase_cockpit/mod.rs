@@ -16,12 +16,12 @@ use crate::{InputMode, ShellApp, ShellView};
 use kuzushi_core::WorkflowPhase;
 
 mod composition;
-mod confirm;
 mod layout;
 #[cfg(test)]
 mod layout_matrix_tests;
 mod map;
 mod phase_bodies;
+mod prove;
 mod result_controls;
 mod scan;
 #[cfg(test)]
@@ -33,8 +33,6 @@ pub(crate) use composition::{Composition, DrawerSize, DrawerSpec, SurfaceRole};
 mod chain_artifacts;
 mod identity;
 mod trace_evidence;
-pub(crate) use confirm::investigation_verify_command;
-use confirm::prove_phase_model;
 pub(crate) use layout::{
     phase_presentation_plan, phase_surface_specs, AttentionMode, LayoutDensity,
     PhasePresentationPlan, PhaseSurfaceId, PlannedPhaseSurface, SurfaceInteraction, SurfaceState,
@@ -44,6 +42,8 @@ pub(crate) use map::{
     map_context_fit, map_gallery_is_canvas, ready_map_gallery_is_primary, MapContextFit,
 };
 use phase_bodies::{fix_phase_model, review_phase_model};
+pub(crate) use prove::investigation_verify_command;
+use prove::prove_phase_model;
 use scan::scan_phase_model;
 pub(crate) use scan::study::{ScanStudyModel, ScanStudyQueue};
 

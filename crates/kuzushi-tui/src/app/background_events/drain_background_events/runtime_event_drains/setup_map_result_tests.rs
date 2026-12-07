@@ -171,9 +171,9 @@ fn completed_setup_map_preserves_other_origins_and_unrecorded_results() {
                 .run_focus_origin
                 .as_mut()
                 .unwrap()
-                .view = ShellView::Home;
+                .view = ShellView::Recommend;
         },
-        ShellView::Home,
+        ShellView::Recommend,
     );
     check_origin_guard(
         |app| {

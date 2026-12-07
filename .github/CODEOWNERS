@@ -39,4 +39,3 @@
 # Dev-experience configuration — changes here affect every contributor.
 /.husky/                        @allsmog
 /commitlint.config.js           @allsmog
-/.lintstagedrc.json             @allsmog

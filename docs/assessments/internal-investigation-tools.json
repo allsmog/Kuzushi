@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "registeredToolCount": 189,
+  "registeredToolCount": 186,
   "baselineVisibleTools": 118,
-  "outsideBaselineOperatorCatalog": 71,
+  "outsideBaselineOperatorCatalog": 68,
   "source": "Fresh full registry from the committed-path review build. Only chrome-rce:review-trigger changes descriptor policy and options. Two existing trigger-generation paths are classified as excluded and are not executed.",
   "sourceSnapshot": "/tmp/kuzushi-uaf-resource-controls-20261017/registry-descriptors-final.json",
   "classificationCounts": {
-    "source-analysis-contract-review": 54,
+    "source-analysis-contract-review": 51,
     "excluded-work": 14,
     "separate-binary-target": 3,
     "source-only-boundary-unverified": 0
@@ -274,105 +274,6 @@
       "purpose": "Bridge node that returns the decompiled tree layout (jadx/apktool/raw paths, taint-sources.json) so downstream Java SAST engines can be invoked against the right roots. Emits next-step commands; warns when prepare/manifest-scan haven't run yet.",
       "runtime": "never",
       "toolHidden": true,
-      "workspace": "required",
-      "scopeClassification": "source-analysis-contract-review",
-      "auditStatus": "descriptor-classified; functional consumer evidence still required",
-      "executionEvidence": [],
-      "limits": [
-        "Registry metadata does not prove useful output or complete phase functionality."
-      ]
-    },
-    {
-      "allowanceCategory": null,
-      "approval": "none",
-      "dagNode": false,
-      "effect": "workspace-write",
-      "effectiveMaturity": "core",
-      "findingStore": "optional",
-      "module": "bounty",
-      "moduleHidden": true,
-      "moduleMaturity": "core",
-      "name": "bounty:import-burp",
-      "optionNames": [
-        "path",
-        "allowanceRef"
-      ],
-      "phase": "scan",
-      "phaseResult": false,
-      "purpose": "Import a Burp Suite proxy/sitemap XML export as Finding evidence.",
-      "runtime": "never",
-      "toolHidden": false,
-      "workspace": "required",
-      "scopeClassification": "source-analysis-contract-review",
-      "auditStatus": "retained scoped passive-import evidence",
-      "executionEvidence": [
-        "Existing bounded-investigation matrix passive import records"
-      ],
-      "limits": [
-        "No active traffic or new import accuracy claim is made by this metadata refresh."
-      ]
-    },
-    {
-      "allowanceCategory": null,
-      "approval": "none",
-      "dagNode": false,
-      "effect": "workspace-write",
-      "effectiveMaturity": "core",
-      "findingStore": "optional",
-      "module": "bounty",
-      "moduleHidden": true,
-      "moduleMaturity": "core",
-      "name": "bounty:import-har",
-      "optionNames": [
-        "path",
-        "allowanceRef"
-      ],
-      "phase": "scan",
-      "phaseResult": false,
-      "purpose": "Import a HAR capture (Burp/Chrome DevTools/Charles) as Finding evidence.",
-      "runtime": "never",
-      "toolHidden": false,
-      "workspace": "required",
-      "scopeClassification": "source-analysis-contract-review",
-      "auditStatus": "retained scoped passive-import evidence",
-      "executionEvidence": [
-        "Existing bounded-investigation matrix passive import records"
-      ],
-      "limits": [
-        "No active traffic or new import accuracy claim is made by this metadata refresh."
-      ]
-    },
-    {
-      "allowanceCategory": null,
-      "approval": "none",
-      "dagNode": true,
-      "effect": "workspace-write",
-      "effectiveMaturity": "compatibility",
-      "findingStore": "required",
-      "module": "carlini-threat-hunt",
-      "moduleHidden": true,
-      "moduleMaturity": "compatibility",
-      "name": "carlini-threat-hunt:run",
-      "optionNames": [
-        "target",
-        "threatModelRef",
-        "maxFindings",
-        "maxActors",
-        "runsPerActor",
-        "promptContext",
-        "debugInlineThreats",
-        "thinkingLevel",
-        "maxOutputTokens",
-        "maxModelTurns",
-        "CARLINI_THREAT_HUNT_PROMPT",
-        "model",
-        "allowanceRef"
-      ],
-      "phase": "scan",
-      "phaseResult": false,
-      "purpose": "Compatibility alias for offense-review:threat-hunt; runs scoped agents over the active threat model.",
-      "runtime": "always",
-      "toolHidden": false,
       "workspace": "required",
       "scopeClassification": "source-analysis-contract-review",
       "auditStatus": "descriptor-classified; functional consumer evidence still required",

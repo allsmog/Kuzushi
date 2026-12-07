@@ -261,7 +261,7 @@ fn render_line_view(
     view: ShellView,
     view_lines: Vec<Line<'static>>,
 ) {
-    if view == ShellView::Options && app.options_screen_snapshot().is_none() {
+    if view == ShellView::Options {
         render_options_browser(frame, area, app);
         return;
     }
@@ -273,7 +273,6 @@ fn contextual_overlay_origin(app: &ShellApp) -> Option<ShellView> {
         app.shell_view(),
         ShellView::Catalog
             | ShellView::CommandPalette
-            | ShellView::ConfirmDialog
             | ShellView::QuitConfirm
             | ShellView::ThemePicker
             | ShellView::Keymap

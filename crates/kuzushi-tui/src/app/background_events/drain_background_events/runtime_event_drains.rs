@@ -2367,7 +2367,7 @@ mod run_focus_completion_tests {
     fn settled_foreground_run_restores_exact_origin_with_receipt() {
         let mut app = ShellApp::new(V2Config::default(), None);
         let mut session = ActivitySession::new("run-done").with_run_focus_origin(RunFocusOrigin {
-            view: ShellView::Home,
+            view: ShellView::Recommend,
             input_mode: InputMode::Navigate,
             auto_return: true,
         });
@@ -2378,7 +2378,7 @@ mod run_focus_completion_tests {
 
         assert!(app.finalize_run_focus_if_idle());
 
-        assert_eq!(app.shell_view(), ShellView::Home);
+        assert_eq!(app.shell_view(), ShellView::Recommend);
         assert_eq!(app.input_mode(), InputMode::Navigate);
         assert!(app.activity().is_some_and(|session| {
             session
@@ -2422,10 +2422,10 @@ mod run_focus_completion_tests {
         session.mark_run_focus_terminal_pending("failed");
         session.run_focus_backgrounded = true;
         app.set_activity(Some(session));
-        app.set_shell_view(ShellView::Home);
+        app.set_shell_view(ShellView::Recommend);
 
         assert!(app.finalize_run_focus_if_idle());
-        assert_eq!(app.shell_view(), ShellView::Home);
+        assert_eq!(app.shell_view(), ShellView::Recommend);
     }
 
     #[test]
@@ -2493,7 +2493,7 @@ mod run_focus_completion_tests {
     #[test]
     fn final_fix_step_defers_workbench_navigation_until_origin_restores() {
         let mut app = ShellApp::new(V2Config::default(), None);
-        app.set_shell_view(ShellView::Home);
+        app.set_shell_view(ShellView::Recommend);
         app.engagement.set_phase(WorkflowPhase::Fix);
 
         let session = app.capture_run_focus_origin(ActivitySession::new("fix-fast"));
@@ -2511,6 +2511,6 @@ mod run_focus_completion_tests {
         assert_eq!(app.shell_view(), ShellView::Activity);
         assert_eq!(app.engagement.current_phase(), None);
         assert!(app.finalize_run_focus_if_idle());
-        assert_eq!(app.shell_view(), ShellView::Home);
+        assert_eq!(app.shell_view(), ShellView::Recommend);
     }
 }

@@ -6,7 +6,6 @@ use crate::ui_view_models::{
 use ratatui::layout::{Constraint, Direction, Layout};
 use ratatui::widgets::{Block, Borders, Clear, Paragraph, Wrap};
 
-mod confirm_dialog;
 mod keymap;
 mod keymap_reader;
 pub(crate) use keymap_reader::keymap_reader_scroll;
@@ -24,10 +23,6 @@ pub(crate) fn quit_confirm_lines(app: &ShellApp, area: Rect) -> Vec<Line<'static
         return quit_confirm_model_lines(quit_confirm_model(app), area.width as usize);
     }
     quit_confirmation::quit_page_lines(app, area)
-}
-
-pub(crate) fn confirm_dialog_lines(app: &ShellApp, area: Rect) -> Vec<Line<'static>> {
-    confirm_dialog::confirm_dialog_lines(app, area)
 }
 
 pub(crate) fn theme_picker_lines(app: &ShellApp, area: Rect) -> Vec<Line<'static>> {
@@ -92,7 +87,6 @@ fn contextual_overlay_lines(app: &ShellApp, area: Rect) -> Vec<Line<'static>> {
     let body_area = contextual_overlay_body_area(area);
     let lines = match app.shell_view() {
         ShellView::Catalog => return catalog_overlay_lines(app, body_area),
-        ShellView::ConfirmDialog => confirm_dialog_lines(app, body_area),
         ShellView::QuitConfirm => return quit_confirmation::quit_overlay_lines(app, body_area),
         ShellView::ThemePicker => theme_picker_lines(app, body_area),
         ShellView::Keymap => keymap_lines(app, body_area),
@@ -418,35 +412,13 @@ fn centered_rect(area: Rect, width: u16, height: u16) -> Rect {
 fn overlay_title(app: &ShellApp) -> &'static str {
     match app.shell_view() {
         ShellView::Catalog => " CAPABILITIES ",
-        ShellView::ConfirmDialog => " CONFIRM ",
         ShellView::QuitConfirm => " QUIT ",
         ShellView::ThemePicker => " THEME ",
         ShellView::Keymap => " KEYMAP ",
         ShellView::Help => " HELP ",
-        ShellView::UpdateAvailable if update_available_model(app).release_available => {
-            " UPDATE AVAILABLE "
-        }
         ShellView::UpdateAvailable => " UPDATE STATUS ",
         _ => " OVERLAY ",
     }
-}
-
-pub(in crate::renderer) fn overlay_header(
-    app: &ShellApp,
-    area: Rect,
-    title: &str,
-) -> Vec<Line<'static>> {
-    let mut lines = context_strip(app, area);
-    lines.push(blank());
-    lines.push(divider(title, area.width));
-    lines
-}
-
-pub(in crate::renderer) fn model_status(app: &ShellApp) -> String {
-    app.config()
-        .model
-        .clone()
-        .unwrap_or_else(|| "not configured".to_string())
 }
 
 fn boot_splash_model_lines(model: BootSplashModel, width: usize) -> Vec<Line<'static>> {
@@ -532,7 +504,7 @@ fn raw(value: impl Into<String>) -> Line<'static> {
 
 fn quit_confirm_model_lines(model: QuitConfirmModel, width: usize) -> Vec<Line<'static>> {
     let mut lines = vec![
-        quit_status_line(&model.status),
+        screen_status_line(&model.status),
         raw("─".repeat(width)),
         blank(),
     ];
@@ -555,17 +527,10 @@ fn quit_confirm_model_lines(model: QuitConfirmModel, width: usize) -> Vec<Line<'
     )));
     lines.push(blank());
     lines.push(raw("─".repeat(width)));
-    lines.push(raw(quit_footer_stage_line(width, &model.footer)));
-    lines.push(raw(quit_footer_keybind_line(&model.footer)));
-    lines.push(raw(format!(" kuzushi ({})>", model.footer.prompt_module)));
+    lines.push(raw(screen_footer_stage_line(width, &model.footer)));
+    lines.push(raw(screen_footer_keybind_line(&model.footer)));
+    lines.push(raw(screen_prompt_line(&model.footer)));
     lines
-}
-
-fn quit_status_line(status: &QuitConfirmStatus) -> Line<'static> {
-    raw(format!(
-        " KUZUSHI  target {}  ctx ✓ {}  model {}  module {}  cost {}",
-        status.target, status.ctx, status.model, status.module, status.cost
-    ))
 }
 
 fn quit_warning_box(width: usize, title: &str, body: &str) -> Vec<Line<'static>> {
@@ -585,25 +550,6 @@ fn quit_warning_box(width: usize, title: &str, body: &str) -> Vec<Line<'static>>
     }
     lines.push(raw(format!("   ╚{}╝", "═".repeat(width.saturating_sub(6)))));
     lines
-}
-
-fn quit_footer_stage_line(width: usize, footer: &QuitConfirmFooter) -> String {
-    let left = format!(" stage {} · routing direct", footer.stage);
-    let right = format!("Ctrl+C quit · findings {}", footer.findings);
-    let gap = width
-        .saturating_sub(display_width(&left) + display_width(&right))
-        .saturating_sub(1);
-    format!("{left}{}{right}", " ".repeat(gap))
-}
-
-fn quit_footer_keybind_line(footer: &QuitConfirmFooter) -> String {
-    let body = footer
-        .keybinds
-        .iter()
-        .map(|(key, label)| format!("{key} {label}"))
-        .collect::<Vec<_>>()
-        .join("   ");
-    format!(" {body}")
 }
 
 fn quit_section_divider(width: usize, title: &str) -> Line<'static> {

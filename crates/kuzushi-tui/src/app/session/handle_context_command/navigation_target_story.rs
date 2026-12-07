@@ -135,7 +135,7 @@ impl ShellApp {
             effects.push(ShellEffect::FinalizeGuidedScanOpen);
         }
         if let Some(input) = scan_input {
-            effects.extend(self.reduce_scan_start(None, input));
+            effects.extend(self.reduce_scan_start(None, Some(input)));
         }
         effects
     }
@@ -626,12 +626,9 @@ impl ShellApp {
     }
 }
 
-fn target_activation_scan_input(
-    source: TargetActivationSource,
-) -> Option<Option<serde_json::Value>> {
+fn target_activation_scan_input(source: TargetActivationSource) -> Option<serde_json::Value> {
     match source {
-        TargetActivationSource::ScriptedScan => Some(None),
-        TargetActivationSource::OfflineDemo => Some(Some(kuzushi_core::offline_demo_scan_input())),
+        TargetActivationSource::OfflineDemo => Some(kuzushi_core::offline_demo_scan_input()),
         TargetActivationSource::Command
         | TargetActivationSource::GuidedFull
         | TargetActivationSource::Picker => None,

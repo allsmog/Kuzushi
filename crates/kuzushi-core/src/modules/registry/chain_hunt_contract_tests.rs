@@ -150,12 +150,16 @@ fn confirmed_composite_findings_do_not_become_recursive_inputs() {
 }
 
 #[test]
-fn prepare_native_chain_hypothesis_fixture() {
+fn chain_hypothesis_fixture_seeds_two_findings() {
     let fixture = Fixture::new(3);
     assert_eq!(fixture.store.list_all_findings().unwrap().len(), 2);
-    let Ok(path) = std::env::var("KUZUSHI_CHAIN_FIXTURE_ROOT") else {
-        return;
-    };
+}
+
+#[test]
+#[ignore = "fixture generator: runs only with KUZUSHI_CHAIN_FIXTURE_ROOT set"]
+fn prepare_native_chain_hypothesis_fixture() {
+    let path = std::env::var("KUZUSHI_CHAIN_FIXTURE_ROOT")
+        .expect("KUZUSHI_CHAIN_FIXTURE_ROOT names the fixture output");
     let root = std::path::PathBuf::from(path);
     let receipt: serde_json::Value =
         serde_json::from_slice(&std::fs::read(root.join(".kuzushi/lesson-fixture.json")).unwrap())

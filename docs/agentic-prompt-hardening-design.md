@@ -1,6 +1,6 @@
 # Agentic prompt hardening design
 
-This document is the concrete replacement prompt suite and implementation design for hardening Kuzushi's active Rust/LangGraph agent prompts to the same fidelity as the legacy `docs/all-prompts.txt` prompt inventory while adding explicit defenses for untrusted repository content.
+This document is the concrete replacement prompt suite and implementation design for hardening Kuzushi's active Rust/LangGraph agent prompts to the same fidelity as the legacy TypeScript-era prompt inventory (removed; see git history) while adding explicit defenses for untrusted repository content.
 
 The intended implementation should happen in code after this design lands:
 

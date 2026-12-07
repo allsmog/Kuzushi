@@ -4,23 +4,22 @@ use crate::modules::{autonomy, AllowanceCategory, ModuleMaturity, ModuleRegistry
 #[test]
 fn recorded_capture_imports_keep_authorization_without_claiming_scan_completion() {
     let registry = ModuleRegistry::with_v2_builtins();
-    for name in ["recon:import", "bounty:import-har", "bounty:import-burp"] {
-        let tool = registry.resolve_tool(name).unwrap();
-        assert_eq!(phase_result_phase(tool), None, "{name}");
-        assert_eq!(autonomy::tool_has_phase_result(name), Some(false));
+    let name = "recon:import";
+    let tool = registry.resolve_tool(name).unwrap();
+    assert_eq!(phase_result_phase(tool), None, "{name}");
+    assert_eq!(autonomy::tool_has_phase_result(name), Some(false));
+    assert_eq!(
+        classify_descriptor(tool),
+        Some(ToolClassification::Phase(WorkflowPhase::Scan))
+    );
+    let mut previous = tool.clone();
+    previous.phase_result = true;
+    for posture in autonomy::AutonomyPosture::ORDER {
         assert_eq!(
-            classify_descriptor(tool),
-            Some(ToolClassification::Phase(WorkflowPhase::Scan))
+            autonomy::gate_descriptor(tool, *posture),
+            autonomy::gate_descriptor(&previous, *posture),
+            "{name}"
         );
-        let mut previous = tool.clone();
-        previous.phase_result = true;
-        for posture in autonomy::AutonomyPosture::ORDER {
-            assert_eq!(
-                autonomy::gate_descriptor(tool, *posture),
-                autonomy::gate_descriptor(&previous, *posture),
-                "{name}"
-            );
-        }
     }
     assert_eq!(
         phase_result_phase(registry.resolve_tool("sast:scan").unwrap()),

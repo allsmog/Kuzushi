@@ -12,7 +12,7 @@ from secret_settings import ledger
 def prepare(root, evidence):
     env = dict(os.environ, KUZUSHI_BULK_RELATIONSHIP_FIXTURE_OUT=str(root))
     result = subprocess.run([os.environ["KUZUSHI_BULK_RELATIONSHIP_TEST_BIN"], "--exact",
-        "app::relationships::bulk::tests::fixture::prepare_native_bulk_relationship_fixture", "--nocapture"],
+        "app::relationships::bulk::tests::fixture::prepare_native_bulk_relationship_fixture", "--ignored", "--nocapture"],
         env=env, capture_output=True, text=True, timeout=30, check=True)
     (evidence / "preparation.log").write_text(result.stdout + result.stderr)
     receipt = json.loads((root / ".kuzushi/bulk-fixture.json").read_text())

@@ -351,133 +351,10 @@ impl ShellApp {
         self.domain.clear_log();
     }
 
-    pub(crate) fn auth_screen_snapshot(&self) -> Option<&AuthScreenSnapshot> {
-        self.router.auth_screen_snapshot()
-    }
-
-    #[doc(hidden)]
-    pub fn replace_auth_screen_snapshot_for_test(&mut self, snapshot: Option<AuthScreenSnapshot>) {
-        self.router.set_auth_screen_snapshot(snapshot);
-    }
-
-    pub(crate) fn boot_splash_snapshot(&self) -> Option<&BootSplashSnapshot> {
-        self.router.boot_splash_snapshot()
-    }
-
-    #[doc(hidden)]
-    pub fn replace_boot_splash_snapshot_for_test(&mut self, snapshot: Option<BootSplashSnapshot>) {
-        self.router.set_boot_splash_snapshot(snapshot);
-    }
-
-    pub(crate) fn command_palette_snapshot(&self) -> Option<&CommandPaletteSnapshot> {
-        self.router.command_palette_snapshot()
-    }
-
-    #[doc(hidden)]
-    pub fn replace_command_palette_snapshot_for_test(
-        &mut self,
-        snapshot: Option<CommandPaletteSnapshot>,
-    ) {
-        self.router.set_command_palette_snapshot(snapshot);
-    }
-
-    pub(crate) fn config_screen_snapshot(&self) -> Option<&ConfigScreenSnapshot> {
-        self.router.config_screen_snapshot()
-    }
-
-    #[doc(hidden)]
-    pub fn replace_config_screen_snapshot_for_test(
-        &mut self,
-        snapshot: Option<ConfigScreenSnapshot>,
-    ) {
-        self.router.set_config_screen_snapshot(snapshot);
-    }
-
-    pub(crate) fn context_screen_snapshot(&self) -> Option<&ContextScreenSnapshot> {
-        self.router.context_screen_snapshot()
-    }
-
-    #[doc(hidden)]
-    pub fn replace_context_screen_snapshot_for_test(
-        &mut self,
-        snapshot: Option<ContextScreenSnapshot>,
-    ) {
-        self.router.set_context_screen_snapshot(snapshot);
-    }
-
-    pub(crate) fn cost_screen_snapshot(&self) -> Option<&CostScreenSnapshot> {
-        self.router.cost_screen_snapshot()
-    }
-
-    #[doc(hidden)]
-    pub fn replace_cost_screen_snapshot_for_test(&mut self, snapshot: Option<CostScreenSnapshot>) {
-        self.router.set_cost_screen_snapshot(snapshot);
-    }
-
-    pub(crate) fn confirm_dialog_snapshot(&self) -> Option<&ConfirmDialogSnapshot> {
-        self.router.confirm_dialog_snapshot()
-    }
-
-    #[doc(hidden)]
-    pub fn replace_confirm_dialog_snapshot_for_test(
-        &mut self,
-        snapshot: Option<ConfirmDialogSnapshot>,
-    ) {
-        self.router.set_confirm_dialog_snapshot(snapshot);
-    }
-
-    pub(crate) fn health_snapshot(&self) -> Option<&HealthSnapshot> {
-        self.router.health_snapshot()
-    }
-
-    #[doc(hidden)]
-    pub fn replace_health_snapshot_for_test(&mut self, snapshot: Option<HealthSnapshot>) {
-        self.router.set_health_snapshot(snapshot);
-    }
-
-    pub(crate) fn help_screen_snapshot(&self) -> Option<&HelpScreenSnapshot> {
-        self.router.help_screen_snapshot()
-    }
-
-    #[doc(hidden)]
-    pub fn replace_help_screen_snapshot_for_test(&mut self, snapshot: Option<HelpScreenSnapshot>) {
-        self.router.set_help_screen_snapshot(snapshot);
-    }
-
-    pub(crate) fn interruption_snapshot(&self) -> Option<&InterruptionSnapshot> {
-        self.router.interruption_snapshot()
-    }
-
-    #[doc(hidden)]
-    pub fn replace_interruption_snapshot_for_test(
-        &mut self,
-        snapshot: Option<InterruptionSnapshot>,
-    ) {
-        self.router.set_interruption_snapshot(snapshot);
-    }
-
-    pub(crate) fn keymap_snapshot(&self) -> Option<&KeymapSnapshot> {
-        self.router.keymap_snapshot()
-    }
-
-    #[doc(hidden)]
-    pub fn replace_keymap_snapshot_for_test(&mut self, snapshot: Option<KeymapSnapshot>) {
-        self.router.set_keymap_snapshot(snapshot);
-    }
-
-    pub(crate) fn options_screen_snapshot(&self) -> Option<&OptionsScreenSnapshot> {
-        self.router.options_screen_snapshot()
-    }
-
     #[doc(hidden)]
     pub fn open_options_for_test(&mut self, options: OptionsView) {
         self.router.set_options(options);
         self.set_shell_view(ShellView::Options);
-    }
-
-    #[doc(hidden)]
-    pub fn open_auth_method_picker_for_test(&mut self, provider: impl Into<String>) {
-        self.open_auth_method_picker(provider.into());
     }
 
     #[doc(hidden)]
@@ -492,8 +369,12 @@ impl ShellApp {
         self.set_shell_view(ShellView::Patch);
     }
 
-    #[doc(hidden)]
-    pub fn open_run_diff_for_test(&mut self, left: impl Into<String>, right: impl Into<String>) {
+    #[cfg(test)]
+    pub(crate) fn open_run_diff_for_test(
+        &mut self,
+        left: impl Into<String>,
+        right: impl Into<String>,
+    ) {
         self.router.run_diff_mut().open(left, right);
         self.set_shell_view(ShellView::RunDiff);
     }
@@ -508,65 +389,6 @@ impl ShellApp {
     pub fn open_trace_for_test(&mut self, run_id: impl Into<String>) {
         self.router.trace_mut().open(run_id);
         self.set_shell_view(ShellView::Trace);
-    }
-
-    #[doc(hidden)]
-    pub fn open_interruption_for_test(&mut self, view: InterruptionView) {
-        self.router.interruption_mut().open(view);
-        self.set_shell_view(ShellView::Interruption);
-    }
-
-    #[doc(hidden)]
-    pub fn replace_options_screen_snapshot_for_test(
-        &mut self,
-        snapshot: Option<OptionsScreenSnapshot>,
-    ) {
-        self.router.set_options_screen_snapshot(snapshot);
-    }
-
-    pub(crate) fn quit_confirm_snapshot(&self) -> Option<&QuitConfirmSnapshot> {
-        self.router.quit_confirm_snapshot()
-    }
-
-    #[doc(hidden)]
-    pub fn replace_quit_confirm_snapshot_for_test(
-        &mut self,
-        snapshot: Option<QuitConfirmSnapshot>,
-    ) {
-        self.router.set_quit_confirm_snapshot(snapshot);
-    }
-
-    pub(crate) fn sast_tasks_snapshot(&self) -> Option<&SastTasksSnapshot> {
-        self.router.sast_tasks_snapshot()
-    }
-
-    #[doc(hidden)]
-    pub fn replace_sast_tasks_snapshot_for_test(&mut self, snapshot: Option<SastTasksSnapshot>) {
-        self.router.set_sast_tasks_snapshot(snapshot);
-    }
-
-    pub(crate) fn theme_picker_snapshot(&self) -> Option<&ThemePickerSnapshot> {
-        self.router.theme_picker_snapshot()
-    }
-
-    #[doc(hidden)]
-    pub fn replace_theme_picker_snapshot_for_test(
-        &mut self,
-        snapshot: Option<ThemePickerSnapshot>,
-    ) {
-        self.router.set_theme_picker_snapshot(snapshot);
-    }
-
-    pub(crate) fn update_available_snapshot(&self) -> Option<&UpdateAvailableSnapshot> {
-        self.router.update_available_snapshot()
-    }
-
-    #[doc(hidden)]
-    pub fn replace_update_available_snapshot_for_test(
-        &mut self,
-        snapshot: Option<UpdateAvailableSnapshot>,
-    ) {
-        self.router.set_update_available_snapshot(snapshot);
     }
 
     pub fn focused_module(&self) -> Option<&str> {
@@ -1577,7 +1399,6 @@ pub(crate) fn contextual_surface_view(view: ShellView) -> bool {
             | ShellView::Relationships
             | ShellView::Lessons
             | ShellView::CommandPalette
-            | ShellView::ConfirmDialog
             | ShellView::QuitConfirm
             | ShellView::ThemePicker
             | ShellView::Keymap

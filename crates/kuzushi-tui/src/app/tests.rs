@@ -976,7 +976,7 @@ fn threat_dependent_run_waits_for_pending_threat_review_decision() {
     run_command(
         &mut app,
         ShellCommand::RunTool {
-            tool: Some("carlini-threat-hunt:run".to_string()),
+            tool: Some("offense-review:threat-hunt".to_string()),
             input: Some(r#"{"maxActors":1}"#.to_string()),
         },
     );
@@ -1626,11 +1626,11 @@ fn logs_command_routes_to_full_screen_transcript() {
     assert!(matches!(app.shell_view(), ShellView::Logs));
 
     // Aliases (log, transcript) reach the same view.
-    app.set_shell_view(ShellView::Home);
+    app.set_shell_view(ShellView::Recommend);
     run_command(&mut app, parse_command("log"));
     assert!(matches!(app.shell_view(), ShellView::Logs));
 
-    app.set_shell_view(ShellView::Home);
+    app.set_shell_view(ShellView::Recommend);
     run_command(&mut app, parse_command("transcript"));
     assert!(matches!(app.shell_view(), ShellView::Logs));
 }
@@ -2570,18 +2570,6 @@ fn command_effect_reducer_routes_existing_effectful_commands() {
     assert_eq!(
         command_effect_kind(ShellCommand::Full(Some(PathBuf::from(".")))),
         Some(EffectKind::OpenGuidedScan)
-    );
-    assert_eq!(
-        command_effect_kind(ShellCommand::Scan(Some(PathBuf::from(".")))),
-        Some(EffectKind::OpenGuidedScan)
-    );
-    assert_eq!(
-        command_effect_kind(ShellCommand::Scan(None)),
-        Some(EffectKind::OpenGuidedScan)
-    );
-    assert_eq!(
-        command_effect_kind(ShellCommand::ScriptedScan(Some(PathBuf::from(".")))),
-        Some(EffectKind::ActivateTarget)
     );
     assert_eq!(
         command_effect_kind(ShellCommand::Trace("latest".to_string())),
@@ -4068,7 +4056,6 @@ fn effect_routed_command_fixtures() -> Vec<(&'static str, ShellCommand)> {
         ("plan-apply", ShellCommand::PlanApply),
         ("plan-discard", ShellCommand::PlanDiscard),
         ("full", ShellCommand::Full(Some(PathBuf::from(".")))),
-        ("scan", ShellCommand::Scan(Some(PathBuf::from(".")))),
         (
             "set-option",
             ShellCommand::SetOption {
@@ -8743,11 +8730,11 @@ fn picker_prompt_focus_restores_tab_completion_hint() {
 #[test]
 fn ask_requires_target_before_model_and_unknown_prose_stays_deterministic() {
     let mut app = ShellApp::new(V2Config::default(), None);
-    app.set_shell_view(ShellView::Home);
+    app.set_shell_view(ShellView::Recommend);
 
     run_command(&mut app, parse_command("summarize this repo"));
 
-    assert_eq!(app.shell_view(), ShellView::Home);
+    assert_eq!(app.shell_view(), ShellView::Recommend);
     assert!(app.agent_chat().is_none());
     assert!(app.log_lines().iter().any(|line| {
         line.prefix == "error" && line.body.contains("Free-form chat is explicit only")
@@ -8757,7 +8744,7 @@ fn ask_requires_target_before_model_and_unknown_prose_stays_deterministic() {
 
     assert_eq!(
         app.shell_view(),
-        ShellView::Home,
+        ShellView::Recommend,
         "ask is a fallthrough; a refusal must not steal the current view"
     );
     let agent = app.agent_chat().unwrap();
@@ -8793,7 +8780,7 @@ fn exit_and_unknown_command_feedback_is_actionable() {
     }
 
     let mut app = ShellApp::new(V2Config::default(), None);
-    app.set_shell_view(ShellView::Home);
+    app.set_shell_view(ShellView::Recommend);
     submit_shell_line(&mut app, "/exitj");
 
     assert!(!app.should_quit());
@@ -8802,7 +8789,7 @@ fn exit_and_unknown_command_feedback_is_actionable() {
     }));
 
     let mut app = ShellApp::new(V2Config::default(), None);
-    app.set_shell_view(ShellView::Home);
+    app.set_shell_view(ShellView::Recommend);
     submit_shell_line(&mut app, "/definitely-not-real");
     let slash_error = app
         .log_lines()
@@ -8825,13 +8812,13 @@ fn exit_and_unknown_command_feedback_is_actionable() {
         .unwrap_or_default();
     assert!(missing_ask_error.contains("Next: /ask <question>"));
     assert!(app.agent_chat().is_none());
-    assert_eq!(app.shell_view(), ShellView::Home);
+    assert_eq!(app.shell_view(), ShellView::Recommend);
 }
 
 #[test]
 fn plain_scripted_unknown_command_prints_command_and_new_error_log() {
     let mut app = ShellApp::new(V2Config::default(), None);
-    app.set_shell_view(ShellView::Home);
+    app.set_shell_view(ShellView::Recommend);
 
     let output = render_plain_scripted_session(&mut app, &["/nope"], 80);
 
@@ -8839,7 +8826,7 @@ fn plain_scripted_unknown_command_prints_command_and_new_error_log() {
     assert!(output.contains("command: /nope"));
     assert!(output.contains("> /nope"));
     assert!(output.contains("error: unknown command \"/nope\". Next: /help"));
-    assert_eq!(app.shell_view(), ShellView::Home);
+    assert_eq!(app.shell_view(), ShellView::Recommend);
     assert_plain_output_strict_80(&output);
 }
 
@@ -12648,26 +12635,6 @@ fn app_with_findings_and_full_phase_access(count: usize) -> (tempfile::TempDir, 
     (target, app)
 }
 
-fn app_with_module_run_scan(paused: bool) -> (ShellApp, ScanCancellation) {
-    let mut app = ShellApp::new(V2Config::default(), None);
-    let cancel = ScanCancellation::default();
-    if paused {
-        cancel.pause();
-    }
-    app.set_scan_cancel_for_test(cancel.clone());
-    app.set_scan_panel(Some(ScanPanelState {
-        run_id: Some("run-1".to_string()),
-        target: PathBuf::from("."),
-        stage: if paused { "paused" } else { "running" }.to_string(),
-        findings_count: 0,
-        running: true,
-        abort_requested: false,
-        error: None,
-    }));
-    app.set_shell_view(ShellView::ModuleRun);
-    (app, cancel)
-}
-
 #[test]
 fn chain_alias_format_is_two_digit_zero_padded() {
     assert_eq!(format_chain_alias(0), "C-01");
@@ -13426,7 +13393,7 @@ fn external_state_artifacts_keep_workspace_file_caches_warm() {
 }
 
 #[test]
-fn scripted_cross_target_scan_activates_target_and_clears_session_options() {
+fn cross_target_activation_clears_cached_findings_and_session_options() {
     let _env_lock = env_test_lock();
     let home = tempfile::tempdir().unwrap();
     let _home = EnvVarGuard::set("HOME", home.path().to_string_lossy().as_ref());
@@ -13445,7 +13412,7 @@ fn scripted_cross_target_scan_activates_target_and_clears_session_options() {
         OptionScope::Session,
         OptionTarget::All,
         "session-marker",
-        serde_json::json!("keep-across-scripted-scan"),
+        serde_json::json!("keep-across-target-switch"),
     );
     app.findings_mut().push(Finding::new_semgrep(
         "stale.rule",
@@ -13458,21 +13425,18 @@ fn scripted_cross_target_scan_activates_target_and_clears_session_options() {
 
     let result = update(
         &mut app,
-        Msg::Cmd(ShellCommand::ScriptedScan(Some(
-            second.path().to_path_buf(),
+        Msg::Cmd(ShellCommand::Target(Some(
+            second.path().to_string_lossy().into_owned(),
         ))),
     );
 
     let Some(ShellEffect::ActivateTarget(activation)) = result.effects.into_iter().next() else {
-        panic!("explicit scripted scan should activate its target first");
+        panic!("an explicit target command should request activation");
     };
-    assert!(matches!(
-        activation.source,
-        TargetActivationSource::ScriptedScan
-    ));
+    assert!(matches!(activation.source, TargetActivationSource::Command));
     assert_eq!(app.target(), Some(first_workspace.root()));
 
-    let followups = app.activate_target_effect(activation);
+    app.activate_target_effect(activation);
 
     assert_eq!(app.target(), Some(second_workspace.root()));
     assert!(app.findings().is_empty(), "target A cache leaked into B");
@@ -13484,13 +13448,6 @@ fn scripted_cross_target_scan_activates_target_and_clears_session_options() {
             .is_none(),
         "session options must not leak across targets"
     );
-    assert!(matches!(
-        followups.last(),
-        Some(ShellEffect::PrepareScan(ScanStartPreparation {
-            target: None,
-            explicit_input: None,
-        }))
-    ));
     assert!(app.scan().is_none());
     assert!(!app.jobs().is_running(JobKind::Run));
 }
@@ -14960,12 +14917,6 @@ fn keybind_advertised_workbench_hotkeys_drive_state_transitions() {
                 assert!(!app.router.workbench().review().search_capture);
                 assert!(app.router.workbench().review().search_query.is_empty());
             }
-            ViewHotkeyAction::OpenNextPhase => {
-                let target = tempfile::tempdir().unwrap();
-                app.set_target(Some(target.path().to_path_buf()));
-                press_key(&mut app, key_event_for_trigger(binding.trigger));
-                assert!(matches!(app.shell_view(), ShellView::PlanningPicker));
-            }
             ViewHotkeyAction::Back => {
                 let mut app = app_with_findings(25);
                 app.push_nav_history(ShellView::Catalog);
@@ -15684,7 +15635,7 @@ fn resume_command_resumes_paused_scan() {
 }
 
 #[test]
-fn module_run_p_and_r_keys_pause_resume() {
+fn run_focus_p_and_r_keys_pause_resume() {
     let mut app = ShellApp::new(V2Config::default(), None);
     let cancel = ScanCancellation::default();
     app.set_scan_cancel_for_test(cancel.clone());
@@ -15697,7 +15648,7 @@ fn module_run_p_and_r_keys_pause_resume() {
         abort_requested: false,
         error: None,
     }));
-    app.set_shell_view(ShellView::ModuleRun);
+    app.set_shell_view(ShellView::Activity);
     app.set_input_mode(crate::InputMode::Navigate);
     press_key(
         &mut app,
@@ -15709,74 +15660,6 @@ fn module_run_p_and_r_keys_pause_resume() {
         KeyEvent::new(KeyCode::Char('r'), KeyModifiers::empty()),
     );
     assert!(!cancel.is_paused());
-}
-
-#[test]
-fn keybind_advertised_module_run_hotkeys_drive_state_transitions() {
-    let (app, _) = app_with_module_run_scan(false);
-    let advertised = app.view_keybindings();
-    assert!(advertised.iter().any(|binding| binding.hint == "1..4"));
-    assert!(advertised.iter().any(|binding| binding.hint == "p"));
-    assert!(!advertised.iter().any(|binding| binding.hint == "r"));
-
-    for binding in advertised {
-        match binding.action {
-            ViewHotkeyAction::ActorDetail(index) => {
-                let (mut app, _) = app_with_module_run_scan(false);
-                app.set_input_mode(crate::InputMode::Navigate);
-                press_key(&mut app, key_event_for_trigger(binding.trigger));
-                assert_eq!(app.shell_view(), ShellView::ActorDetail);
-                assert_eq!(app.router.actor_detail().index(), index);
-            }
-            ViewHotkeyAction::PauseScan => {
-                let (mut app, cancel) = app_with_module_run_scan(false);
-                app.set_input_mode(crate::InputMode::Navigate);
-                press_key(&mut app, key_event_for_trigger(binding.trigger));
-                assert!(cancel.is_paused());
-                assert_eq!(app.scan().map(|scan| scan.stage.as_str()), Some("paused"));
-            }
-            ViewHotkeyAction::ViewScrollUp
-            | ViewHotkeyAction::ViewScrollDown
-            | ViewHotkeyAction::ViewScrollTop
-            | ViewHotkeyAction::ViewScrollBottom
-            | ViewHotkeyAction::ViewPageUp
-            | ViewHotkeyAction::ViewPageDown => {
-                // Shared scroll base — exercise to confirm the key is consumed
-                // without panicking on the ModuleRun view.
-                let (mut app, _) = app_with_module_run_scan(false);
-                app.set_input_mode(crate::InputMode::Navigate);
-                press_key(&mut app, key_event_for_trigger(binding.trigger));
-            }
-            ViewHotkeyAction::Back => {
-                let (mut app, _) = app_with_module_run_scan(false);
-                app.push_nav_history(ShellView::Catalog);
-                app.set_input_mode(crate::InputMode::Navigate);
-                press_key(&mut app, key_event_for_trigger(binding.trigger));
-                assert_eq!(app.shell_view(), ShellView::ModuleRun);
-                assert_eq!(app.input_mode(), crate::InputMode::Prompt);
-            }
-            other => panic!("unexpected active module-run hotkey action: {other:?}"),
-        }
-    }
-
-    let (paused_app, _) = app_with_module_run_scan(true);
-    let paused_advertised = paused_app.view_keybindings();
-    assert!(paused_advertised
-        .iter()
-        .any(|binding| binding.hint == "1..4"));
-    assert!(paused_advertised.iter().any(|binding| binding.hint == "r"));
-    assert!(!paused_advertised.iter().any(|binding| binding.hint == "p"));
-
-    for binding in paused_advertised
-        .into_iter()
-        .filter(|binding| matches!(binding.action, ViewHotkeyAction::ResumeScan))
-    {
-        let (mut app, cancel) = app_with_module_run_scan(true);
-        app.set_input_mode(crate::InputMode::Navigate);
-        press_key(&mut app, key_event_for_trigger(binding.trigger));
-        assert!(!cancel.is_paused());
-        assert_eq!(app.scan().map(|scan| scan.stage.as_str()), Some("running"));
-    }
 }
 
 #[test]
@@ -18996,8 +18879,8 @@ fn plan_cursor_navigation_and_skip_toggle() {
 #[test]
 fn activity_command_opens_view_and_creates_session() {
     let mut app = ShellApp::new(V2Config::default(), None);
-    app.set_shell_view(ShellView::Home);
-    assert!(matches!(app.shell_view(), ShellView::Home));
+    app.set_shell_view(ShellView::Recommend);
+    assert!(matches!(app.shell_view(), ShellView::Recommend));
     assert!(app.activity().is_none());
 
     run_command(&mut app, ShellCommand::Activity);
@@ -19920,7 +19803,7 @@ fn foreground_visualization_opens_contextually_after_run_focus_restores() {
     let mut app = ShellApp::new(V2Config::default(), None);
     app.set_target(Some(temp.path().to_path_buf()));
     app.ui_mut().set_auto_open_viz(true);
-    app.set_shell_view(ShellView::Home);
+    app.set_shell_view(ShellView::Recommend);
     let session = app.capture_run_focus_origin(ActivitySession::new("run-viz"));
     app.set_activity(Some(session));
     app.set_shell_view(ShellView::Activity);
@@ -19940,7 +19823,7 @@ fn foreground_visualization_opens_contextually_after_run_focus_restores() {
     assert!(app.run_background_maintenance());
     assert_eq!(app.shell_view(), ShellView::Scene);
     assert_eq!(app.router.scene().page(), VizPage::Dfd);
-    assert_eq!(app.router.overlay_origin(), Some(ShellView::Home));
+    assert_eq!(app.router.overlay_origin(), Some(ShellView::Recommend));
 }
 
 /// The deferred deck re-checks content after the receipt refresh: a run that
@@ -19951,7 +19834,7 @@ fn deferred_visualization_without_artifact_restores_origin_instead_of_empty_deck
     use crate::scene3d::VizPage;
     let mut app = ShellApp::new(V2Config::default(), None);
     app.ui_mut().set_auto_open_viz(true);
-    app.set_shell_view(ShellView::Home);
+    app.set_shell_view(ShellView::Recommend);
     let session = app.capture_run_focus_origin(ActivitySession::new("run-viz"));
     app.set_activity(Some(session));
     app.set_shell_view(ShellView::Activity);
@@ -19962,7 +19845,7 @@ fn deferred_visualization_without_artifact_restores_origin_instead_of_empty_deck
         .mark_run_focus_terminal_pending("completed");
     assert!(app.run_background_maintenance());
 
-    assert_eq!(app.shell_view(), ShellView::Home);
+    assert_eq!(app.shell_view(), ShellView::Recommend);
     assert!(app
         .log_lines()
         .iter()
@@ -20054,11 +19937,11 @@ fn background_run_visualization_receipt_never_steals_focus() {
     let mut activity = ActivitySession::new("run-background");
     activity.run_focus_backgrounded = true;
     app.set_activity(Some(activity));
-    app.set_shell_view(ShellView::Home);
+    app.set_shell_view(ShellView::Recommend);
 
     app.auto_open_viz_page(VizPage::Dfd);
 
-    assert_eq!(app.shell_view(), ShellView::Home);
+    assert_eq!(app.shell_view(), ShellView::Recommend);
     assert!(app.log_lines().iter().any(|line| {
         line.prefix == "scene"
             && line
@@ -23133,7 +23016,7 @@ fn advance_steer_queue_yields_to_a_pending_prereq_chain() {
     // item must stay queued for the chain to finish first.
     app.engagement.set_pending_chain(PrereqChain::new(
         Vec::new(),
-        "carlini-threat-hunt:run".to_string(),
+        "offense-review:threat-hunt".to_string(),
         serde_json::Value::Null,
         None,
     ));

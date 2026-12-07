@@ -36,48 +36,6 @@ fn update_routes_command_messages() {
 }
 
 #[test]
-fn update_routes_scripted_scan_as_effect_data() {
-    let tmp = tempfile::tempdir().unwrap();
-    let mut app = ShellApp::new(V2Config::default(), None);
-
-    let result = update(
-        &mut app,
-        Msg::Cmd(ShellCommand::ScriptedScan(Some(tmp.path().to_path_buf()))),
-    );
-
-    assert!(result.changed);
-    assert_eq!(result.effects.len(), 1);
-    assert!(matches!(
-        result.effects[0],
-        ShellEffect::ActivateTarget(TargetActivation {
-            source: TargetActivationSource::ScriptedScan,
-            ..
-        })
-    ));
-    assert!(app.scan().is_none());
-    assert!(!app.jobs().is_running(JobKind::Run));
-}
-
-#[test]
-fn targetless_scripted_scan_keeps_the_existing_prepare_path() {
-    let target = tempfile::tempdir().unwrap();
-    let workspace = WorkspaceTarget::new(target.path()).unwrap();
-    let mut app = ShellApp::new(V2Config::default(), Some(&workspace));
-
-    let result = update(&mut app, Msg::Cmd(ShellCommand::ScriptedScan(None)));
-
-    assert!(result.changed);
-    assert!(matches!(
-        result.effects.as_slice(),
-        [ShellEffect::PrepareScan(ScanStartPreparation {
-            target: None,
-            ..
-        })]
-    ));
-    assert_eq!(app.target(), Some(workspace.root()));
-}
-
-#[test]
 fn update_returns_command_effects_without_executing_them() {
     let mut app = ShellApp::new(V2Config::default(), None);
 
@@ -95,7 +53,7 @@ fn update_terminal_enter_returns_submit_effects_without_executing_them() {
     let workspace = WorkspaceTarget::new(tmp.path()).unwrap();
     let history_path = tmp.path().join(".kuzushi/v3/shell-history.txt");
     let mut app = ShellApp::new(V2Config::default(), Some(&workspace));
-    app.set_shell_view(ShellView::Home);
+    app.set_shell_view(ShellView::Recommend);
     app.set_input("tools");
     app.set_cursor(app.input().chars().count());
 

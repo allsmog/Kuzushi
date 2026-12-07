@@ -18,7 +18,7 @@ def prepare(root, output):
         (root / name).unlink(missing_ok=True)
     env = dict(os.environ, KUZUSHI_LESSON_FIXTURE_OUT=str(root))
     result = subprocess.run([env["KUZUSHI_LESSON_TEST_BIN"], "--exact",
-        "app::lessons::tests::fixture::prepare_native_reviewed_lesson_fixture", "--nocapture"],
+        "app::lessons::tests::fixture::prepare_native_reviewed_lesson_fixture", "--ignored", "--nocapture"],
         env=env, capture_output=True, text=True, timeout=30, check=True)
     (output / "fixture-prepare.log").write_text(result.stdout + result.stderr)
     fixture = json.loads((root / ".kuzushi/lesson-fixture.json").read_text())

@@ -133,8 +133,8 @@ fn hex_fingerprint(fingerprint: &[u8; 32]) -> String {
 }
 
 fn stage_implementation_identity() -> Option<String> {
-    let git_sha = option_env!("KUZUSHI_GIT_SHA")?.trim();
-    (!git_sha.is_empty()).then(|| format!("{}@{git_sha}", env!("CARGO_PKG_VERSION")))
+    let git_sha = crate::identity::build::build_identity().git_sha?;
+    Some(format!("{}@{git_sha}", env!("CARGO_PKG_VERSION")))
 }
 
 struct StageCheckpointState {

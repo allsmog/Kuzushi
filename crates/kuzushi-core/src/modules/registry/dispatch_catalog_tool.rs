@@ -66,8 +66,6 @@ pub(in crate::modules) fn dispatch_context_workspace_tool(
         "workspace:import-findings" => Some(workspace_import_findings_tool(input, ctx)),
         name if name.starts_with("campaign:") => dispatch_campaign_tool(name, input, ctx),
         "engagement:aim" => Some(engagement_aim_tool(input, ctx)),
-        "bounty:import-har" => Some(bounty_import_har_tool(input, ctx)),
-        "bounty:import-burp" => Some(bounty_import_burp_tool(input, ctx)),
         name if name.starts_with("pack:") => dispatch_pack_tool(name, input, ctx, runtime),
         "entry-points:extract" => Some(run_entry_points_extract(input, ctx)),
         _ => dispatch_finding_ledger_tool(name, input, ctx),
@@ -245,7 +243,7 @@ fn workspace_import_findings_tool(input: &Value, ctx: &ToolExecutionContext<'_>)
     let workspace = ctx
         .workspace
         .context("workspace:import-findings requires an active workspace target")?;
-    let path = bounty_import_path(input, "workspace:import-findings")?;
+    let path = ledger_import_path(input, "workspace:import-findings")?;
     let tool_label =
         string_input_any(input, &["tool"]).unwrap_or_else(|| "external-ledger".to_string());
     let summary = crate::findings::import::import_ledger_jsonl(workspace, &path, &tool_label)?;
@@ -259,58 +257,13 @@ fn workspace_import_findings_tool(input: &Value, ctx: &ToolExecutionContext<'_>)
     }))
 }
 
-fn bounty_import_har_tool(input: &Value, ctx: &ToolExecutionContext<'_>) -> Result<Value> {
-    let workspace = ctx
-        .workspace
-        .context("bounty:import-har requires an active workspace target")?;
-    let path = bounty_import_path(input, "bounty:import-har")?;
-    let summary = crate::findings::import::import_har(workspace, &path)?;
-    Ok(json!({
-        "ok": true,
-        "output": format!(
-            "bounty:import-har imported {} finding(s){} from {}",
-            summary.imported,
-            capture_skip_suffix(summary.skipped_out_of_scope, summary.skipped_unusable),
-            summary.source_path,
-        ),
-        "data": summary,
-    }))
-}
-
-fn bounty_import_burp_tool(input: &Value, ctx: &ToolExecutionContext<'_>) -> Result<Value> {
-    let workspace = ctx
-        .workspace
-        .context("bounty:import-burp requires an active workspace target")?;
-    let path = bounty_import_path(input, "bounty:import-burp")?;
-    let summary = crate::findings::import::import_burp_xml(workspace, &path)?;
-    Ok(json!({
-        "ok": true,
-        "output": format!(
-            "bounty:import-burp imported {} finding(s){} from {}",
-            summary.imported,
-            capture_skip_suffix(summary.skipped_out_of_scope, summary.skipped_unusable),
-            summary.source_path,
-        ),
-        "data": summary,
-    }))
-}
-
-fn bounty_import_path(input: &Value, tool: &str) -> Result<std::path::PathBuf> {
+fn ledger_import_path(input: &Value, tool: &str) -> Result<std::path::PathBuf> {
     let raw = input
         .get("path")
         .and_then(Value::as_str)
         .filter(|value| !value.trim().is_empty())
         .ok_or_else(|| anyhow::anyhow!("{tool} requires path=<file>"))?;
     Ok(std::path::PathBuf::from(raw))
-}
-
-/// Name every entry the capture carried that did not become a finding. A
-/// silent drop would leave the operator comparing the import count against
-/// their capture with no explanation for the difference.
-fn capture_skip_suffix(out_of_scope: usize, unusable: usize) -> String {
-    crate::findings::import::capture_skip_phrase(out_of_scope, unusable)
-        .map(|phrase| format!(" ({phrase})"))
-        .unwrap_or_default()
 }
 
 pub(in crate::modules) fn workspace_status_json(ctx: &ToolExecutionContext<'_>) -> Value {
@@ -679,9 +632,7 @@ pub(in crate::modules) fn dispatch_agentic_security_tool(
             Some(run_ndiff_extract_fix_pattern(input.clone(), ctx, runtime))
         }
         "ndiff:hunt-variants" => Some(run_ndiff_hunt_variants(input.clone(), ctx, runtime)),
-        "carlini-threat-hunt:run" | "offense-review:threat-hunt" => {
-            Some(run_carlini_threat_hunt(input.clone(), ctx, runtime))
-        }
+        "offense-review:threat-hunt" => Some(run_carlini_threat_hunt(input.clone(), ctx, runtime)),
         "pipeline:taint-cwe-select" => Some(run_taint_cwe_select(input.clone(), ctx, runtime)),
         "taint-iris:hunt" => Some(run_taint_iris_tool(input, ctx, runtime)),
         name if name.starts_with("taint-iris-next:") => {

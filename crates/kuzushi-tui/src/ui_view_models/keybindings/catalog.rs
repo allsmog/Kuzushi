@@ -40,7 +40,6 @@ fn root_catalog_escape_binding(app: &ShellApp) -> FooterKeybinding {
 
 pub(super) fn keybindings(app: &ShellApp) -> Option<Vec<FooterKeybinding>> {
     match app.shell_view() {
-        ShellView::Home => Some(home_keybindings()),
         ShellView::Catalog if !app.router.catalog().is_expanded() => {
             Some(collapsed_catalog_keybindings())
         }
@@ -48,17 +47,6 @@ pub(super) fn keybindings(app: &ShellApp) -> Option<Vec<FooterKeybinding>> {
         ShellView::Recommend => Some(recommend_keybindings(app)),
         _ => None,
     }
-}
-
-fn home_keybindings() -> Vec<FooterKeybinding> {
-    vec![
-        bind("Ctrl+G", "palette"),
-        bind("n", "next phase"),
-        bind("modules", "browse"),
-        bind("options sast:scan", "tune scan"),
-        bind("scan", "Scan phase planner"),
-        bind("Ctrl+C", "exit"),
-    ]
 }
 
 fn collapsed_catalog_keybindings() -> Vec<FooterKeybinding> {

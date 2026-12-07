@@ -10,12 +10,12 @@ fn routing_mode_defaults_to_shell() {
 }
 
 #[test]
-fn catalog_routing_ignores_stale_module_focus_but_module_view_reports_it() {
+fn catalog_routing_ignores_stale_module_focus_but_tools_view_reports_it() {
     let mut app = ShellApp::new(V2Config::default(), None);
     app.set_focused_module(Some("sast".to_string()));
 
     assert_eq!(routing_mode(&app), RoutingMode::Shell);
-    app.set_shell_view(ShellView::Module);
+    app.set_shell_view(ShellView::Tools);
     assert_eq!(routing_mode(&app), RoutingMode::Module);
 }
 
@@ -27,15 +27,6 @@ fn routing_mode_prioritizes_run_over_plan_and_module() {
     app.set_running_tool_for_test("triage:run");
 
     assert_eq!(routing_mode(&app), RoutingMode::Run);
-}
-
-#[test]
-fn module_run_transcript_does_not_count_as_live_activity() {
-    let mut app = ShellApp::new(V2Config::default(), None);
-    app.set_shell_view(ShellView::ModuleRun);
-
-    assert!(!has_run_activity(&app));
-    assert_eq!(routing_mode(&app), RoutingMode::Shell);
 }
 
 #[test]
@@ -60,7 +51,7 @@ fn uses_activity_frame_only_for_active_activity_view() {
     app.set_activity(Some(crate::ActivitySession::new("run-active")));
     assert!(uses_activity_frame(&app));
 
-    app.set_shell_view(ShellView::ModuleRun);
+    app.set_shell_view(ShellView::Logs);
     assert!(!uses_activity_frame(&app));
 }
 

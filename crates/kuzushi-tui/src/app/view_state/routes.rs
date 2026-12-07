@@ -32,26 +32,9 @@ pub struct RouterState {
     overlay_origin: Option<crate::app::ShellView>,
     overlay_input_mode: Option<crate::app::InputMode>,
     focused_module: Option<String>,
-    auth_screen_snapshot: Option<crate::app::AuthScreenSnapshot>,
-    boot_splash_snapshot: Option<crate::app::BootSplashSnapshot>,
-    command_palette_snapshot: Option<crate::app::CommandPaletteSnapshot>,
-    config_screen_snapshot: Option<crate::app::ConfigScreenSnapshot>,
-    context_screen_snapshot: Option<crate::app::ContextScreenSnapshot>,
-    cost_screen_snapshot: Option<crate::app::CostScreenSnapshot>,
-    confirm_dialog_snapshot: Option<crate::app::ConfirmDialogSnapshot>,
-    health_snapshot: Option<crate::app::HealthSnapshot>,
-    help_screen_snapshot: Option<crate::app::HelpScreenSnapshot>,
-    interruption_snapshot: Option<crate::app::InterruptionSnapshot>,
-    keymap_snapshot: Option<crate::app::KeymapSnapshot>,
-    options_screen_snapshot: Option<crate::app::OptionsScreenSnapshot>,
     options: crate::app::OptionsView,
     options_browser: OptionsBrowserState,
-    interruption: InterruptionRouteState,
-    quit_confirm_snapshot: Option<crate::app::QuitConfirmSnapshot>,
     quit_confirm_scroll: usize,
-    sast_tasks_snapshot: Option<crate::app::SastTasksSnapshot>,
-    theme_picker_snapshot: Option<crate::app::ThemePickerSnapshot>,
-    update_available_snapshot: Option<crate::app::UpdateAvailableSnapshot>,
     navigation: NavigationRouteState,
     auth: AuthRouteState,
     command_palette: CommandPaletteRouteState,
@@ -147,132 +130,6 @@ impl RouterState {
         self.focused_module = None;
     }
 
-    pub(crate) fn auth_screen_snapshot(&self) -> Option<&crate::app::AuthScreenSnapshot> {
-        self.auth_screen_snapshot.as_ref()
-    }
-
-    pub(crate) fn set_auth_screen_snapshot(
-        &mut self,
-        snapshot: Option<crate::app::AuthScreenSnapshot>,
-    ) {
-        self.auth_screen_snapshot = snapshot;
-    }
-
-    pub(crate) fn boot_splash_snapshot(&self) -> Option<&crate::app::BootSplashSnapshot> {
-        self.boot_splash_snapshot.as_ref()
-    }
-
-    pub(crate) fn set_boot_splash_snapshot(
-        &mut self,
-        snapshot: Option<crate::app::BootSplashSnapshot>,
-    ) {
-        self.boot_splash_snapshot = snapshot;
-    }
-
-    pub(crate) fn command_palette_snapshot(&self) -> Option<&crate::app::CommandPaletteSnapshot> {
-        self.command_palette_snapshot.as_ref()
-    }
-
-    pub(crate) fn set_command_palette_snapshot(
-        &mut self,
-        snapshot: Option<crate::app::CommandPaletteSnapshot>,
-    ) {
-        self.command_palette_snapshot = snapshot;
-    }
-
-    pub(crate) fn config_screen_snapshot(&self) -> Option<&crate::app::ConfigScreenSnapshot> {
-        self.config_screen_snapshot.as_ref()
-    }
-
-    pub(crate) fn set_config_screen_snapshot(
-        &mut self,
-        snapshot: Option<crate::app::ConfigScreenSnapshot>,
-    ) {
-        self.config_screen_snapshot = snapshot;
-    }
-
-    pub(crate) fn context_screen_snapshot(&self) -> Option<&crate::app::ContextScreenSnapshot> {
-        self.context_screen_snapshot.as_ref()
-    }
-
-    pub(crate) fn set_context_screen_snapshot(
-        &mut self,
-        snapshot: Option<crate::app::ContextScreenSnapshot>,
-    ) {
-        self.context_screen_snapshot = snapshot;
-    }
-
-    pub(crate) fn cost_screen_snapshot(&self) -> Option<&crate::app::CostScreenSnapshot> {
-        self.cost_screen_snapshot.as_ref()
-    }
-
-    pub(crate) fn set_cost_screen_snapshot(
-        &mut self,
-        snapshot: Option<crate::app::CostScreenSnapshot>,
-    ) {
-        self.cost_screen_snapshot = snapshot;
-    }
-
-    pub(crate) fn confirm_dialog_snapshot(&self) -> Option<&crate::app::ConfirmDialogSnapshot> {
-        self.confirm_dialog_snapshot.as_ref()
-    }
-
-    pub(crate) fn set_confirm_dialog_snapshot(
-        &mut self,
-        snapshot: Option<crate::app::ConfirmDialogSnapshot>,
-    ) {
-        self.confirm_dialog_snapshot = snapshot;
-    }
-
-    pub(crate) fn health_snapshot(&self) -> Option<&crate::app::HealthSnapshot> {
-        self.health_snapshot.as_ref()
-    }
-
-    pub(crate) fn set_health_snapshot(&mut self, snapshot: Option<crate::app::HealthSnapshot>) {
-        self.health_snapshot = snapshot;
-    }
-
-    pub(crate) fn help_screen_snapshot(&self) -> Option<&crate::app::HelpScreenSnapshot> {
-        self.help_screen_snapshot.as_ref()
-    }
-
-    pub(crate) fn set_help_screen_snapshot(
-        &mut self,
-        snapshot: Option<crate::app::HelpScreenSnapshot>,
-    ) {
-        self.help_screen_snapshot = snapshot;
-    }
-
-    pub(crate) fn interruption_snapshot(&self) -> Option<&crate::app::InterruptionSnapshot> {
-        self.interruption_snapshot.as_ref()
-    }
-
-    pub(crate) fn set_interruption_snapshot(
-        &mut self,
-        snapshot: Option<crate::app::InterruptionSnapshot>,
-    ) {
-        self.interruption_snapshot = snapshot;
-    }
-
-    pub(crate) fn keymap_snapshot(&self) -> Option<&crate::app::KeymapSnapshot> {
-        self.keymap_snapshot.as_ref()
-    }
-
-    pub(crate) fn set_keymap_snapshot(&mut self, snapshot: Option<crate::app::KeymapSnapshot>) {
-        self.keymap_snapshot = snapshot;
-    }
-
-    pub(crate) fn options_screen_snapshot(&self) -> Option<&crate::app::OptionsScreenSnapshot> {
-        self.options_screen_snapshot.as_ref()
-    }
-
-    pub(crate) fn set_options_screen_snapshot(
-        &mut self,
-        snapshot: Option<crate::app::OptionsScreenSnapshot>,
-    ) {
-        self.options_screen_snapshot = snapshot;
-    }
-
     pub(crate) fn options(&self) -> &crate::app::OptionsView {
         &self.options
     }
@@ -307,51 +164,6 @@ impl RouterState {
     }
     pub(crate) fn set_quit_confirm_scroll(&mut self, offset: usize) {
         self.quit_confirm_scroll = offset.min(u16::MAX as usize);
-    }
-
-    pub(crate) fn quit_confirm_snapshot(&self) -> Option<&crate::app::QuitConfirmSnapshot> {
-        self.quit_confirm_snapshot.as_ref()
-    }
-
-    pub(crate) fn set_quit_confirm_snapshot(
-        &mut self,
-        snapshot: Option<crate::app::QuitConfirmSnapshot>,
-    ) {
-        self.quit_confirm_snapshot = snapshot;
-        self.quit_confirm_scroll = 0;
-    }
-
-    pub(crate) fn sast_tasks_snapshot(&self) -> Option<&crate::app::SastTasksSnapshot> {
-        self.sast_tasks_snapshot.as_ref()
-    }
-
-    pub(crate) fn set_sast_tasks_snapshot(
-        &mut self,
-        snapshot: Option<crate::app::SastTasksSnapshot>,
-    ) {
-        self.sast_tasks_snapshot = snapshot;
-    }
-
-    pub(crate) fn theme_picker_snapshot(&self) -> Option<&crate::app::ThemePickerSnapshot> {
-        self.theme_picker_snapshot.as_ref()
-    }
-
-    pub(crate) fn set_theme_picker_snapshot(
-        &mut self,
-        snapshot: Option<crate::app::ThemePickerSnapshot>,
-    ) {
-        self.theme_picker_snapshot = snapshot;
-    }
-
-    pub(crate) fn update_available_snapshot(&self) -> Option<&crate::app::UpdateAvailableSnapshot> {
-        self.update_available_snapshot.as_ref()
-    }
-
-    pub(crate) fn set_update_available_snapshot(
-        &mut self,
-        snapshot: Option<crate::app::UpdateAvailableSnapshot>,
-    ) {
-        self.update_available_snapshot = snapshot;
     }
 
     pub(crate) fn navigation(&self) -> &NavigationRouteState {
@@ -584,14 +396,6 @@ impl RouterState {
 
     pub(crate) fn run_diff_mut(&mut self) -> &mut RunDiffRouteState {
         &mut self.run_diff
-    }
-
-    pub(crate) fn interruption(&self) -> &InterruptionRouteState {
-        &self.interruption
-    }
-
-    pub(crate) fn interruption_mut(&mut self) -> &mut InterruptionRouteState {
-        &mut self.interruption
     }
 
     pub(crate) fn replay(&self) -> &RunArtifactRouteState {
@@ -2184,29 +1988,6 @@ impl RunDiffRouteState {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct InterruptionRouteState {
-    view: crate::app::InterruptionView,
-}
-
-impl Default for InterruptionRouteState {
-    fn default() -> Self {
-        Self {
-            view: crate::app::InterruptionView::NoModel,
-        }
-    }
-}
-
-impl InterruptionRouteState {
-    pub(crate) fn open(&mut self, view: crate::app::InterruptionView) {
-        self.view = view;
-    }
-
-    pub(crate) fn view(&self) -> crate::app::InterruptionView {
-        self.view
-    }
-}
-
 #[cfg(test)]
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct PwnRouteState {
@@ -2246,34 +2027,6 @@ fn shifted_cursor(current: usize, delta: i32, len: usize) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn router_owns_overlay_snapshots() {
-        let mut router = RouterState::default();
-        let boot = boot_snapshot();
-        let health = health_snapshot();
-        let interruption = interruption_snapshot();
-        let keymap = keymap_snapshot();
-        let quit = quit_snapshot();
-        let theme = theme_snapshot();
-        let update = update_snapshot();
-
-        router.set_boot_splash_snapshot(Some(boot.clone()));
-        router.set_health_snapshot(Some(health.clone()));
-        router.set_interruption_snapshot(Some(interruption.clone()));
-        router.set_keymap_snapshot(Some(keymap.clone()));
-        router.set_quit_confirm_snapshot(Some(quit.clone()));
-        router.set_theme_picker_snapshot(Some(theme.clone()));
-        router.set_update_available_snapshot(Some(update.clone()));
-
-        assert_eq!(router.boot_splash_snapshot(), Some(&boot));
-        assert_eq!(router.health_snapshot(), Some(&health));
-        assert_eq!(router.interruption_snapshot(), Some(&interruption));
-        assert_eq!(router.keymap_snapshot(), Some(&keymap));
-        assert_eq!(router.quit_confirm_snapshot(), Some(&quit));
-        assert_eq!(router.theme_picker_snapshot(), Some(&theme));
-        assert_eq!(router.update_available_snapshot(), Some(&update));
-    }
 
     #[test]
     fn findings_route_owns_active_filter() {
@@ -2378,172 +2131,5 @@ mod tests {
         route.set_summary_component_selection(1, 3);
         route.scroll_summary(-1, 2);
         assert_eq!(route.summary_scroll(), -2);
-    }
-
-    fn boot_snapshot() -> crate::app::BootSplashSnapshot {
-        crate::app::BootSplashSnapshot {
-            version_line: "v-test".to_string(),
-            checks: vec![crate::app::BootSplashCheck::new(
-                crate::app::BootSplashCheckState::Ok,
-                "config",
-                "loaded",
-            )],
-            primary_hint: "primary".to_string(),
-            secondary_hint: "secondary".to_string(),
-        }
-    }
-
-    fn keymap_snapshot() -> crate::app::KeymapSnapshot {
-        crate::app::KeymapSnapshot {
-            status: keymap_status(),
-            event_time: "12:00:00".to_string(),
-            sections: vec![crate::app::KeymapSection::new(
-                "GLOBAL",
-                "work everywhere",
-                vec![crate::app::KeymapBindingRow::new("?", "help")],
-            )],
-            note: "note".to_string(),
-            footer: crate::app::KeymapFooter {
-                stage: "keys".to_string(),
-                findings: 0,
-                keybinds: Vec::new(),
-                prompt_module: "help".to_string(),
-            },
-        }
-    }
-
-    fn health_snapshot() -> crate::app::HealthSnapshot {
-        crate::app::HealthSnapshot {
-            status: crate::app::HealthStatus {
-                target: "target".to_string(),
-                ctx: "ctx".to_string(),
-                model: "model".to_string(),
-                module: "doctor".to_string(),
-                cost: "$0.00".to_string(),
-            },
-            body_rows: vec!["body".to_string()],
-            footer: crate::app::HealthFooter {
-                stage: "doctor".to_string(),
-                findings: 0,
-                keybinds: Vec::new(),
-                prompt_module: None,
-            },
-        }
-    }
-
-    fn interruption_snapshot() -> crate::app::InterruptionSnapshot {
-        crate::app::InterruptionSnapshot {
-            view: crate::app::InterruptionView::NoBinary,
-            status: crate::app::InterruptionStatus {
-                target: "target".to_string(),
-                ctx: "ctx".to_string(),
-                model: "model".to_string(),
-                module: "codeql".to_string(),
-                cost: "$0.00".to_string(),
-            },
-            body_rows: vec!["body".to_string()],
-            footer: crate::app::InterruptionFooter {
-                stage: "refused".to_string(),
-                findings: 0,
-                keybinds: Vec::new(),
-                prompt_module: Some("codeql".to_string()),
-            },
-        }
-    }
-
-    fn keymap_status() -> crate::app::KeymapStatus {
-        crate::app::KeymapStatus {
-            target: "target".to_string(),
-            ctx: "ctx".to_string(),
-            model: "model".to_string(),
-            module: "keys".to_string(),
-            cost: "$0.00".to_string(),
-        }
-    }
-
-    fn quit_snapshot() -> crate::app::QuitConfirmSnapshot {
-        crate::app::QuitConfirmSnapshot {
-            status: quit_status(),
-            timestamp: "12:00:00".to_string(),
-            warning_title: "CONFIRM".to_string(),
-            warning_body: "body".to_string(),
-            sections: Vec::new(),
-            default_line: "default".to_string(),
-            footer: crate::app::QuitConfirmFooter {
-                stage: "quit".to_string(),
-                findings: 0,
-                keybinds: Vec::new(),
-                prompt_module: "quit".to_string(),
-            },
-        }
-    }
-
-    fn quit_status() -> crate::app::QuitConfirmStatus {
-        crate::app::QuitConfirmStatus {
-            target: "target".to_string(),
-            ctx: "ctx".to_string(),
-            model: "model".to_string(),
-            module: "quit".to_string(),
-            cost: "$0.00".to_string(),
-        }
-    }
-
-    fn theme_snapshot() -> crate::app::ThemePickerSnapshot {
-        crate::app::ThemePickerSnapshot {
-            status: theme_status(),
-            event_time: "12:00:00".to_string(),
-            current_theme: "default".to_string(),
-            source_hint: "source".to_string(),
-            tty_override_hint: "tty".to_string(),
-            palettes: vec![crate::app::ThemePaletteRow::new(
-                "default", "bg", "fg", "accent", "sev", "blurb",
-            )],
-            selected_palette: 0,
-            preview_title: "preview".to_string(),
-            preview_rows: Vec::new(),
-            accessibility_rows: Vec::new(),
-            custom_rows: Vec::new(),
-            flow_time: "12:00:00".to_string(),
-            flow_hint: "hint".to_string(),
-            footer: crate::app::ThemePickerFooter {
-                stage: "theme".to_string(),
-                findings: 0,
-                keybinds: Vec::new(),
-                prompt_module: "theme".to_string(),
-            },
-        }
-    }
-
-    fn theme_status() -> crate::app::ThemePickerStatus {
-        crate::app::ThemePickerStatus {
-            target: "target".to_string(),
-            ctx: "ctx".to_string(),
-            model: "model".to_string(),
-            module: "theme".to_string(),
-            cost: "$0.00".to_string(),
-        }
-    }
-
-    fn update_snapshot() -> crate::app::UpdateAvailableSnapshot {
-        crate::app::UpdateAvailableSnapshot {
-            status: update_status(),
-            body_rows: vec!["UPDATE".to_string()],
-            footer: crate::app::UpdateAvailableFooter {
-                stage: "update".to_string(),
-                findings: 0,
-                keybinds: Vec::new(),
-                prompt_module: None,
-            },
-        }
-    }
-
-    fn update_status() -> crate::app::UpdateAvailableStatus {
-        crate::app::UpdateAvailableStatus {
-            target: "target".to_string(),
-            ctx: "ctx".to_string(),
-            model: "model".to_string(),
-            module: "update".to_string(),
-            cost: "$0.00".to_string(),
-        }
     }
 }

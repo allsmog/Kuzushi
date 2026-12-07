@@ -11,7 +11,6 @@ fn metadata_import_does_not_publish_a_scan_attempt() {
         "variant:lift-pattern",
         "variant:hunt",
         "offense-review:threat-hunt",
-        "carlini-threat-hunt:run",
         "ndiff:hunt-variants",
         "android-apk:scan",
         "codeql:scan",

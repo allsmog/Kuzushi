@@ -80,12 +80,6 @@ pub(crate) fn uses_scene_frame(app: &ShellApp) -> bool {
 }
 
 pub(crate) fn plain_render_mode(app: &ShellApp) -> PlainRenderMode<'_> {
-    if app.auth_screen_snapshot().is_some() {
-        return PlainRenderMode::LineBased {
-            include_context_strip: false,
-        };
-    }
-
     if let Some(model) = interactive_only_plain_model(app) {
         return PlainRenderMode::InteractiveOnly(model);
     }

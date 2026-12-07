@@ -350,16 +350,12 @@ fn workbench_finding() -> kuzushi_core::Finding {
 #[test]
 fn footer_keybindings_include_shell_completion_prefix() {
     let mut app = ShellApp::new(V2Config::default(), None);
-    app.set_shell_view(ShellView::Home);
+    app.set_shell_view(ShellView::Recommend);
 
     let bindings = footer_keybindings(&app);
 
     assert_eq!(bindings[0], bind("Tab", "complete"));
-    assert!(bindings.contains(&bind("modules", "browse")));
-    assert!(bindings.contains(&bind("workbench", "phase workflow")));
-    assert!(!bindings.contains(&bind("n", "next phase")));
-    assert!(bindings.contains(&bind("options sast:scan", "tune scan")));
-    assert!(bindings.contains(&bind("Ctrl+C", "exit")));
+    assert!(bindings.contains(&bind("Ctrl+G", "palette")));
 }
 
 #[test]
@@ -580,11 +576,7 @@ fn permission_policy_footer_separates_commands_from_scroll_keys() {
 
 #[test]
 fn footers_do_not_relabel_back_as_home() {
-    for view in [
-        ShellView::Recommend,
-        ShellView::Threat,
-        ShellView::ModuleRun,
-    ] {
+    for view in [ShellView::Recommend, ShellView::Threat] {
         let mut app = ShellApp::new(V2Config::default(), None);
         app.set_shell_view(view);
         let bindings = footer_keybindings(&app);

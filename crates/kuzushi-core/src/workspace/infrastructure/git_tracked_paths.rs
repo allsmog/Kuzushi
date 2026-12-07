@@ -26,7 +26,7 @@ pub(crate) fn git_tracked_relative_paths(
     max_entries: usize,
     should_cancel: &dyn Fn() -> bool,
 ) -> Result<GitIndexEnumeration> {
-    let mut command = Command::new("git");
+    let mut command = crate::git_command::safe_git_command_for_repo(root);
     command
         .arg("-C")
         .arg(root)

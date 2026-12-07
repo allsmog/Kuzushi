@@ -3515,7 +3515,7 @@ OUT
 
         let result = registry
             .execute_tool_with_runtime(
-                "carlini-threat-hunt:run",
+                "offense-review:threat-hunt",
                 json!({"maxActors": 1, "runsPerActor": 1}),
                 &ctx,
                 Some(&accounted),
@@ -3557,7 +3557,7 @@ OUT
     }
 
     #[test]
-    fn dispatches_offense_review_threat_hunt_alias_through_runtime() {
+    fn offense_review_threat_hunt_reports_partial_unverified_coverage() {
         let temp = tempdir().unwrap();
         fs::create_dir(temp.path().join("src")).unwrap();
         fs::write(temp.path().join("src/app.ts"), "res.send(req.query.name)\n").unwrap();
@@ -3617,21 +3617,21 @@ OUT
         };
 
         let err = registry
-            .execute_tool("carlini-threat-hunt:run", json!({}), &ctx)
+            .execute_tool("offense-review:threat-hunt", json!({}), &ctx)
             .unwrap_err()
             .to_string();
         assert!(err.contains("requires an existing .kuzushi/threat-model.json"));
 
         write_carlini_threat_model_fixture(temp.path());
         let err = registry
-            .execute_tool("carlini-threat-hunt:run", json!({}), &ctx)
+            .execute_tool("offense-review:threat-hunt", json!({}), &ctx)
             .unwrap_err()
             .to_string();
         assert!(err.contains("requires the LangGraph runtime"));
 
         let runtime = MockRuntime::new();
         let err = registry
-            .execute_tool_with_runtime("carlini-threat-hunt:run", json!({}), &ctx, Some(&runtime))
+            .execute_tool_with_runtime("offense-review:threat-hunt", json!({}), &ctx, Some(&runtime))
             .unwrap_err()
             .to_string();
         assert!(err.contains("requires an explicit model"));

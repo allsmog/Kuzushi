@@ -69,6 +69,7 @@ export function candidateWorkflowFailures(source) {
     ...releaseMatrixFailures(source),
     ...selfHostedDarwinFailures(source),
     ...hostedOnlyJobFailures(source, "release candidate", hostedOnlyCandidateJobs),
+    ...releaseNodeVersionFailures(source, "release candidate"),
   ];
 }
 
@@ -77,6 +78,14 @@ export function candidateWorkflowFailures(source) {
  * Its darwin legs stay eligible for the self-hosted runner and its darwin-x64
  * leg still has to prove it translated rather than smoked the host payload.
  */
+const publishedSmokeRunners = [
+  "ubuntu-24.04",
+  "ubuntu-24.04-arm",
+  "macos-15-intel",
+  "macos-15",
+  "windows-2025",
+];
+
 export function publishedSmokeWorkflowFailures(source) {
   return [
     ...missingTokens(source, "published smoke", [
@@ -86,11 +95,13 @@ export function publishedSmokeWorkflowFailures(source) {
       "KUZUSHI_SMOKE_SLUG: ${{ matrix.slug }}",
       "KUZUSHI_SMOKE_ALLOW_ROSETTA: ${{ matrix.rosetta }}",
     ]),
+    ...missingTokens(source, "published smoke", publishedSmokeRunners),
     ...forbiddenTokens(source, "published smoke", ["NPM_TOKEN", "contents: write"]),
     ...darwinLegFailures(source, "published smoke", "published-install", [
       { slug: "darwin-arm64", rosetta: false },
       { slug: "darwin-x64", rosetta: true },
     ]),
+    ...releaseNodeVersionFailures(source, "published smoke"),
   ];
 }
 
@@ -98,6 +109,7 @@ export function publisherWorkflowFailures(source) {
   return [
     ...hostedOnlyJobFailures(source, "release publisher", hostedOnlyPublisherJobs),
     ...publisherTokenFailures(source),
+    ...releaseNodeVersionFailures(source, "release publisher"),
   ];
 }
 
@@ -129,6 +141,52 @@ export function platformPublisherFailures(source) {
 
 export function callGraphActionPinFailures(workflows) {
   return workflows.flatMap(({ name, source }) => externalActionPinFailures(name, source));
+}
+
+export function releaseNodeVersionFailures(source, subject) {
+  const parsed = parseWorkflowDocument(source, subject);
+  if (parsed.error) return [parsed.error];
+  return nodeSetupSteps(parsed.document).flatMap((step) => nodeSetupStepFailures(step, subject));
+}
+
+function parseWorkflowDocument(source, subject) {
+  try {
+    return { document: parse(source), error: null };
+  } catch (error) {
+    return { document: null, error: `${subject} must be valid YAML: ${error.message}` };
+  }
+}
+
+function nodeSetupSteps(document) {
+  return Object.values(document?.jobs ?? {}).flatMap((job) =>
+    (job.steps ?? []).filter(isNodeSetupStep),
+  );
+}
+
+function isNodeSetupStep(step) {
+  const uses = step.uses ?? "";
+  return uses === "./.github/actions/setup-node-pnpm" || uses.startsWith("actions/setup-node@");
+}
+
+function nodeSetupStepFailures(step, subject) {
+  const withInputs = step.with ?? {};
+  return [
+    ...pinnedNodeVersionFailure(withInputs, subject),
+    ...directSetupNodeFileFailure(step.uses, withInputs, subject),
+  ];
+}
+
+function pinnedNodeVersionFailure(withInputs, subject) {
+  return withInputs["node-version"] === undefined
+    ? []
+    : [`${subject} must inherit .nvmrc instead of pinning node-version`];
+}
+
+function directSetupNodeFileFailure(uses, withInputs, subject) {
+  if (!uses.startsWith("actions/setup-node@")) return [];
+  return withInputs["node-version-file"] === ".nvmrc"
+    ? []
+    : [`${subject} setup-node must set node-version-file: .nvmrc`];
 }
 
 export function actionlintImageFailures(source) {
@@ -285,8 +343,11 @@ function externalActionPinFailures(workflowName, source) {
     .map((specifier) => `${workflowName} action must use a full commit pin: ${specifier}`);
 }
 
+// Workflows list steps per job; composite actions list them under `runs`.
 function actionUses(source) {
-  return Object.values(parse(source)?.jobs ?? {})
+  const document = parse(source);
+  const compositeSteps = document?.runs?.steps ?? [];
+  return [...Object.values(document?.jobs ?? {}), { steps: compositeSteps }]
     .flatMap((job) => [job.uses, ...(job.steps ?? []).map((step) => step.uses)])
     .filter((specifier) => specifier !== undefined);
 }

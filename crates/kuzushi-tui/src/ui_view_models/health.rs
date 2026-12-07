@@ -1,11 +1,8 @@
 use super::{
-    configured_model_credential_readiness, context_snapshot_state, cost_model, format_session_cost,
-    CredentialReadiness,
+    configured_model_credential_readiness, context_snapshot_state, keybinds, screen_footer,
+    screen_status_with_context, CredentialReadiness, ScreenFooter, ScreenStatus,
 };
-use crate::{
-    app::PathState, HealthFooter, HealthSnapshot, HealthStatus, ShellApp, ViewDataState,
-    ViewHealthChecks,
-};
+use crate::{app::PathState, ShellApp, ViewDataState, ViewHealthChecks};
 use std::path::{Path, PathBuf};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -34,10 +31,10 @@ pub(crate) struct HealthModel {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct HealthDisplayModel {
-    pub(crate) status: HealthStatus,
+    pub(crate) status: ScreenStatus,
     pub(crate) body_rows: Vec<String>,
     pub(crate) summary: String,
-    pub(crate) footer: HealthFooter,
+    pub(crate) footer: ScreenFooter,
 }
 
 pub(crate) fn health_model(app: &ShellApp) -> HealthModel {
@@ -59,48 +56,16 @@ pub(crate) fn health_model(app: &ShellApp) -> HealthModel {
 }
 
 pub(crate) fn health_display_model(app: &ShellApp) -> HealthDisplayModel {
-    app.health_snapshot()
-        .cloned()
-        .map(HealthDisplayModel::from)
-        .unwrap_or_else(|| default_health_display_model(app))
-}
-
-impl From<HealthSnapshot> for HealthDisplayModel {
-    fn from(snapshot: HealthSnapshot) -> Self {
-        let summary = snapshot.footer.stage.clone();
-        Self {
-            status: snapshot.status,
-            body_rows: snapshot.body_rows,
-            summary,
-            footer: snapshot.footer,
-        }
-    }
-}
-
-fn default_health_display_model(app: &ShellApp) -> HealthDisplayModel {
     let model = health_model(app);
     HealthDisplayModel {
-        status: default_status(app),
+        status: screen_status_with_context(
+            app,
+            "doctor",
+            health_context_label(context_snapshot_state(app)),
+        ),
         body_rows: default_body_rows(&model),
         summary: model.summary.clone(),
         footer: default_footer(app, &model),
-    }
-}
-
-fn default_status(app: &ShellApp) -> HealthStatus {
-    HealthStatus {
-        target: app
-            .target()
-            .map(|path| path.display().to_string())
-            .unwrap_or_else(|| "none".to_string()),
-        ctx: health_context_label(context_snapshot_state(app)).to_string(),
-        model: app
-            .config()
-            .model
-            .clone()
-            .unwrap_or_else(|| "unconfigured".to_string()),
-        module: "doctor".to_string(),
-        cost: default_cost(app),
     }
 }
 
@@ -110,13 +75,6 @@ fn health_context_label(state: &str) -> &'static str {
         "malformed" => "! malformed",
         _ => "not built",
     }
-}
-
-fn default_cost(app: &ShellApp) -> String {
-    cost_model(app)
-        .budget_status
-        .map(|status| status.cells[1].clone())
-        .unwrap_or_else(|| format_session_cost(0.0))
 }
 
 fn default_body_rows(model: &HealthModel) -> Vec<String> {
@@ -157,17 +115,9 @@ fn health_symbol(tone: HealthTone) -> &'static str {
     }
 }
 
-fn default_footer(app: &ShellApp, model: &HealthModel) -> HealthFooter {
-    HealthFooter {
-        stage: model.summary.clone(),
-        findings: app.findings_total_count(),
-        keybinds: vec![
-            ("/auth".to_string(), "login".to_string()),
-            ("/model".to_string(), "select".to_string()),
-            ("j/k".to_string(), "row".to_string()),
-        ],
-        prompt_module: Some("doctor".to_string()),
-    }
+fn default_footer(app: &ShellApp, model: &HealthModel) -> ScreenFooter {
+    let binds = keybinds(&[("/auth", "login"), ("/model", "select"), ("j/k", "row")]);
+    screen_footer(app, model.summary.clone(), binds, Some("doctor"))
 }
 
 fn model_runtime_row(app: &ShellApp) -> HealthRow {

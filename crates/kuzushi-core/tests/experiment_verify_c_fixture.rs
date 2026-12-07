@@ -5,7 +5,7 @@
 //! Run with:
 //!   cargo test -p kuzushi-core --test experiment_verify_c_fixture -- --nocapture --ignored
 
-use kuzushi_core::verify::{verify_finding, ProofVerdict, VerifyOptions};
+use kuzushi_core::verification::{verify_finding, ProofVerdict, VerifyOptions};
 use kuzushi_core::{Finding, Severity};
 use kuzushi_sandbox::SandboxBackend;
 

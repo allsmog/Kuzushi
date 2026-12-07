@@ -4,7 +4,6 @@ use super::{
 };
 use anyhow::{Context, Result};
 use std::fs;
-use std::io::Write;
 use std::path::{Path, PathBuf};
 
 const WORKFLOW_DIR: &str = "workflow";
@@ -12,6 +11,11 @@ const ATTEMPT_LEDGER: &str = "phase-attempts.jsonl";
 const ATTEMPT_LEDGER_LOCK: &str = ".phase-attempts.lock";
 const MAX_LEDGER_BYTES: u64 = 8 * 1024 * 1024;
 const MAX_EVENT_BYTES: usize = 64 * 1024;
+const LEDGER_LABEL: &str = "Workflow attempt ledger";
+const LEDGER_BOUNDS: crate::jsonl_ledger::LedgerBounds = crate::jsonl_ledger::LedgerBounds {
+    max_record_bytes: MAX_EVENT_BYTES,
+    max_ledger_bytes: MAX_LEDGER_BYTES,
+};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RecoveredPhaseAttemptEvents {
@@ -200,10 +204,10 @@ fn append_validated_event(target: &Path, event: PhaseAttemptEvent) -> Result<Pat
         )
     })?;
     let _guard = crate::file_lock::ExclusiveFileLock::acquire(&parent.join(ATTEMPT_LEDGER_LOCK))?;
-    reject_unsafe_target(&path)?;
+    crate::jsonl_ledger::ensure_regular_ledger(&path, LEDGER_LABEL)?;
     // A writer killed mid-append leaves a newline-less partial line; the
     // strict validation re-read below would otherwise fail on it forever.
-    crate::jsonl_tail::heal_torn_jsonl_tail_at(&path, MAX_EVENT_BYTES, "Workflow attempt ledger")?;
+    crate::jsonl_tail::heal_torn_jsonl_tail_at(&path, MAX_EVENT_BYTES, LEDGER_LABEL)?;
     validate_appended_event(target, &event)?;
     append_event_line(&path, &event)?;
     Ok(path)
@@ -217,62 +221,7 @@ fn validate_appended_event(target: &Path, event: &PhaseAttemptEvent) -> Result<(
 }
 
 fn append_event_line(path: &Path, event: &PhaseAttemptEvent) -> Result<()> {
-    let mut line = serde_json::to_string(event)?;
-    line.push('\n');
-    validate_append_size(path, line.len())?;
-    let mut file = open_append_file(path)
-        .with_context(|| format!("Could not open workflow attempt ledger {}", path.display()))?;
-    file.write_all(line.as_bytes()).with_context(|| {
-        format!(
-            "Could not append workflow attempt ledger {}",
-            path.display()
-        )
-    })?;
-    file.sync_all()
-        .with_context(|| format!("Could not fsync workflow attempt ledger {}", path.display()))
-}
-
-fn validate_append_size(path: &Path, line_len: usize) -> Result<()> {
-    anyhow::ensure!(
-        line_len <= MAX_EVENT_BYTES,
-        "Workflow attempt event exceeds {MAX_EVENT_BYTES} bytes"
-    );
-    let current_size = fs::symlink_metadata(path)
-        .map(|metadata| metadata.len())
-        .unwrap_or_default();
-    anyhow::ensure!(
-        current_size.saturating_add(line_len as u64) <= MAX_LEDGER_BYTES,
-        "Workflow attempt ledger exceeds {MAX_LEDGER_BYTES} bytes"
-    );
-    Ok(())
-}
-
-fn reject_unsafe_target(path: &Path) -> Result<()> {
-    match fs::symlink_metadata(path) {
-        Ok(metadata) if metadata.file_type().is_symlink() => {
-            anyhow::bail!(
-                "Workflow attempt ledger must not be a symlink: {}",
-                path.display()
-            )
-        }
-        Ok(metadata) if metadata.is_file() => Ok(()),
-        Ok(_) => anyhow::bail!("Workflow attempt ledger is not a file: {}", path.display()),
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
-        Err(error) => Err(error).with_context(|| format!("Could not inspect {}", path.display())),
-    }
-}
-
-#[cfg(unix)]
-fn open_append_file(path: &Path) -> std::io::Result<fs::File> {
-    use std::os::unix::fs::OpenOptionsExt;
-    fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .custom_flags(libc::O_CLOEXEC | libc::O_NOFOLLOW)
-        .open(path)
-}
-
-#[cfg(not(unix))]
-fn open_append_file(path: &Path) -> std::io::Result<fs::File> {
-    fs::OpenOptions::new().create(true).append(true).open(path)
+    let mut line = serde_json::to_vec(event)?;
+    line.push(b'\n');
+    crate::jsonl_ledger::append_ledger_record(path, &line, LEDGER_BOUNDS, LEDGER_LABEL)
 }

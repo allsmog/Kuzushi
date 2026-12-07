@@ -15,17 +15,6 @@ impl ToolOptionStore {
         Ok(Value::Object(merged))
     }
 
-    pub fn effective_tool_input_with_stored_filter(
-        &self,
-        tool_name: &str,
-        explicit: Value,
-        mut include_stored_option: impl FnMut(&str) -> bool,
-    ) -> Result<Value> {
-        self.effective_tool_input_with_stored_key_resolver(tool_name, explicit, |name| {
-            include_stored_option(name).then(|| name.to_string())
-        })
-    }
-
     pub fn effective_tool_input_with_stored_key_resolver(
         &self,
         tool_name: &str,

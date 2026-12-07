@@ -1,6 +1,6 @@
 use super::*;
 use crate::ui_view_models::{health_display_model, HealthDisplayModel};
-use crate::{HealthFooter, HealthStatus};
+use crate::ui_view_models::{ScreenFooter, ScreenStatus};
 
 pub(crate) fn health_lines(app: &ShellApp, area: Rect) -> Vec<Line<'static>> {
     health_model_lines(health_display_model(app), area.width as usize)
@@ -25,12 +25,12 @@ fn health_model_lines(model: HealthDisplayModel, width: usize) -> Vec<Line<'stat
     lines.push(blank());
     lines.push(raw("─".repeat(width)));
     lines.push(raw(health_footer_stage_line(width, &summary, &footer)));
-    lines.push(raw(health_footer_keybind_line(&footer)));
-    lines.push(raw(health_prompt_line(&footer)));
+    lines.push(raw(screen_footer_keybind_line(&footer)));
+    lines.push(raw(screen_prompt_line(&footer)));
     lines
 }
 
-fn health_status_line(status: &HealthStatus, width: usize) -> Line<'static> {
+fn health_status_line(status: &ScreenStatus, width: usize) -> Line<'static> {
     let full = format!(
         " KUZUSHI  target {}  ctx {}  model {}  module {}  cost {}",
         status.target, status.ctx, status.model, status.module, status.cost
@@ -47,7 +47,7 @@ fn health_status_line(status: &HealthStatus, width: usize) -> Line<'static> {
     ))
 }
 
-fn health_footer_stage_line(width: usize, summary: &str, footer: &HealthFooter) -> String {
+fn health_footer_stage_line(width: usize, summary: &str, footer: &ScreenFooter) -> String {
     let full_left = format!(" stage {summary} · routing direct");
     let right = format!("Ctrl+C quit · findings {}", footer.findings);
     if let Some(line) = aligned_footer_line(width, &full_left, &right) {
@@ -65,23 +65,6 @@ fn health_footer_stage_line(width: usize, summary: &str, footer: &HealthFooter) 
 fn aligned_footer_line(width: usize, left: &str, right: &str) -> Option<String> {
     let used = left.chars().count() + right.chars().count();
     (used < width).then(|| format!("{left}{}{right}", " ".repeat(width - used)))
-}
-
-fn health_footer_keybind_line(footer: &HealthFooter) -> String {
-    let body = footer
-        .keybinds
-        .iter()
-        .map(|(key, label)| format!("{key} {label}"))
-        .collect::<Vec<_>>()
-        .join("   ");
-    format!(" {body}")
-}
-
-fn health_prompt_line(footer: &HealthFooter) -> String {
-    match footer.prompt_module.as_deref() {
-        Some(module) => format!(" kuzushi ({module})>"),
-        None => " kuzushi>".to_string(),
-    }
 }
 
 fn raw(value: impl Into<String>) -> Line<'static> {
@@ -119,7 +102,7 @@ mod tests {
 
     fn health_fixture() -> HealthDisplayModel {
         HealthDisplayModel {
-            status: HealthStatus {
+            status: ScreenStatus {
                 target: "./demo".to_string(),
                 ctx: "not built".to_string(),
                 model: "unconfigured".to_string(),
@@ -132,7 +115,7 @@ mod tests {
                 "  ✗  credential env                 OPENAI_API_KEY=missing".to_string(),
             ],
             summary: CURRENT_SUMMARY.to_string(),
-            footer: HealthFooter {
+            footer: ScreenFooter {
                 stage: STALE_SUMMARY.to_string(),
                 findings: 4,
                 keybinds: vec![("/auth".to_string(), "login".to_string())],

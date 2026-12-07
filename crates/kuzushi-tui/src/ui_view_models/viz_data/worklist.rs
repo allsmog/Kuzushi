@@ -764,7 +764,7 @@ mod tests {
 
         let mut app = ShellApp::new(V2Config::default(), None);
         app.set_target(Some(temp.path().to_path_buf()));
-        app.set_shell_view(crate::app::ShellView::Home);
+        app.set_shell_view(crate::app::ShellView::Workbench);
         app.hydrate_active_view_blocking();
 
         // The hydrated cache must classify the corrupt file as such, not absent.

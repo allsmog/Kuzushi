@@ -1,6 +1,5 @@
 use super::*;
 use sha2::{Digest, Sha256};
-use std::process::Command;
 use std::time::Duration;
 
 const INDEX_READ_LIMIT: usize = 16 * 1024 * 1024;
@@ -44,7 +43,7 @@ fn read_staged_index_identity(
     output_limit: usize,
     timeout: Duration,
 ) -> Option<[u8; 32]> {
-    let mut command = Command::new("git");
+    let mut command = crate::git_command::safe_git_command_for_repo(root);
     command
         .env("GIT_OPTIONAL_LOCKS", "0")
         .arg("-C")
@@ -67,6 +66,7 @@ fn read_staged_index_identity(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::process::Command;
 
     #[test]
     fn unchanged_index_identity_keeps_other_changes_and_unknown_reads_stay_visible() {

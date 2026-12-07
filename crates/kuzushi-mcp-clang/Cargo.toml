@@ -20,8 +20,9 @@ serde.workspace = true
 serde_json.workspace = true
 tempfile.workspace = true
 tokio.workspace = true
-url = "2"
+url.workspace = true
 libc.workspace = true
+kuzushi-workspace-hack.workspace = true
 
 [lints]
 workspace = true

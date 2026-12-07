@@ -9,8 +9,8 @@ Zip the `Kuzushi/` working tree source as it exists at archive time, including:
 - Rust crates under `crates/`
 - TypeScript source under `src/`
 - CLI/runtime scripts under `bin/` and `scripts/`
-- Schemas under `schemas/` and `generated/schemas/`
-- Docs, reports, prompts, recipes, findings, benchmarks, tests, assets, examples, and design references that explain the project
+- Schemas under `schemas/`
+- Docs, recipes, benchmarks, tests, assets, examples, and design references that explain the project
 - Project metadata and config files such as `Cargo.toml`, `Cargo.lock`, `package.json`, `pnpm-lock.yaml`, `tsconfig.json`, `.github/`, `.husky/`, and lint/test configs
 
 ## Exclude

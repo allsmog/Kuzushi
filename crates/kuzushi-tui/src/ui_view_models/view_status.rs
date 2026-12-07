@@ -9,11 +9,8 @@ pub(crate) fn view_status_segment(app: &ShellApp) -> String {
 
 fn primary_view_status(app: &ShellApp) -> Option<String> {
     match &app.shell_view() {
-        ShellView::Home => Some("home".to_string()),
         ShellView::Catalog => Some("capabilities".to_string()),
         ShellView::Recommend => Some("recommend".to_string()),
-        ShellView::Module => Some(focused_or_default(app, "module")),
-        ShellView::ModuleRun => Some(module_run_status(app)),
         ShellView::Workbench => Some("workbench".to_string()),
         ShellView::Setup => Some(setup_view_status(app)),
         ShellView::Report => Some("report".to_string()),
@@ -87,14 +84,9 @@ fn system_view_status(app: &ShellApp) -> Option<String> {
         ShellView::Tools => Some("tools".to_string()),
         ShellView::BootSplash => Some("boot".to_string()),
         ShellView::QuitConfirm => Some("quit".to_string()),
-        ShellView::ConfirmDialog => Some("confirm".to_string()),
         ShellView::ThemePicker => Some("theme".to_string()),
         ShellView::Keymap => Some("keymap".to_string()),
         ShellView::UpdateAvailable => Some("update".to_string()),
-        ShellView::Interruption => Some(format!(
-            "blocked:{}",
-            interruption_slug(app.router.interruption().view())
-        )),
         ShellView::CommandPalette => Some("palette".to_string()),
         ShellView::Options => Some(format!("options[{}]", app.router.options().tool_name)),
         ShellView::SastTasks => Some("tasks".to_string()),
@@ -120,17 +112,6 @@ fn workspace_view_status(app: &ShellApp) -> String {
     }
 }
 
-fn focused_or_default(app: &ShellApp, default: &str) -> String {
-    app.focused_module_owned()
-        .unwrap_or_else(|| default.to_string())
-}
-
-fn module_run_status(app: &ShellApp) -> String {
-    app.focused_module()
-        .map(|module| format!("{module}/run"))
-        .unwrap_or_else(|| "run".to_string())
-}
-
 fn threat_view_slug(view: ThreatView) -> &'static str {
     match view {
         ThreatView::Stride => "stride",
@@ -139,18 +120,6 @@ fn threat_view_slug(view: ThreatView) -> &'static str {
         ThreatView::Summary => "summary",
         ThreatView::Models => "models",
         ThreatView::Versions => "versions",
-    }
-}
-
-fn interruption_slug(view: crate::app::InterruptionView) -> &'static str {
-    match view {
-        crate::app::InterruptionView::BudgetHardStop => "budget-hard-stop",
-        crate::app::InterruptionView::BudgetStop => "budget-stop",
-        crate::app::InterruptionView::NoBinary => "no-binary",
-        crate::app::InterruptionView::NoModel => "no-model",
-        crate::app::InterruptionView::NoPlugin => "no-plugin",
-        crate::app::InterruptionView::NetworkDown => "network-down",
-        crate::app::InterruptionView::RateLimited => "rate-limited",
     }
 }
 
