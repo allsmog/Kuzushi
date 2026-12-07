@@ -101,6 +101,7 @@ dated copies.
 
 ## Migrations
 
+- [lean-out-remaining.md](lean-out-remaining.md) — to-do list for the unfinished lean-out and modularization work; delete when empty.
 - [migrations/README.md](migrations/README.md) — index of migration notes for contract, format, and tool-surface changes, grouped by topic.
 
 ## Quality
