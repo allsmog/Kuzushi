@@ -9,7 +9,7 @@ One command, deterministic, loud on failure:
 ```sh
 git clone <your-fork>
 cd Kuzushi
-pnpm setup          # verifies pinned Rust + Node 22, then runs pnpm install
+pnpm setup          # verifies pinned Rust + Node >= 22, then runs pnpm install
 pnpm doctor         # re-check the environment at any time (read-only)
 pnpm verify:quick    # Node tests, Rust format/check, architecture, docs, and policy gates
 ```
@@ -30,21 +30,24 @@ assembly, and e2e smoke serially. The Node 22 floor lane (Full CI's
 matrix/infrastructure checks and remain CI-only; the receipt lists those
 exceptions explicitly.
 
-Pull requests run one fail-fast Linux quality gauntlet when they are opened,
-reopened, or marked ready for review. Pushing more commits does not start more
-runs; use the manual command below when you deliberately need fresh results.
-Merge-queue candidates and pushes to `main` also get one quick pass. The quick
-workflow contains no cross-platform or deep-quality jobs, so ordinary PR events
-cannot instantiate that paid fan-out. The full suite runs weekly, before every
-tagged release, or when deliberately requested for a branch:
+Ready pull requests run the quick workflow when they are opened, reopened,
+marked ready for review, or updated with new commits; drafts allocate no runner.
+It lints the PR's commit messages, runs the fail-fast quality gauntlet
+(`verify:quick` plus Clippy) and then the Rust test suite. macOS and Windows
+runtime suites join only when the change touches platform-sensitive code.
+Merge-queue candidates get the same pass; there is no post-merge run on `main`.
+A pull request that changes only Markdown, `docs/`, or `design/` skips the
+workflow. Coverage, mutation, packaging, and e2e jobs live only in the full
+suite, which runs monthly, before every tagged release, or when deliberately
+requested for a branch:
 
 ```sh
 gh workflow run ci-full.yml --ref <branch>
 ```
 
 Use a full run before merging platform, packaging, release, coverage-policy, or
-mutation-policy changes. For an ordinary PR, run the quick local contract after
-intermediate pushes; marking a draft ready requests the hosted quick gate once.
+mutation-policy changes. For an ordinary PR, iterate as a draft with the quick
+local contract; every push to a ready PR starts a fresh hosted quick run.
 
 Requires Rust 1.96.1 (including rustfmt and Clippy) and Node 22+ to run the
 CLI. Development pins Node 26.3.1, the version CI uses: the KWP dynamic-module
