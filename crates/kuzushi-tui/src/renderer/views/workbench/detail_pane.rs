@@ -9,8 +9,23 @@ use kuzushi_core::findings::DataflowEvidenceRow;
 use ratatui::prelude::{Line, Span};
 use ratatui::style::Style;
 
+#[allow(dead_code)] // Pure Sprint 2 Review contestation helpers, ready for shell loop wiring.
+pub(crate) mod contestation;
 mod review;
+#[allow(dead_code)] // Pure Sprint 3 Review saved-lists scratchpad, ready for shell loop wiring.
+pub(crate) mod review_lists;
+#[allow(dead_code)]
+pub(crate) use contestation::{
+    correct_ai_plain_lines, reduce_correct_ai_key, render_correct_ai_card,
+    review_direct_action_bar_line, CorrectAiDraft, CorrectAiOutcome, CorrectAiReason,
+    CorrectAiScope,
+};
 pub(super) use review::review_detail_lines;
+#[allow(dead_code)]
+pub(crate) use review_lists::{
+    ReviewSavedLists, SavedListError, SavedListSummary, MAX_ENTRIES_PER_LIST, MAX_SAVED_LISTS,
+    SAVED_LISTS_HEADER,
+};
 
 fn push_observation_gap(
     lines: &mut Vec<Line<'static>>,
