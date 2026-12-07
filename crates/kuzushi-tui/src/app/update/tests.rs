@@ -95,7 +95,7 @@ fn update_terminal_enter_returns_submit_effects_without_executing_them() {
     let workspace = WorkspaceTarget::new(tmp.path()).unwrap();
     let history_path = tmp.path().join(".kuzushi/v3/shell-history.txt");
     let mut app = ShellApp::new(V2Config::default(), Some(&workspace));
-    app.set_shell_view(ShellView::Home);
+    app.set_shell_view(ShellView::Recommend);
     app.set_input("tools");
     app.set_cursor(app.input().chars().count());
 

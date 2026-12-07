@@ -1608,7 +1608,7 @@ mod run_focus_steer_tests {
     fn background_restores_the_captured_origin_without_canceling() {
         let mut app = ShellApp::new(V2Config::default(), None);
         let mut session = ActivitySession::new("run-live").with_run_focus_origin(RunFocusOrigin {
-            view: ShellView::Home,
+            view: ShellView::Recommend,
             input_mode: InputMode::Navigate,
             auto_return: true,
         });
@@ -1618,7 +1618,7 @@ mod run_focus_steer_tests {
 
         app.background_handoff();
 
-        assert_eq!(app.shell_view(), ShellView::Home);
+        assert_eq!(app.shell_view(), ShellView::Recommend);
         assert_eq!(app.input_mode(), InputMode::Navigate);
         assert!(app
             .activity()

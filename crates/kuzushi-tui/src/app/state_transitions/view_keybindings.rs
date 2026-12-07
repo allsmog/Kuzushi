@@ -1,7 +1,7 @@
 use super::view_keybinding_groups::{
     activity_keybindings, actor_detail_keybindings, campaign_keybindings, catalog_keybindings,
-    home_keybindings, prompts_editor_keybindings, recommend_keybindings, threat_keybindings,
-    tune_keybindings, workbench_keybindings,
+    prompts_editor_keybindings, recommend_keybindings, threat_keybindings, tune_keybindings,
+    workbench_keybindings,
 };
 use super::view_keybinding_helpers::{
     back_keybinding, bind, bind_char, pause_scan_keybindings, resume_scan_keybindings,
@@ -69,7 +69,6 @@ impl ShellApp {
             ],
             ShellView::Replay => self.replay_view_keybindings(),
             ShellView::Catalog => catalog_keybindings(self.router.catalog().is_expanded()),
-            ShellView::Home => home_keybindings(),
             ShellView::Workbench => workbench_keybindings(self),
             ShellView::Recommend => recommend_keybindings(
                 !crate::ui_view_models::recommendation_components(self).is_empty(),
@@ -276,7 +275,6 @@ mod keymap_collision_tests {
     fn every_view_keymap_is_free_of_accidental_collisions() {
         let app = ShellApp::new(V2Config::default(), None);
         let views = [
-            ShellView::Home,
             ShellView::Catalog,
             ShellView::Recommend,
             ShellView::Workbench,

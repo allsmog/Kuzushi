@@ -198,13 +198,6 @@ fn catalog_view_default() {
 }
 
 #[test]
-fn home_view_default() {
-    let mut app = fresh_app();
-    app.set_shell_view(ShellView::Home);
-    assert_plain_snapshot("home_view_default", &render_at_120(&mut app));
-}
-
-#[test]
 fn recommend_view_with_artifact() {
     let root = reset_snapshot_target("recommend");
     let run_dir = snapshot_run_dir(&root, "run-rec");
@@ -616,7 +609,7 @@ fn footer_wrapped_narrow_terminal() {
     // footer so nothing truncates. This snapshot pins the wrap shape
     // at width 60 — the chrome rule plus two keybinding rows.
     let mut app = fresh_app();
-    app.set_shell_view(ShellView::Home);
+    app.set_shell_view(ShellView::Recommend);
     for line in app.log_lines_mut_for_test() {
         if line.time_secs != 0 {
             line.time_secs = SNAPSHOT_LOG_TIME;
@@ -634,7 +627,6 @@ fn every_shell_view_produces_non_empty_plain_output() {
     // produce empty plain output. This regression asserts non-empty
     // plain text for every ShellView variant so the contract holds.
     let scenarios: Vec<(&str, ShellView, Option<ThreatView>, Option<&str>)> = vec![
-        ("home", ShellView::Home, None, None),
         ("catalog", ShellView::Catalog, None, None),
         ("recommend", ShellView::Recommend, None, None),
         ("workbench", ShellView::Workbench, None, None),
@@ -713,16 +705,16 @@ fn every_shell_view_produces_non_empty_plain_output() {
 }
 
 #[test]
-fn home_view_high_contrast_is_renderable_without_panic() {
+fn workbench_high_contrast_is_renderable_without_panic() {
     // M4 §4.1: KUZUSHI_THEME=high-contrast flips the palette to bright
     // white + bold. The plain renderer strips colours but the view must
     // still produce output. The reduced_motion env var pauses the
     // spinner; this test covers the rendering side, the spinner cadence
     // gate is unit-tested in `state_transitions::ticking`.
     let mut app = fresh_app();
-    app.set_shell_view(ShellView::Home);
+    app.set_shell_view(ShellView::Workbench);
     let rendered = render_plain_app(&app, SNAPSHOT_WIDTH);
-    assert!(rendered.contains("HOME"));
+    assert!(rendered.contains("KUZUSHI"));
     // Locked in: plain output never carries ANSI escapes regardless of
     // theme, so high-contrast and default render identically through
     // `render_plain_app`. Colour comes back when the TUI renders to a

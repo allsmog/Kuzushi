@@ -94,7 +94,7 @@ fn missing_and_failed_bound_allowance_never_show_unrelated_or_zero_session_spend
 fn leaving_review_or_switching_target_drops_the_matrix_allowance_binding() {
     let (_root, mut app, expected) = review_fixture();
     assert_eq!(app.investigation_allowance_key(), Some(expected.clone()));
-    for view in [ShellView::Replay, ShellView::Report, ShellView::Home] {
+    for view in [ShellView::Replay, ShellView::Report, ShellView::Recommend] {
         app.set_shell_view(view);
         assert!(app.investigation_allowance_key().is_none());
     }

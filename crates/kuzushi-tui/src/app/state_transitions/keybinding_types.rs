@@ -158,7 +158,6 @@ pub(crate) enum ViewHotkeyAction {
     ActivityFocusSelected,
     ActivityBackground,
     ActivitySteer,
-    OpenNextPhase,
     OpenCommandPalette,
     OpenHelp,
     EnterNavigateMode,

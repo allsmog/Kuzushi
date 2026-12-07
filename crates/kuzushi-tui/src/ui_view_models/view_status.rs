@@ -9,7 +9,6 @@ pub(crate) fn view_status_segment(app: &ShellApp) -> String {
 
 fn primary_view_status(app: &ShellApp) -> Option<String> {
     match &app.shell_view() {
-        ShellView::Home => Some("home".to_string()),
         ShellView::Catalog => Some("capabilities".to_string()),
         ShellView::Recommend => Some("recommend".to_string()),
         ShellView::Workbench => Some("workbench".to_string()),

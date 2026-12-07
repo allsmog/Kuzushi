@@ -43,10 +43,10 @@ fn trace_return_preserves_newer_draft_focus() {
 #[test]
 fn background_trace_completion_keeps_current_focus() {
     let mut app = expansion_return(true);
-    app.set_shell_view(ShellView::Home);
+    app.set_shell_view(ShellView::Recommend);
     app.set_input("unrelated draft");
     assert!(app.finalize_run_focus_if_idle());
-    assert_eq!(app.shell_view(), ShellView::Home);
+    assert_eq!(app.shell_view(), ShellView::Recommend);
     assert_eq!(app.input_mode(), InputMode::Prompt);
     assert_eq!(app.input(), "unrelated draft");
 }

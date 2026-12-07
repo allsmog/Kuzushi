@@ -255,7 +255,6 @@ const rules = [
   {
     name: "TUI catalog cockpit renderers do not parse artifacts directly",
     roots: ["crates/kuzushi-tui/src/renderer/views/catalog"],
-    allowed: ["crates/kuzushi-tui/src/renderer/views/catalog/home_lines.rs"],
     forbidden:
       /\b(std::fs|serde_json|read_to_string|PathBuf|Path::new|\.exists\()|\.glyph\b|\.state\b|artifact\.label\b|artifact\.path\b|surface\.(?:high_risk|max_risk_score|risk_tiers|top_surface)\b|risk_tier_summary|tier_rank/,
   },
@@ -414,12 +413,6 @@ const rules = [
     allowed: ["crates/kuzushi-tui/src/renderer/views/catalog/recommend_lines.rs"],
     forbidden:
       /kuzushi_core::(?:BuiltinModule|ToolDescriptor)|\bModuleKind\b|\.registry\.modules\(|\.tools\(\)|\.metadata\(\)|catalog_expanded|compact_catalog_width|priority_glyph|\.priority\b|\.requires_runtime\b|\.tool\b|\.reason\b|\.recommendations\b|module\.(?:id|description)\b|short_sentence\(|["']RECOMMEND["']|detail\(["'](?:recommendations|run)["']|no recommendations artifact|module-recommender:recommend|trace <run>|recommend reads the latest|generate it through/,
-  },
-  {
-    name: "TUI home renderer reads home view model",
-    roots: ["crates/kuzushi-tui/src/renderer/views/catalog/home_lines.rs"],
-    forbidden:
-      /detail\(["'](?:target|latest run|run status|modules|findings)["']|["']HOME["']|rails:|quickstart|scan \.|model\.(?:target|latest_run|run_status|module_count|finding_count)\b/,
   },
   {
     name: "TUI compact catalog reads catalog view model",

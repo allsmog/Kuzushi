@@ -350,16 +350,12 @@ fn workbench_finding() -> kuzushi_core::Finding {
 #[test]
 fn footer_keybindings_include_shell_completion_prefix() {
     let mut app = ShellApp::new(V2Config::default(), None);
-    app.set_shell_view(ShellView::Home);
+    app.set_shell_view(ShellView::Recommend);
 
     let bindings = footer_keybindings(&app);
 
     assert_eq!(bindings[0], bind("Tab", "complete"));
-    assert!(bindings.contains(&bind("modules", "browse")));
-    assert!(bindings.contains(&bind("workbench", "phase workflow")));
-    assert!(!bindings.contains(&bind("n", "next phase")));
-    assert!(bindings.contains(&bind("options sast:scan", "tune scan")));
-    assert!(bindings.contains(&bind("Ctrl+C", "exit")));
+    assert!(bindings.contains(&bind("Ctrl+G", "palette")));
 }
 
 #[test]

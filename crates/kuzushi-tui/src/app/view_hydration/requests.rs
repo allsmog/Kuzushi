@@ -66,7 +66,6 @@ fn append_view_hydration_keys(
     keys: &mut Vec<ViewHydrationKey>,
 ) {
     match view {
-        ShellView::Home => append_home_keys(app, keys),
         ShellView::Catalog => append_catalog_executable_key(app, keys),
         ShellView::Recommend => append_recommendation_keys(app, keys),
         ShellView::Workbench => append_workbench_keys(app, workbench_page, keys),
@@ -193,17 +192,6 @@ fn append_phase_receipt_outcome_keys(app: &ShellApp, keys: &mut Vec<ViewHydratio
                 attempt_id: record.completed.attempt_id.clone(),
             })
     }));
-}
-
-fn append_home_keys(app: &ShellApp, keys: &mut Vec<ViewHydrationKey>) {
-    keys.push(ViewHydrationKey::LatestRunPointer);
-    let Some(run_id) = cached_latest_run_id(app) else {
-        return;
-    };
-    for artifact in kuzushi_core::run_artifacts::canonical_run_artifact_specs() {
-        keys.push(run_artifact_key(&run_id, artifact.leaf));
-    }
-    keys.push(run_artifact_key(&run_id, "attack-surface.json"));
 }
 
 fn append_latest_run_keys(app: &ShellApp, keys: &mut Vec<ViewHydrationKey>) {

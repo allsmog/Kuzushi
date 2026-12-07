@@ -10,7 +10,6 @@ import {
   toolResultArtifacts,
 } from "./canonical-run-artifacts.mjs";
 import {
-  rustArrayConstantBody,
   rustCanonicalRunArtifactSpecs,
   rustFunctionBody,
   rustStringArrayConstant,
@@ -1156,32 +1155,6 @@ function promptPathHelperDerivationFailures(helper) {
   ];
 }
 
-export function checkHomeCockpitArtifactRail(root) {
-  const file = "crates/kuzushi-tui/src/ui_view_models/home_cockpit.rs";
-  const sourcePath = path.join(root, file);
-  if (!existsSync(sourcePath)) return [`home cockpit artifact rail: missing ${file}`];
-  const source = readFileSync(sourcePath, "utf8");
-  const expected = homeCockpitExpectedArtifacts();
-  const filtered = homeCockpitFilteredArtifacts(source);
-  return [
-    source.includes("canonical_run_artifact_specs")
-      ? null
-      : "home cockpit artifact rail must use canonical_run_artifact_specs",
-    source.includes("filter(home_artifact_belongs_in_rail)")
-      ? null
-      : "home cockpit artifact rail must filter shared canonical specs",
-    source.includes("HomeArtifactSpec::new")
-      ? "home cockpit artifact rail must not duplicate artifact leaves locally"
-      : null,
-    ...missingEntries(expected, filtered, "home cockpit artifact rail missing artifact"),
-    ...missingEntries(filtered, expected, "home cockpit artifact rail has uncontracted artifact"),
-    ...duplicateEntries(filtered).map(
-      (artifact) => `home cockpit artifact rail duplicates artifact ${artifact}`,
-    ),
-    ...homeCockpitRunMetadataFailures(source),
-  ].filter(Boolean);
-}
-
 function promptPathConsumerFailures(root) {
   const consumers = [
     "crates/kuzushi-core/src/run_artifacts/run_reproducibility_metadata.rs",
@@ -1805,7 +1778,6 @@ function tuiRunsRootConsumerFailures(root) {
 function tuiLatestRunConsumerFailures(root) {
   const consumers = [
     "crates/kuzushi-tui/src/ui_view_models/recommendation.rs",
-    "crates/kuzushi-tui/src/ui_view_models/home_cockpit.rs",
     "crates/kuzushi-tui/src/ui_view_models/failure_handoff.rs",
   ];
   return consumers.flatMap((file) => tuiLatestRunConsumerFailure(root, file));
@@ -1846,36 +1818,6 @@ function tuiRunsRootConsumerFailure(root, file) {
     source.includes(".kuzushi/v3/runs")
       ? `TUI runs-root consumer must not hardcode .kuzushi/v3/runs: ${file}`
       : null,
-  ].filter(Boolean);
-}
-
-function homeCockpitExpectedArtifacts() {
-  const timelineArtifacts = new Set(["run.json", "events.jsonl", "items.jsonl"]);
-  return requiredRunArtifacts.filter((artifact) => !timelineArtifacts.has(artifact));
-}
-
-function homeCockpitFilteredArtifacts(source) {
-  const body = rustArrayConstantBody(source, "HOME_TIMELINE_ARTIFACTS");
-  if (body === null) return [];
-  const hidden = new Set([...body.matchAll(/"([^"]+)"/g)].map((match) => match[1]));
-  return requiredRunArtifacts.filter((artifact) => !hidden.has(artifact));
-}
-
-function homeCockpitRunMetadataFailures(source) {
-  return [
-    source.includes('canonical_run_artifact_spec("run.json")')
-      ? null
-      : "home cockpit run status must use shared run metadata artifact spec",
-    source.includes("fn run_metadata_artifact_leaf() -> &'static str")
-      ? null
-      : "home cockpit run status must centralize metadata artifact leaf",
-    source.includes("run_artifact_text(app, run, run_metadata_artifact_leaf())") &&
-    source.includes(".cached_run_artifact_text(")
-      ? null
-      : "home cockpit run status must use the hydrated safe-reader cache with the shared metadata leaf",
-    source.includes("malformed_run_metadata_label")
-      ? null
-      : "home cockpit run status must share malformed metadata label",
   ].filter(Boolean);
 }
 

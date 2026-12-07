@@ -54,7 +54,7 @@ fn assert_every_disclosure_seen(app: &ShellApp, seen: &str) {
 
 #[test]
 fn narrow_quit_overlay_wraps_disclosures_and_pins_actions_while_scrolling() {
-    for origin in [None, Some(ShellView::Home)] {
+    for origin in [None, Some(ShellView::Recommend)] {
         let mut app = app_with_disclosures();
         app.router.set_overlay_origin(origin);
         app.set_viewport(crate::TerminalViewport::new(80, 18));

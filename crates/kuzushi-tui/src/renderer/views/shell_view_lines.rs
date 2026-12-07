@@ -16,20 +16,18 @@ pub(crate) fn shell_view_lines_for(
         .or_else(|| threat_run_shell_view_lines(app, area, view))
         .or_else(|| system_shell_view_lines(app, area, view))
         .or_else(|| workspace_session_shell_view_lines(app, area, view))
-        .unwrap_or_else(|| unwired_view_lines(app, area, view))
+        .unwrap_or_else(|| unwired_view_lines(view))
 }
 
 /// Honest fallback for a `ShellView` variant no router arm claims. Silently
-/// showing Home here hid wiring bugs — the operator saw the wrong screen
-/// with no indication anything was broken. The registry test iterates every
-/// variant and fails on this sentinel.
-fn unwired_view_lines(app: &ShellApp, area: Rect, view: ShellView) -> Vec<Line<'static>> {
-    let mut lines = vec![Line::styled(
-        format!("⚠ {view:?} is not wired to a renderer — showing Home. Please report this."),
+/// showing another screen here hid wiring bugs — the operator saw the wrong
+/// screen with no indication anything was broken. The registry test iterates
+/// every variant and fails on this sentinel.
+fn unwired_view_lines(view: ShellView) -> Vec<Line<'static>> {
+    vec![Line::styled(
+        format!("⚠ {view:?} is not wired to a renderer. Please report this."),
         theme::warn(),
-    )];
-    lines.extend(home_lines(app, area));
-    lines
+    )]
 }
 
 fn primary_shell_view_lines(
@@ -38,7 +36,6 @@ fn primary_shell_view_lines(
     view: ShellView,
 ) -> Option<Vec<Line<'static>>> {
     Some(match view {
-        ShellView::Home => home_lines(app, area),
         ShellView::Catalog => catalog_view_lines(app, area),
         ShellView::Recommend => default_scrolled_lines(app, area, recommend_lines(app, area)),
         ShellView::Workbench => workbench_lines(app, area),
@@ -324,7 +321,7 @@ mod tests {
 
     /// The wiring registry: EVERY `ShellView` variant must reach a real
     /// renderer arm. Before this test, an unwired variant silently rendered
-    /// the Home screen; now it renders a loud sentinel and fails here.
+    /// another screen; now it renders a loud sentinel and fails here.
     /// Adding a variant without a router arm fails this test automatically —
     /// `strum::EnumIter` iterates the enum, so there is no second list to
     /// keep in sync.

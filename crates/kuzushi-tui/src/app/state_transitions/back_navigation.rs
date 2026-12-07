@@ -10,11 +10,6 @@ impl ShellApp {
             return;
         }
         match self.router.navigation_mut().pop_history() {
-            Some(ShellView::Home) => {
-                self.clear_focused_module();
-                self.router.catalog_mut().collapse();
-                self.open_workbench();
-            }
             Some(target) => {
                 self.set_shell_view(target);
             }

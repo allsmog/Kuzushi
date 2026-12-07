@@ -1626,11 +1626,11 @@ fn logs_command_routes_to_full_screen_transcript() {
     assert!(matches!(app.shell_view(), ShellView::Logs));
 
     // Aliases (log, transcript) reach the same view.
-    app.set_shell_view(ShellView::Home);
+    app.set_shell_view(ShellView::Recommend);
     run_command(&mut app, parse_command("log"));
     assert!(matches!(app.shell_view(), ShellView::Logs));
 
-    app.set_shell_view(ShellView::Home);
+    app.set_shell_view(ShellView::Recommend);
     run_command(&mut app, parse_command("transcript"));
     assert!(matches!(app.shell_view(), ShellView::Logs));
 }
@@ -8743,11 +8743,11 @@ fn picker_prompt_focus_restores_tab_completion_hint() {
 #[test]
 fn ask_requires_target_before_model_and_unknown_prose_stays_deterministic() {
     let mut app = ShellApp::new(V2Config::default(), None);
-    app.set_shell_view(ShellView::Home);
+    app.set_shell_view(ShellView::Recommend);
 
     run_command(&mut app, parse_command("summarize this repo"));
 
-    assert_eq!(app.shell_view(), ShellView::Home);
+    assert_eq!(app.shell_view(), ShellView::Recommend);
     assert!(app.agent_chat().is_none());
     assert!(app.log_lines().iter().any(|line| {
         line.prefix == "error" && line.body.contains("Free-form chat is explicit only")
@@ -8757,7 +8757,7 @@ fn ask_requires_target_before_model_and_unknown_prose_stays_deterministic() {
 
     assert_eq!(
         app.shell_view(),
-        ShellView::Home,
+        ShellView::Recommend,
         "ask is a fallthrough; a refusal must not steal the current view"
     );
     let agent = app.agent_chat().unwrap();
@@ -8793,7 +8793,7 @@ fn exit_and_unknown_command_feedback_is_actionable() {
     }
 
     let mut app = ShellApp::new(V2Config::default(), None);
-    app.set_shell_view(ShellView::Home);
+    app.set_shell_view(ShellView::Recommend);
     submit_shell_line(&mut app, "/exitj");
 
     assert!(!app.should_quit());
@@ -8802,7 +8802,7 @@ fn exit_and_unknown_command_feedback_is_actionable() {
     }));
 
     let mut app = ShellApp::new(V2Config::default(), None);
-    app.set_shell_view(ShellView::Home);
+    app.set_shell_view(ShellView::Recommend);
     submit_shell_line(&mut app, "/definitely-not-real");
     let slash_error = app
         .log_lines()
@@ -8825,13 +8825,13 @@ fn exit_and_unknown_command_feedback_is_actionable() {
         .unwrap_or_default();
     assert!(missing_ask_error.contains("Next: /ask <question>"));
     assert!(app.agent_chat().is_none());
-    assert_eq!(app.shell_view(), ShellView::Home);
+    assert_eq!(app.shell_view(), ShellView::Recommend);
 }
 
 #[test]
 fn plain_scripted_unknown_command_prints_command_and_new_error_log() {
     let mut app = ShellApp::new(V2Config::default(), None);
-    app.set_shell_view(ShellView::Home);
+    app.set_shell_view(ShellView::Recommend);
 
     let output = render_plain_scripted_session(&mut app, &["/nope"], 80);
 
@@ -8839,7 +8839,7 @@ fn plain_scripted_unknown_command_prints_command_and_new_error_log() {
     assert!(output.contains("command: /nope"));
     assert!(output.contains("> /nope"));
     assert!(output.contains("error: unknown command \"/nope\". Next: /help"));
-    assert_eq!(app.shell_view(), ShellView::Home);
+    assert_eq!(app.shell_view(), ShellView::Recommend);
     assert_plain_output_strict_80(&output);
 }
 
@@ -14940,12 +14940,6 @@ fn keybind_advertised_workbench_hotkeys_drive_state_transitions() {
                 assert!(!app.router.workbench().review().search_capture);
                 assert!(app.router.workbench().review().search_query.is_empty());
             }
-            ViewHotkeyAction::OpenNextPhase => {
-                let target = tempfile::tempdir().unwrap();
-                app.set_target(Some(target.path().to_path_buf()));
-                press_key(&mut app, key_event_for_trigger(binding.trigger));
-                assert!(matches!(app.shell_view(), ShellView::PlanningPicker));
-            }
             ViewHotkeyAction::Back => {
                 let mut app = app_with_findings(25);
                 app.push_nav_history(ShellView::Catalog);
@@ -18908,8 +18902,8 @@ fn plan_cursor_navigation_and_skip_toggle() {
 #[test]
 fn activity_command_opens_view_and_creates_session() {
     let mut app = ShellApp::new(V2Config::default(), None);
-    app.set_shell_view(ShellView::Home);
-    assert!(matches!(app.shell_view(), ShellView::Home));
+    app.set_shell_view(ShellView::Recommend);
+    assert!(matches!(app.shell_view(), ShellView::Recommend));
     assert!(app.activity().is_none());
 
     run_command(&mut app, ShellCommand::Activity);
@@ -19832,7 +19826,7 @@ fn foreground_visualization_opens_contextually_after_run_focus_restores() {
     let mut app = ShellApp::new(V2Config::default(), None);
     app.set_target(Some(temp.path().to_path_buf()));
     app.ui_mut().set_auto_open_viz(true);
-    app.set_shell_view(ShellView::Home);
+    app.set_shell_view(ShellView::Recommend);
     let session = app.capture_run_focus_origin(ActivitySession::new("run-viz"));
     app.set_activity(Some(session));
     app.set_shell_view(ShellView::Activity);
@@ -19852,7 +19846,7 @@ fn foreground_visualization_opens_contextually_after_run_focus_restores() {
     assert!(app.run_background_maintenance());
     assert_eq!(app.shell_view(), ShellView::Scene);
     assert_eq!(app.router.scene().page(), VizPage::Dfd);
-    assert_eq!(app.router.overlay_origin(), Some(ShellView::Home));
+    assert_eq!(app.router.overlay_origin(), Some(ShellView::Recommend));
 }
 
 /// The deferred deck re-checks content after the receipt refresh: a run that
@@ -19863,7 +19857,7 @@ fn deferred_visualization_without_artifact_restores_origin_instead_of_empty_deck
     use crate::scene3d::VizPage;
     let mut app = ShellApp::new(V2Config::default(), None);
     app.ui_mut().set_auto_open_viz(true);
-    app.set_shell_view(ShellView::Home);
+    app.set_shell_view(ShellView::Recommend);
     let session = app.capture_run_focus_origin(ActivitySession::new("run-viz"));
     app.set_activity(Some(session));
     app.set_shell_view(ShellView::Activity);
@@ -19874,7 +19868,7 @@ fn deferred_visualization_without_artifact_restores_origin_instead_of_empty_deck
         .mark_run_focus_terminal_pending("completed");
     assert!(app.run_background_maintenance());
 
-    assert_eq!(app.shell_view(), ShellView::Home);
+    assert_eq!(app.shell_view(), ShellView::Recommend);
     assert!(app
         .log_lines()
         .iter()
@@ -19966,11 +19960,11 @@ fn background_run_visualization_receipt_never_steals_focus() {
     let mut activity = ActivitySession::new("run-background");
     activity.run_focus_backgrounded = true;
     app.set_activity(Some(activity));
-    app.set_shell_view(ShellView::Home);
+    app.set_shell_view(ShellView::Recommend);
 
     app.auto_open_viz_page(VizPage::Dfd);
 
-    assert_eq!(app.shell_view(), ShellView::Home);
+    assert_eq!(app.shell_view(), ShellView::Recommend);
     assert!(app.log_lines().iter().any(|line| {
         line.prefix == "scene"
             && line

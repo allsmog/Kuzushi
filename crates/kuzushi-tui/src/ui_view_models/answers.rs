@@ -33,7 +33,6 @@ pub(crate) fn answers_host_view(view: ShellView) -> bool {
         view,
         ShellView::Workbench
             | ShellView::Scene
-            | ShellView::Home
             | ShellView::Activity
             | ShellView::Threat
             | ShellView::Campaign

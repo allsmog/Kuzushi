@@ -1367,7 +1367,6 @@ impl ShellApp {
             }
             ViewHotkeyAction::PauseScan => self.reduce_hotkey_command(ShellCommand::Pause),
             ViewHotkeyAction::ResumeScan => self.reduce_hotkey_command(ShellCommand::Resume(None)),
-            ViewHotkeyAction::OpenNextPhase => self.reduce_hotkey_command(ShellCommand::Next),
             ViewHotkeyAction::Back => {
                 self.go_back();
                 InputUpdate::handled()

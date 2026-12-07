@@ -76,7 +76,6 @@ pub struct AuthLoginView {
 #[cfg_attr(test, derive(strum::EnumIter))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ShellView {
-    Home,
     Catalog,
     Recommend,
     /// Canonical phase-native cockpit for Map, Scan, Review, Prove, and Fix. The

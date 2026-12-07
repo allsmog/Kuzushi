@@ -261,7 +261,6 @@ fn cold_artifact_backed_views_do_not_touch_the_reader_during_render() {
     let mut terminal = Terminal::new(TestBackend::new(100, 36)).unwrap();
 
     for view in [
-        ShellView::Home,
         ShellView::Recommend,
         ShellView::Workbench,
         ShellView::Tune,

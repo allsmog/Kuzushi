@@ -167,15 +167,6 @@ pub(super) fn activity_keybindings() -> Vec<ViewKeybinding> {
     bindings
 }
 
-pub(super) fn home_keybindings() -> Vec<ViewKeybinding> {
-    vec![bind_char(
-        'n',
-        "n",
-        "next phase",
-        ViewHotkeyAction::OpenNextPhase,
-    )]
-}
-
 pub(super) fn recommend_keybindings(has_components: bool) -> Vec<ViewKeybinding> {
     let mut bindings = vec![bind_char(
         'r',

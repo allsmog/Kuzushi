@@ -7,7 +7,7 @@ fn reference(id: char) -> ThreatModelRef {
 
 #[test]
 fn missing_selected_revision_does_not_fall_back_to_active_context() {
-    let mut state = ContextHistoryState::new("/owned".into(), ShellView::Home);
+    let mut state = ContextHistoryState::new("/owned".into(), ShellView::Recommend);
     state.selected = Some(reference('1'));
     let catalog = ContextHistoryCatalog {
         rows: vec![ContextHistoryRow {
@@ -41,7 +41,7 @@ fn layouts_keep_reader_text_and_all_controls_in_the_viewport() {
 
 #[test]
 fn comparison_preserves_complete_multiline_text_and_coverage_disclosure() {
-    let mut state = ContextHistoryState::new("/owned".into(), ShellView::Home);
+    let mut state = ContextHistoryState::new("/owned".into(), ShellView::Recommend);
     state.begin(ContextHistoryRequest::Compare {
         baseline: reference('1'),
         candidate: reference('2'),
@@ -64,7 +64,7 @@ fn malformed_comparison_is_disclosed_without_claiming_unchanged_text() {
         serde_json::json!("invalid"),
         serde_json::json!(7),
     ] {
-        let mut state = ContextHistoryState::new("/owned".into(), ShellView::Home);
+        let mut state = ContextHistoryState::new("/owned".into(), ShellView::Recommend);
         state.begin(ContextHistoryRequest::Compare {
             baseline: reference('1'),
             candidate: reference('2'),
@@ -78,7 +78,7 @@ fn malformed_comparison_is_disclosed_without_claiming_unchanged_text() {
 
 #[test]
 fn inspection_keeps_the_captured_label_while_manifest_refresh_is_pending() {
-    let mut state = ContextHistoryState::new("/owned".into(), ShellView::Home);
+    let mut state = ContextHistoryState::new("/owned".into(), ShellView::Recommend);
     state.selected = Some(reference('1'));
     state.selected_label = Some("Reviewed context · revision 2".into());
     state.begin(ContextHistoryRequest::Read(reference('1')));
@@ -90,7 +90,7 @@ fn inspection_keeps_the_captured_label_while_manifest_refresh_is_pending() {
 #[test]
 fn historical_goal_is_readable_before_document_in_both_views_without_rewriting_it() {
     let document = serde_json::json!({"title":"Exact historical document","systemContext":"Last source detail"});
-    let mut state = ContextHistoryState::new("/owned".into(), ShellView::Home);
+    let mut state = ContextHistoryState::new("/owned".into(), ShellView::Recommend);
     state.begin(ContextHistoryRequest::Read(reference('1')));
     state.data = Some(std::sync::Arc::new(serde_json::json!({"document":document,
         "goalState":{"status":"recorded","reference":{"briefId":"repository","revision":1},

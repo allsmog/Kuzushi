@@ -50,6 +50,7 @@ mod actor_detail;
 mod advisory_chrome;
 mod ambient_progress;
 mod attack_surface;
+mod attack_surface_artifact;
 mod auth;
 mod boot_splash;
 mod campaign_job;
@@ -79,7 +80,6 @@ mod finding_summary;
 mod findings;
 mod health;
 mod help;
-mod home_cockpit;
 mod investigation_allowance;
 pub(crate) use investigation_allowance::investigation_allowance_model;
 mod jobs_registry;
@@ -174,6 +174,11 @@ pub(crate) use ambient_progress::ambient_progress_chip;
 pub(crate) use attack_surface::{
     attack_surface_risk_model, AttackSurfaceRiskModel, AttackSurfaceRow,
 };
+#[cfg(test)]
+pub(crate) use attack_surface_artifact::attack_surface_artifact_version;
+pub(crate) use attack_surface_artifact::{
+    attack_surface_artifact_state, attack_surface_model, AttackSurfaceArtifactState,
+};
 pub(crate) use auth::{
     auth_env_summary, auth_login_model, auth_provider_rows, model_auth_status, oauth_model_status,
     oauth_summary, AuthLoginModel, AuthProviderRow, AuthProviderTone,
@@ -234,13 +239,6 @@ pub(crate) use health::{
 pub(crate) use help::{
     help_model, plain_help_model, quickstart_model, HelpCommandRow, PlainHelpCategoryModel,
     PlainHelpModel, QuickstartStep,
-};
-#[cfg(test)]
-pub(crate) use home_cockpit::attack_surface_artifact_version;
-pub(crate) use home_cockpit::{
-    attack_surface_artifact_state, attack_surface_model, home_cockpit_model,
-    AttackSurfaceArtifactState, HomeArtifactRow, HomeCockpitModel, HomeFindingsCard, HomeNextCard,
-    HomeRunArtifactChip, HomeRunCard, HomeTopRiskRow,
 };
 pub(crate) use jobs_registry::{
     jobs_registry_model, JobHistoryState, JobRow, JobRunStatus, JobSource, JobsRegistryModel,

@@ -139,28 +139,6 @@ fn kuzushi_theme_uses_blue_cyan_cockpit_accents() {
 }
 
 #[test]
-fn renders_ink_style_shell_without_box_dashboard() {
-    let backend = TestBackend::new(96, 24);
-    let mut terminal = Terminal::new(backend).unwrap();
-    let mut app = ShellApp::new(V2Config::default(), None);
-    app.set_shell_view(ShellView::Home);
-
-    terminal.draw(|frame| render_app(frame, &app)).unwrap();
-    let rendered = format!("{:?}", terminal.backend().buffer());
-
-    assert!(rendered.contains("HOME"));
-    assert!(rendered.contains("RUN"));
-    assert!(rendered.contains("artifacts"));
-    assert!(rendered.contains("modules"));
-    assert!(rendered.contains("kuzushi>"));
-    assert!(rendered.contains("Tab complete"));
-    assert!(rendered.contains("next"));
-    assert!(!rendered.contains("command log"));
-    assert!(!rendered.contains("┌"));
-    assert!(!rendered.contains("v2"));
-}
-
-#[test]
 fn retry_gate_card_renders_failed_tasks_and_fix() {
     let backend = TestBackend::new(100, 24);
     let mut terminal = Terminal::new(backend).unwrap();
@@ -943,98 +921,6 @@ fn compact_alias_uses_kz_prompt_brand() {
         prompt_text("kz", RoutingMode::Run, Some("sast")),
         "kz/sast/run> "
     );
-}
-
-#[test]
-fn home_first_run_state_names_real_artifact_commands() {
-    let backend = TestBackend::new(120, 30);
-    let mut terminal = Terminal::new(backend).unwrap();
-    let mut app = ShellApp::new(V2Config::default(), None);
-    app.set_shell_view(ShellView::Home);
-
-    terminal.draw(|frame| render_app(frame, &app)).unwrap();
-    let rendered = format!("{:?}", terminal.backend().buffer());
-
-    assert!(rendered.contains("HOME"));
-    assert!(rendered.contains("RUN"));
-    assert!(rendered.contains("artifacts"));
-    assert!(rendered.contains("target ."));
-    assert!(rendered.contains("next"));
-    assert!(rendered.contains("findings"));
-    assert!(rendered.contains("modules"));
-    assert!(rendered.contains("quickstart"));
-    assert!(rendered.find("target .").unwrap() < rendered.find("next").unwrap());
-    assert!(!rendered.contains("./repo"));
-    assert!(!rendered.contains("┌"));
-}
-
-#[test]
-fn home_view_renders_latest_run_artifact_rail() {
-    let tmp = tempfile::tempdir().unwrap();
-    let run_dir = ui_run_dir(Some(tmp.path()), "run-1");
-    std::fs::create_dir_all(&run_dir).unwrap();
-    std::fs::write(ui_latest_run_path(Some(tmp.path())), "run-1\n").unwrap();
-    std::fs::write(run_dir.join("run.json"), r#"{"status":"completed"}"#).unwrap();
-    std::fs::write(run_dir.join("context.json"), r#"{"languages":["rust"]}"#).unwrap();
-    std::fs::write(run_dir.join("findings.json"), r#"{"status": "skipped"}"#).unwrap();
-    std::fs::write(
-        run_dir.join("attack-surface.json"),
-        serde_json::json!({
-            "status": "partial",
-            "summary": {
-                "highRisk": 2,
-                "maxRiskScore": 100,
-                "byRiskTier": {"critical": 1, "high": 1}
-            },
-            "surfaces": [{
-                "framework": "Spring",
-                "title": "Command execution boundary",
-                "risk": {"tier": "critical"}
-            }, {
-                "framework": "Next.js",
-                "title": "POST /api/session",
-                "risk": {"tier": "medium"}
-            }, {
-                "framework": "Rails",
-                "title": "Background job boundary",
-                "risk": {"tier": "high"}
-            }]
-        })
-        .to_string(),
-    )
-    .unwrap();
-    std::fs::write(run_dir.join("threat-model.json"), r#"{"status":"failed"}"#).unwrap();
-    std::fs::write(
-        run_dir.join("artifacts.json"),
-        r#"{"runId":"run-1","artifacts":[]}"#,
-    )
-    .unwrap();
-    std::fs::write(run_dir.join("failures.json"), r#"{"status":"failed"}"#).unwrap();
-
-    let backend = TestBackend::new(120, 30);
-    let mut terminal = Terminal::new(backend).unwrap();
-    let mut app = ShellApp::new(V2Config::default(), None);
-    app.set_target(Some(tmp.path().to_path_buf()));
-    app.set_shell_view(ShellView::Home);
-    app.hydrate_active_view_blocking();
-
-    terminal.draw(|frame| render_app(frame, &app)).unwrap();
-    let rendered = format!("{:?}", terminal.backend().buffer());
-
-    assert!(rendered.contains("HOME"));
-    assert!(rendered.contains("run-1"));
-    assert!(rendered.contains("completed"));
-    assert!(rendered.contains("SURFACE"));
-    assert!(rendered.contains("2 high/critical"));
-    assert!(rendered.contains("critical=1"));
-    assert!(rendered.contains("frameworks Next.js=1, Rails=1, Spring=1"));
-    assert!(rendered.contains("✓"));
-    assert!(rendered.contains("recorded"));
-    assert!(rendered.contains("failures"));
-    assert!(rendered.contains("report"));
-    assert!(rendered.contains("manifest"));
-    assert!(rendered.contains("⚠"));
-    assert!(rendered.contains("■"));
 }
 
 #[test]
@@ -3167,7 +3053,6 @@ fn renders_shell_module_plan_and_run_routing_modes() {
 #[test]
 fn renders_all_ink_parity_shell_surfaces() {
     let cases = vec![
-        (ShellView::Home, "HOME", None, None),
         (ShellView::Catalog, "CAPABILITIES", None, None),
         (ShellView::Recommend, "GENERATED SUGGESTIONS", None, None),
         (ShellView::Workbench, "FINDING", None, None),
@@ -4084,42 +3969,6 @@ fn auth_view_stacks_and_wraps_on_narrow_terminals() {
 }
 
 #[test]
-fn home_view_shows_journey_rail_and_phase_chip_with_target() {
-    // The engagement spine must be ambient: the home view carries the
-    // Map → Scan → Review → Prove → Fix rail and the idle footer a
-    // compact journey chip whenever a target is active.
-    let dir = tempfile::tempdir().expect("temp target");
-    let backend = TestBackend::new(120, 34);
-    let mut terminal = Terminal::new(backend).unwrap();
-    let mut app = ShellApp::new(V2Config::default(), None);
-    app.set_target(Some(dir.path().to_path_buf()));
-    app.set_shell_view(ShellView::Home);
-
-    terminal.draw(|frame| render_app(frame, &app)).unwrap();
-    let rendered = format!("{:?}", terminal.backend().buffer());
-
-    assert!(rendered.contains("Map"), "rail shows map phase");
-    assert!(rendered.contains("Scan"), "rail shows Scan phase");
-    assert!(rendered.contains("Review"), "rail shows Review phase");
-    assert!(!rendered.contains("Prove"), "guided rail excludes Prove");
-    assert!(!rendered.contains("Fix"), "guided rail excludes Fix");
-    assert!(!rendered.contains("Hunt"), "legacy Hunt label is retired");
-    assert!(
-        !rendered.contains("Confirm"),
-        "legacy Confirm label is retired"
-    );
-    assert!(rendered.contains("Map 1/3"), "footer phase chip");
-    assert!(
-        rendered.contains("type `next`"),
-        "NEXT mechanics name the typed command"
-    );
-    assert!(
-        rendered.contains("next · findings · options sast:scan"),
-        "journey Home command list should expose next, findings, and tuning"
-    );
-}
-
-#[test]
 fn activity_view_collapses_tasks_pane_for_taskless_runs() {
     // A single-tool run registers no DAG tasks; the 40% TASKS pane would
     // only ever say "(no DAG tasks yet)" while the OUTPUT pane clips its
@@ -4713,23 +4562,6 @@ fn partial_file_index_explains_how_to_attach_a_missing_path() {
 
     assert!(rendered.contains("partial index"));
     assert!(rendered.contains("paste exact path if missing"));
-}
-
-#[test]
-fn home_view_without_target_has_no_journey_rail() {
-    // No target → no engagement; home keeps the first-run guidance and
-    // the rail stays out of the way.
-    let backend = TestBackend::new(120, 30);
-    let mut terminal = Terminal::new(backend).unwrap();
-    let mut app = ShellApp::new(V2Config::default(), None);
-    app.set_shell_view(ShellView::Home);
-
-    terminal.draw(|frame| render_app(frame, &app)).unwrap();
-    let rendered = format!("{:?}", terminal.backend().buffer());
-
-    assert!(!rendered.contains("Map ●"));
-    assert!(!rendered.contains("phase:"));
-    assert!(rendered.contains("quickstart"));
 }
 
 #[test]
@@ -5397,7 +5229,7 @@ fn next_action_line_falls_back_to_primary_when_no_run_or_em_dash() {
 #[test]
 fn views_survive_degenerate_geometry_with_unicode_content() {
     let views = [
-        ShellView::Home,
+        ShellView::Recommend,
         ShellView::Catalog,
         ShellView::Workbench,
         ShellView::Setup,

@@ -65,7 +65,6 @@ fn shell_view_label(app: &ShellApp) -> String {
 
 fn core_shell_view_label(app: &ShellApp, view: &ShellView) -> Option<&'static str> {
     match view {
-        ShellView::Home => Some("Home"),
         ShellView::Catalog => Some("Capabilities"),
         ShellView::Recommend => Some("Recommend"),
         ShellView::Workbench => Some("Workbench"),

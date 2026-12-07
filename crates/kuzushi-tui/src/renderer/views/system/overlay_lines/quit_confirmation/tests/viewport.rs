@@ -37,7 +37,7 @@ fn range(text: &str) -> (usize, usize, usize) {
 
 #[test]
 fn quit_full_shell_keeps_a_readable_body_and_actions_at_40_by_12() {
-    for origin in [None, Some(ShellView::Home)] {
+    for origin in [None, Some(ShellView::Recommend)] {
         let mut app = app_with_disclosures();
         app.router.set_overlay_origin(origin);
         let first = render(&mut app, 40, 12);
@@ -74,7 +74,7 @@ fn short_quit_frame_prioritizes_disclosures_over_a_previous_run_notice() {
 #[test]
 fn quit_full_shell_pages_without_skips_or_end_debt() {
     for (width, height) in [(40, 12), (80, 18), (120, 18)] {
-        for origin in [None, Some(ShellView::Home)] {
+        for origin in [None, Some(ShellView::Recommend)] {
             check_pages(width, height, origin);
         }
     }
