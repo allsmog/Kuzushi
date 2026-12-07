@@ -512,7 +512,9 @@ fn open_segment_for_append(path: &Path) -> Result<(fs::File, bool)> {
             return Err(error).with_context(|| format!("Could not inspect {}", path.display()))
         }
     };
-    let file = open_append_no_follow(path)
+    // A readable descriptor lets the torn-tail healer inspect the segment
+    // through the same descriptor that appends to it.
+    let file = crate::append_file::open_read_append_no_follow(path)
         .with_context(|| format!("Could not open {}", path.display()))?;
     validate_segment_metadata(path, &file.metadata()?)?;
     Ok((file, created))
@@ -540,29 +542,6 @@ fn validate_segment_metadata(path: &Path, metadata: &fs::Metadata) -> Result<()>
         path.display()
     );
     Ok(())
-}
-
-#[cfg(unix)]
-fn open_append_no_follow(path: &Path) -> std::io::Result<fs::File> {
-    use std::os::unix::fs::OpenOptionsExt;
-    // `read` lets the torn-tail healer inspect the segment through the same
-    // descriptor; O_APPEND still forces every write to the end.
-    OpenOptions::new()
-        .create(true)
-        .append(true)
-        .read(true)
-        .mode(0o600)
-        .custom_flags(libc::O_CLOEXEC | libc::O_NOFOLLOW)
-        .open(path)
-}
-
-#[cfg(not(unix))]
-fn open_append_no_follow(path: &Path) -> std::io::Result<fs::File> {
-    OpenOptions::new()
-        .create(true)
-        .append(true)
-        .read(true)
-        .open(path)
 }
 
 #[cfg(unix)]

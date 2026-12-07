@@ -1,5 +1,11 @@
 use super::*;
 
+const ACTIVATION_LABEL: &str = "Threat-model activation ledger";
+const ACTIVATION_BOUNDS: crate::jsonl_ledger::LedgerBounds = crate::jsonl_ledger::LedgerBounds {
+    max_record_bytes: MAX_ACTIVATION_LINE_BYTES,
+    max_ledger_bytes: MAX_ACTIVATION_LOG_BYTES,
+};
+
 pub(super) fn commit_manifest_update(
     root: &Path,
     manifest: ThreatModelManifest,
@@ -99,11 +105,8 @@ pub(super) fn ensure_activation_audit(root: &Path, manifest: &ThreatModelManifes
         return Ok(());
     };
     let path = threat_model_store_path(root).join(ACTIVATIONS_FILE);
-    crate::jsonl_tail::heal_torn_jsonl_tail_at(
-        &path,
-        MAX_ACTIVATION_LINE_BYTES,
-        "Threat-model activation ledger",
-    )?;
+    crate::jsonl_ledger::ensure_regular_ledger(&path, ACTIVATION_LABEL)?;
+    crate::jsonl_tail::heal_torn_jsonl_tail_at(&path, MAX_ACTIVATION_LINE_BYTES, ACTIVATION_LABEL)?;
     if activation_log_contains(root, &path, &activation.event_id)? {
         return Ok(());
     }
@@ -141,35 +144,7 @@ pub(super) fn activation_log_contains(root: &Path, path: &Path, event_id: &str) 
 pub(super) fn append_activation(path: &Path, activation: &ThreatModelActivation) -> Result<()> {
     let mut line = serde_json::to_vec(activation)?;
     line.push(b'\n');
-    anyhow::ensure!(
-        line.len() <= MAX_ACTIVATION_LINE_BYTES,
-        "threat-model activation event is too large"
-    );
-    let existing = fs::symlink_metadata(path)
-        .map(|metadata| metadata.len())
-        .unwrap_or(0);
-    anyhow::ensure!(
-        existing.saturating_add(line.len() as u64) <= MAX_ACTIVATION_LOG_BYTES,
-        "threat-model activation ledger is too large"
-    );
-    let mut file = open_activation_append(path)?;
-    file.write_all(&line)?;
-    file.sync_all()?;
+    crate::jsonl_ledger::append_ledger_record(path, &line, ACTIVATION_BOUNDS, ACTIVATION_LABEL)?;
     crate::fs_atomic::sync_parent_dir(path)?;
     Ok(())
-}
-
-#[cfg(unix)]
-pub(super) fn open_activation_append(path: &Path) -> std::io::Result<fs::File> {
-    use std::os::unix::fs::OpenOptionsExt;
-    fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .custom_flags(libc::O_CLOEXEC | libc::O_NOFOLLOW)
-        .open(path)
-}
-
-#[cfg(not(unix))]
-pub(super) fn open_activation_append(path: &Path) -> std::io::Result<fs::File> {
-    fs::OpenOptions::new().create(true).append(true).open(path)
 }

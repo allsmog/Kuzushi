@@ -3234,7 +3234,7 @@ fn append_and_sync_kwp_audit_line(
     line: &[u8],
     current_records: usize,
 ) -> Result<(), KwpError> {
-    let mut file = open_jsonl_append(path).map_err(|error| {
+    let mut file = crate::append_file::open_append_no_follow(path).map_err(|error| {
         KwpError::Internal(format!(
             "could not open KWP audit log {}: {error}",
             path.display()
@@ -3277,23 +3277,6 @@ fn sync_test_audit_file(path: &Path, file: &fs::File) -> Result<(), KwpError> {
 
 fn append_kwp_bus_event(path: &Path, event: KwpBusEvent) -> Result<(), KwpError> {
     append_bounded_bus_event(path, &event)
-}
-
-#[cfg(unix)]
-fn open_jsonl_append(path: &Path) -> std::io::Result<fs::File> {
-    use std::os::unix::fs::OpenOptionsExt;
-
-    fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .mode(0o600)
-        .custom_flags(libc::O_CLOEXEC | libc::O_NOFOLLOW)
-        .open(path)
-}
-
-#[cfg(not(unix))]
-fn open_jsonl_append(path: &Path) -> std::io::Result<fs::File> {
-    fs::OpenOptions::new().create(true).append(true).open(path)
 }
 
 fn ensure_jsonl_append_target(path: &Path, label: &str) -> Result<(), KwpError> {

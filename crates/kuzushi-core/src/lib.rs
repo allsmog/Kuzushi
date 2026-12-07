@@ -21,6 +21,7 @@ public_modules!(
     whitebox_static, whitebox_suppressions, worker_protocol, workspace, x_ray,
 );
 
+pub(crate) mod append_file;
 pub(crate) mod artifact_contract;
 pub(crate) mod bounded_file;
 pub(crate) mod bounded_subprocess;
@@ -35,6 +36,7 @@ pub(crate) mod git_command;
 pub(crate) mod git_nul_paths;
 pub(crate) mod git_quoted_path;
 pub(crate) mod git_rev;
+pub(crate) mod jsonl_ledger;
 pub(crate) mod jsonl_tail;
 pub(crate) mod module_result;
 #[cfg(test)]

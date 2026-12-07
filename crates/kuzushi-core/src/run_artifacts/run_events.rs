@@ -82,7 +82,7 @@ pub fn append_run_event(
     let target = target.as_ref();
     let _guard = super::run_ledger::acquire_run_ledger_lock(target, run_id)?;
     let path = checked_run_artifact_path(target, run_id, run_events_spec().leaf)?;
-    reject_non_file_event_target(&path)?;
+    crate::jsonl_ledger::ensure_regular_ledger(&path, "Run event log target")?;
     super::jsonl_append::heal_torn_run_jsonl(&path, "Run event log")?;
     let mut numbered = event.clone();
     numbered.n = next_event_number_from_path(&path)?;
@@ -119,17 +119,3 @@ fn run_events_spec() -> &'static CanonicalRunArtifactSpec {
     canonical_run_artifact_spec("events.jsonl").expect("run events artifact must be in shared spec")
 }
 
-fn reject_non_file_event_target(path: &Path) -> Result<()> {
-    match fs::symlink_metadata(path) {
-        Ok(metadata) if metadata.file_type().is_symlink() => {
-            anyhow::bail!(
-                "Run event log target must not be a symlink: {}",
-                path.display()
-            )
-        }
-        Ok(metadata) if metadata.is_file() => Ok(()),
-        Ok(_) => anyhow::bail!("Run event log target is not a file: {}", path.display()),
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
-        Err(error) => Err(error).with_context(|| format!("Could not inspect {}", path.display())),
-    }
-}
