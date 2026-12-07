@@ -64,8 +64,9 @@ For vocabulary and dependency rules, see
   preserving the previous installation for `pnpm link:local:restore`.
 - `.kuzushi`, `.kuzushi-active`, native binaries, temp prompts, and
   SQLite files are local state, not product assets.
-- The pre-commit hook expects `lint-staged`. If local dependencies are missing,
-  run focused checks and record the hook blocker before bypassing hooks.
+- The pre-commit hook runs `pnpm exec biome check --staged --no-errors-on-unmatched --error-on-warnings`
+  (check-only; fix with `pnpm fix`). If local dependencies are missing, run
+  focused checks and record the hook blocker before bypassing hooks.
 
 ## Safe First Issues
 

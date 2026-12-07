@@ -1,146 +1,100 @@
 #!/usr/bin/env node
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-// Extensions Biome parses under this repository's configuration. Tracked files
-// with any other extension can sit inside `files.includes` and still be skipped
-// as unknown types, so the pre-commit hook does not have to match them.
-const BIOME_CHECKED_EXTENSIONS = new Set([
-  "js",
-  "mjs",
-  "cjs",
-  "jsx",
-  "ts",
-  "mts",
-  "cts",
-  "tsx",
-  "json",
-  "jsonc",
-  "css",
-  "graphql",
-]);
+const BIOME_CHECK_RE = /\bbiome\s+check\b/;
+const STAGED_FLAG_RE = /(?:^|\s)--staged(?=$|[\s;&|])/;
+const NO_UNMATCHED_FLAG_RE = /(?:^|\s)--no-errors-on-unmatched(?=$|[\s;&|])/;
+const LINT_STAGED_RE = /\blint-staged\b/;
 
-// Glob metacharacters this checker does not implement. Rejecting them keeps a
-// config change from silently widening Biome's surface past the hook's.
-const UNSUPPORTED_GLOB_SYNTAX = /[{}[\]()?]/;
+export function activeHookCommands(hookContent) {
+  return hookContent
+    .replace(/\s*\\\r?\n\s*/g, " ")
+    .split(/\r?\n/)
+    .map((line) => line.replace(/(^|\s)#.*$/, "").trim())
+    .filter(Boolean);
+}
 
-export function globToRegExp(pattern) {
-  if (UNSUPPORTED_GLOB_SYNTAX.test(pattern)) {
-    throw new Error(
-      `unsupported glob syntax in "${pattern}"; teach scripts/check-format-hook-coverage.mjs about it`,
-    );
+export function validatePreCommitHook(hookContent) {
+  if (typeof hookContent !== "string") {
+    return [".husky/pre-commit is missing or unreadable"];
   }
-  let source = "";
-  let index = 0;
-  while (index < pattern.length) {
-    const [expansion, width] = translateGlobToken(pattern, index);
-    source += expansion;
-    index += width;
+  const commands = activeHookCommands(hookContent);
+  const failures = [];
+  if (commands.some((line) => LINT_STAGED_RE.test(line))) {
+    failures.push(".husky/pre-commit must not invoke lint-staged");
   }
-  return new RegExp(`^${source}$`);
-}
-
-export function matchesGlob(pattern, filePath) {
-  const expression = globToRegExp(pattern);
-  return ancestorPaths(filePath).some((candidate) => expression.test(candidate));
-}
-
-export function isCheckedByBiome(filePath, includes) {
-  const extension = filePath.split(".").pop();
-  if (!BIOME_CHECKED_EXTENSIONS.has(extension)) return false;
-  const excluded = includes
-    .filter((pattern) => pattern.startsWith("!"))
-    .some((pattern) => matchesGlob(pattern.slice(1), filePath));
-  if (excluded) return false;
-  return includes
-    .filter((pattern) => !pattern.startsWith("!"))
-    .some((pattern) => matchesGlob(pattern, filePath));
-}
-
-export function hookCheckedExtensions(lintStaged) {
-  const extensions = new Set();
-  for (const [glob, tasks] of Object.entries(lintStaged)) {
-    if (!runsBiomeCheck(tasks)) continue;
-    for (const extension of globExtensions(glob)) extensions.add(extension);
+  const biomeLine = commands.find((line) => BIOME_CHECK_RE.test(line));
+  if (!biomeLine) {
+    failures.push('.husky/pre-commit must invoke "biome check"');
+    return failures;
   }
-  return extensions;
+  failures.push(...validateBiomeFlags(biomeLine));
+  return failures;
 }
 
-export function uncoveredExtensions({ files, includes, lintStaged }) {
-  const covered = hookCheckedExtensions(lintStaged);
-  const examples = new Map();
-  for (const file of files.filter((file) => isCheckedByBiome(file, includes))) {
-    const extension = file.split(".").pop();
-    if (covered.has(extension)) continue;
-    const seen = examples.get(extension) ?? { count: 0, example: file };
-    examples.set(extension, { count: seen.count + 1, example: seen.example });
+function validateBiomeFlags(biomeLine) {
+  const failures = [];
+  if (!STAGED_FLAG_RE.test(biomeLine)) {
+    failures.push(".husky/pre-commit biome check command must pass --staged");
   }
-  return [...examples].sort(([left], [right]) => left.localeCompare(right));
+  if (!NO_UNMATCHED_FLAG_RE.test(biomeLine)) {
+    failures.push(".husky/pre-commit biome check command must pass --no-errors-on-unmatched");
+  }
+  return failures;
 }
 
-function translateGlobToken(pattern, index) {
-  if (pattern.startsWith("**/", index)) return ["(?:.*/)?", 3];
-  if (pattern.startsWith("**", index)) return [".*", 2];
-  if (pattern[index] === "*") return ["[^/]*", 1];
-  return [pattern[index].replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), 1];
+export function validateBiomeVcs(biomeConfig) {
+  const vcs = biomeConfig?.vcs;
+  const failures = [];
+  if (vcs?.enabled !== true) {
+    failures.push("biome.json must set vcs.enabled = true (required for biome check --staged)");
+  }
+  if (vcs?.clientKind !== "git") {
+    failures.push('biome.json must set vcs.clientKind = "git" (required for biome check --staged)');
+  }
+  return failures;
 }
 
-function ancestorPaths(filePath) {
-  const segments = filePath.split("/");
-  return segments.map((_, index) => segments.slice(0, index + 1).join("/"));
+export function validateFormatHookConfig({ hookContent, biomeConfig, hasLintStagedConfig }) {
+  const failures = [...validatePreCommitHook(hookContent), ...validateBiomeVcs(biomeConfig)];
+  if (hasLintStagedConfig) {
+    failures.push(".lintstagedrc.json must not exist (pre-commit uses biome check --staged)");
+  }
+  return failures;
 }
 
-function runsBiomeCheck(tasks) {
-  return [tasks].flat().some((task) => task.includes("biome check"));
+export function readRepositoryInputs(root) {
+  const hookPath = path.join(root, ".husky/pre-commit");
+  const hookContent = existsSync(hookPath) ? readFileSync(hookPath, "utf8") : null;
+  const biomePath = path.join(root, "biome.json");
+  const biomeConfig = existsSync(biomePath) ? JSON.parse(readFileSync(biomePath, "utf8")) : null;
+  const hasLintStagedConfig = existsSync(path.join(root, ".lintstagedrc.json"));
+  return { hookContent, biomeConfig, hasLintStagedConfig };
 }
 
-function globExtensions(glob) {
-  const braced = glob.match(/\.\{([^}]+)\}$/);
-  if (braced) return braced[1].split(",").map((entry) => entry.trim());
-  const single = glob.match(/\.([A-Za-z0-9]+)$/);
-  if (single) return [single[1]];
-  throw new Error(`cannot read file extensions from lint-staged glob "${glob}"`);
+function repoRoot() {
+  return execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
+}
+
+function reportFailures(failures) {
+  console.error("Pre-commit format hook check failed:");
+  for (const failure of failures) {
+    console.error(`- ${failure}`);
+  }
 }
 
 function main() {
-  const inputs = readRepositoryInputs();
-  const uncovered = uncoveredExtensions(inputs);
-  if (uncovered.length > 0) {
-    reportUncovered(uncovered);
+  const failures = validateFormatHookConfig(readRepositoryInputs(repoRoot()));
+  if (failures.length > 0) {
+    reportFailures(failures);
     process.exit(1);
   }
-  const covered = [...hookCheckedExtensions(inputs.lintStaged)].sort();
-  console.log(`format hook coverage check passed for ${covered.join(", ")}`);
-}
-
-function readRepositoryInputs() {
-  const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
-  const readJson = (file) => JSON.parse(readFileSync(path.join(root, file), "utf8"));
-  const includes = readJson("biome.json").files?.includes;
-  if (!Array.isArray(includes)) {
-    throw new Error("biome.json declares no files.includes; cannot derive the checked surface");
-  }
-  return { files: trackedFiles(root), includes, lintStaged: readJson(".lintstagedrc.json") };
-}
-
-function reportUncovered(uncovered) {
-  console.error("Pre-commit format coverage check failed:");
-  for (const [extension, { count, example }] of uncovered) {
-    console.error(
-      `- .lintstagedrc.json runs no "biome check" task for .${extension} files, but Biome checks ${count} of them (for example ${example}); add ${extension} to that glob`,
-    );
-  }
-}
-
-function trackedFiles(root) {
-  const output = execFileSync("git", ["ls-files"], {
-    cwd: root,
-    encoding: "utf8",
-    maxBuffer: 64 * 1024 * 1024,
-  });
-  return output.split("\n").filter(Boolean);
+  console.log(
+    "format hook coverage check passed (.husky/pre-commit uses biome check --staged with git VCS enabled)",
+  );
 }
 
 const invokedDirectly = process.argv[1]
