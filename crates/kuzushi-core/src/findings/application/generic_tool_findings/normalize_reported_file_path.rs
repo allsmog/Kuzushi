@@ -26,17 +26,6 @@ pub(crate) fn normalize_agent_json_findings(
         .collect())
 }
 
-pub(crate) fn generic_severity(value: &str) -> Severity {
-    match value.trim().to_ascii_lowercase().as_str() {
-        "critical" => Severity::Critical,
-        "high" | "error" => Severity::High,
-        "medium" | "warning" => Severity::Medium,
-        "low" => Severity::Low,
-        "info" | "informational" => Severity::Info,
-        _ => Severity::Unknown,
-    }
-}
-
 fn agent_findings_items(raw: Value, tool_slug: &str) -> Result<Vec<Value>> {
     let findings_value = match raw {
         Value::Object(object) => object
@@ -122,8 +111,10 @@ fn agent_finding_severity(object: &Map<String, Value>, message: &mut String) -> 
     }
 }
 
+/// Adapter severities use the domain vocabulary, so `crit`, `med`, `warn`
+/// and `note` mean what they mean everywhere else in Kuzushi.
 fn severity_from_agent_label(label: &str, message: &mut String) -> Severity {
-    let severity = generic_severity(label);
+    let severity = Severity::from_label(label);
     if matches!(severity, Severity::Unknown) {
         message.push_str(&format!(
             "\nSeverity: unknown (unrecognized adapter severity: {label})"
@@ -233,5 +224,52 @@ mod metadata_tests {
             findings[0].symbol_locator.as_deref(),
             Some("crate::db::execute")
         );
+    }
+}
+
+#[cfg(test)]
+mod severity_tests {
+    use super::*;
+
+    fn normalized_severity(label: &str) -> (Severity, String) {
+        let raw = serde_json::json!([{ "ruleId": "r", "message": "m", "severity": label }]);
+        let findings = normalize_agent_json_findings(raw, Path::new("/target"), "tool", 1).unwrap();
+        let finding = findings.into_iter().next().unwrap();
+        (finding.severity, finding.message)
+    }
+
+    #[test]
+    fn adapter_severity_labels_follow_the_domain_vocabulary() {
+        let table = [
+            ("critical", Severity::Critical),
+            ("crit", Severity::Critical),
+            ("high", Severity::High),
+            ("error", Severity::High),
+            ("medium", Severity::Medium),
+            ("med", Severity::Medium),
+            ("warning", Severity::Medium),
+            ("warn", Severity::Medium),
+            ("low", Severity::Low),
+            ("info", Severity::Info),
+            ("information", Severity::Info),
+            ("informational", Severity::Info),
+            ("note", Severity::Info),
+            ("  HIGH ", Severity::High),
+            ("Critical", Severity::Critical),
+        ];
+        for (label, expected) in table {
+            let (severity, message) = normalized_severity(label);
+            assert_eq!(severity, expected, "{label:?}");
+            assert_eq!(severity, Severity::from_label(label), "{label:?}");
+            assert!(!message.contains("unrecognized"), "{label:?}: {message}");
+        }
+    }
+
+    #[test]
+    fn unrecognized_adapter_severity_is_unknown_and_disclosed() {
+        let (severity, message) = normalized_severity("severe");
+
+        assert_eq!(severity, Severity::Unknown);
+        assert!(message.contains("unrecognized adapter severity: severe"));
     }
 }
