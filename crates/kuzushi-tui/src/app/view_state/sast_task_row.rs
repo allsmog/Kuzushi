@@ -302,18 +302,6 @@ impl WorkbenchPage {
         }
     }
 
-    #[allow(dead_code)] // Legacy page cycling; guided navigation uses investigation_neighbor.
-    pub fn next(self) -> Self {
-        let index = self.index();
-        Self::ALL[(index + 1) % Self::ALL.len()]
-    }
-
-    #[allow(dead_code)] // Legacy page cycling; guided navigation uses investigation_neighbor.
-    pub fn prev(self) -> Self {
-        let index = self.index();
-        Self::ALL[(index + Self::ALL.len() - 1) % Self::ALL.len()]
-    }
-
     /// The surface focused when the operator lands on this page. Matches the
     /// first row each page's surface-spec builder emits, so the stored focus
     /// and the plan's `primary` fallback agree.
@@ -349,11 +337,6 @@ impl WorkbenchPage {
             Self::Prove => PhaseSurfaceId::ProveReceipt,
             Self::Fix => PhaseSurfaceId::FixDfd,
         }
-    }
-
-    #[allow(dead_code)] // Supports the retained legacy page cycling methods.
-    fn index(self) -> usize {
-        Self::ALL.iter().position(|page| *page == self).unwrap_or(0)
     }
 }
 
@@ -481,13 +464,7 @@ mod workbench_page_tests {
     }
 
     #[test]
-    fn pages_cycle_map_scan_review_prove_fix() {
-        assert_eq!(WorkbenchPage::Map.next(), WorkbenchPage::Scan);
-        assert_eq!(WorkbenchPage::Scan.next(), WorkbenchPage::Review);
-        assert_eq!(WorkbenchPage::Review.next(), WorkbenchPage::Prove);
-        assert_eq!(WorkbenchPage::Prove.next(), WorkbenchPage::Fix);
-        assert_eq!(WorkbenchPage::Fix.next(), WorkbenchPage::Map);
-        assert_eq!(WorkbenchPage::Map.prev(), WorkbenchPage::Fix);
+    fn pages_round_trip_through_workflow_phases() {
         for &phase in WorkflowPhase::ORDER {
             assert_eq!(WorkbenchPage::from_phase(phase).phase(), phase);
         }

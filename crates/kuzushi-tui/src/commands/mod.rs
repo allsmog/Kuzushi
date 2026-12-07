@@ -7,7 +7,6 @@ pub(crate) use parse_auth_command::*;
 pub(crate) use parse_run_command::*;
 pub(crate) use parse_task_command::*;
 pub(crate) use shell_command_specs::*;
-pub(crate) use shell_command_specs::*;
 pub(crate) use shellcommandspec::*;
 mod label;
 mod parse_auth_command;

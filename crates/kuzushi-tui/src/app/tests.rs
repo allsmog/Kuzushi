@@ -2572,18 +2572,6 @@ fn command_effect_reducer_routes_existing_effectful_commands() {
         Some(EffectKind::OpenGuidedScan)
     );
     assert_eq!(
-        command_effect_kind(ShellCommand::Scan(Some(PathBuf::from(".")))),
-        Some(EffectKind::OpenGuidedScan)
-    );
-    assert_eq!(
-        command_effect_kind(ShellCommand::Scan(None)),
-        Some(EffectKind::OpenGuidedScan)
-    );
-    assert_eq!(
-        command_effect_kind(ShellCommand::ScriptedScan(Some(PathBuf::from(".")))),
-        Some(EffectKind::ActivateTarget)
-    );
-    assert_eq!(
         command_effect_kind(ShellCommand::Trace("latest".to_string())),
         Some(EffectKind::RunArtifact)
     );
@@ -4068,7 +4056,6 @@ fn effect_routed_command_fixtures() -> Vec<(&'static str, ShellCommand)> {
         ("plan-apply", ShellCommand::PlanApply),
         ("plan-discard", ShellCommand::PlanDiscard),
         ("full", ShellCommand::Full(Some(PathBuf::from(".")))),
-        ("scan", ShellCommand::Scan(Some(PathBuf::from(".")))),
         (
             "set-option",
             ShellCommand::SetOption {
@@ -13406,7 +13393,7 @@ fn external_state_artifacts_keep_workspace_file_caches_warm() {
 }
 
 #[test]
-fn scripted_cross_target_scan_activates_target_and_clears_session_options() {
+fn cross_target_activation_clears_cached_findings_and_session_options() {
     let _env_lock = env_test_lock();
     let home = tempfile::tempdir().unwrap();
     let _home = EnvVarGuard::set("HOME", home.path().to_string_lossy().as_ref());
@@ -13425,7 +13412,7 @@ fn scripted_cross_target_scan_activates_target_and_clears_session_options() {
         OptionScope::Session,
         OptionTarget::All,
         "session-marker",
-        serde_json::json!("keep-across-scripted-scan"),
+        serde_json::json!("keep-across-target-switch"),
     );
     app.findings_mut().push(Finding::new_semgrep(
         "stale.rule",
@@ -13438,21 +13425,18 @@ fn scripted_cross_target_scan_activates_target_and_clears_session_options() {
 
     let result = update(
         &mut app,
-        Msg::Cmd(ShellCommand::ScriptedScan(Some(
-            second.path().to_path_buf(),
+        Msg::Cmd(ShellCommand::Target(Some(
+            second.path().to_string_lossy().into_owned(),
         ))),
     );
 
     let Some(ShellEffect::ActivateTarget(activation)) = result.effects.into_iter().next() else {
-        panic!("explicit scripted scan should activate its target first");
+        panic!("an explicit target command should request activation");
     };
-    assert!(matches!(
-        activation.source,
-        TargetActivationSource::ScriptedScan
-    ));
+    assert!(matches!(activation.source, TargetActivationSource::Command));
     assert_eq!(app.target(), Some(first_workspace.root()));
 
-    let followups = app.activate_target_effect(activation);
+    app.activate_target_effect(activation);
 
     assert_eq!(app.target(), Some(second_workspace.root()));
     assert!(app.findings().is_empty(), "target A cache leaked into B");
@@ -13464,13 +13448,6 @@ fn scripted_cross_target_scan_activates_target_and_clears_session_options() {
             .is_none(),
         "session options must not leak across targets"
     );
-    assert!(matches!(
-        followups.last(),
-        Some(ShellEffect::PrepareScan(ScanStartPreparation {
-            target: None,
-            explicit_input: None,
-        }))
-    ));
     assert!(app.scan().is_none());
     assert!(!app.jobs().is_running(JobKind::Run));
 }

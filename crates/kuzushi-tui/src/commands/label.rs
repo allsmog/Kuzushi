@@ -65,10 +65,6 @@ pub enum ShellCommand {
     FindingsFilter(String),
     Component(Option<String>),
     Open(String),
-    /// Compatibility route for callers that constructed the former public
-    /// `scan [target]` guided-workflow command directly. The shell parser no
-    /// longer emits this variant.
-    Scan(Option<PathBuf>),
     /// Execute `sast:scan` over files changed since a Git revision. Unlike
     /// `findings since`, this creates new scan evidence.
     ScanSince {
@@ -88,9 +84,6 @@ pub enum ShellCommand {
     LaunchStartView,
     /// Internal launch command for bare interactive shells without a target.
     LaunchTargetPicker,
-    /// Compatibility route for the former non-interactive `scan [target]`
-    /// behavior. Scripted plain input no longer emits it.
-    ScriptedScan(Option<PathBuf>),
     Demo,
     Model(Option<String>),
     Auth,

@@ -227,9 +227,7 @@ fn plain_interactive_workflow(app: &ShellApp, command: &str) -> Option<String> {
             ShellCommand::Phase(phase) | ShellCommand::PhasePlanner(phase) => {
                 return Some(phase.word().to_string())
             }
-            ShellCommand::Full(_) | ShellCommand::Scan(_) => {
-                return Some(command_head(&pending).to_string())
-            }
+            ShellCommand::Full(_) => return Some(command_head(&pending).to_string()),
             ShellCommand::QueueCommand(queued) => pending = queued,
             ShellCommand::Unknown(_) if is_legacy_scan_with_target(&pending) => {
                 return Some("scan".to_string())

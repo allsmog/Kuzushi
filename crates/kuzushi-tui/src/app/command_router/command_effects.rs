@@ -611,17 +611,6 @@ impl ShellApp {
         match command {
             ShellCommand::Model(model) => Some(self.reduce_model_command(model)),
             ShellCommand::Full(target) => Some(self.reduce_full_command(target.clone())),
-            ShellCommand::Scan(target) => Some(vec![ShellEffect::OpenGuidedScan(GuidedScanOpen {
-                target: target.clone(),
-            })]),
-            ShellCommand::ScriptedScan(Some(target)) => {
-                Some(self.request_target_activation(TargetActivation {
-                    path: target.clone(),
-                    selected_scope: None,
-                    source: TargetActivationSource::ScriptedScan,
-                }))
-            }
-            ShellCommand::ScriptedScan(None) => Some(self.reduce_scan_start(None, None)),
             ShellCommand::Target(path) => Some(self.reduce_target_command(path.as_deref())),
             ShellCommand::TargetRevision(reference) => {
                 Some(self.reduce_target_revision_command(reference))

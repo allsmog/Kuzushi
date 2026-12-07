@@ -535,7 +535,6 @@ pub(crate) enum TargetActivationSource {
     Command,
     GuidedFull,
     Picker,
-    ScriptedScan,
     OfflineDemo,
 }
 

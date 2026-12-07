@@ -107,7 +107,7 @@ impl ShellApp {
     }
 
     fn current_page_scroll_kind(&self) -> Option<PageScrollKind> {
-        page_scroll_kind(&self.shell_view(), self.router.catalog().is_expanded())
+        page_scroll_kind(&self.shell_view())
     }
 
     fn handle_catalog_row_hotkey(&mut self, key: KeyEvent) -> bool {
@@ -139,9 +139,7 @@ impl ShellApp {
 
     fn page_down_document(&mut self) {
         let step = self.current_page_step(PageDirection::Down);
-        if let Some(kind) =
-            page_scroll_kind(&self.shell_view(), self.router.catalog().is_expanded())
-        {
+        if let Some(kind) = page_scroll_kind(&self.shell_view()) {
             self.add_page_scroll(kind, step);
             return;
         }
@@ -162,9 +160,7 @@ impl ShellApp {
 
     fn page_up_document(&mut self) {
         let step = self.current_page_step(PageDirection::Up);
-        if let Some(kind) =
-            page_scroll_kind(&self.shell_view(), self.router.catalog().is_expanded())
-        {
+        if let Some(kind) = page_scroll_kind(&self.shell_view()) {
             self.subtract_page_scroll(kind, step);
             return;
         }
