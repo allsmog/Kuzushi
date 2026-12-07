@@ -14,7 +14,7 @@ def seed(root, evidence):
     env = dict(os.environ, KUZUSHI_TRACE_FIXTURE_OUT=str(root))
     result = subprocess.run([os.environ["KUZUSHI_TRACE_TEST_BIN"], "--exact",
         "app::tool_runner::run_tool::snapshots::trace_expansion::tests::source_history::prepare_native_trace_history_fixture",
-        "--nocapture"], env=env, text=True, capture_output=True, timeout=30)
+        "--ignored", "--nocapture"], env=env, text=True, capture_output=True, timeout=30)
     (evidence / "trace-preparation.log").write_text(result.stdout + result.stderr)
     result.check_returncode()
     receipt = json.loads((root / ".kuzushi/trace-fixture.json").read_text())

@@ -121,10 +121,10 @@ fn selected_scan_members_disclose_history_and_the_current_observation_run() {
 }
 
 #[test]
+#[ignore = "fixture generator: runs only with KUZUSHI_GROUP_RUN_FIXTURE_OUT set"]
 fn prepare_native_group_run_fixture() {
-    let Some(root) = std::env::var_os("KUZUSHI_GROUP_RUN_FIXTURE_OUT") else {
-        return;
-    };
+    let root = std::env::var_os("KUZUSHI_GROUP_RUN_FIXTURE_OUT")
+        .expect("KUZUSHI_GROUP_RUN_FIXTURE_OUT names the fixture output");
     let root = std::path::PathBuf::from(root);
     let (workspace, latest_id) = prepare(&root);
     let receipt = serde_json::json!({

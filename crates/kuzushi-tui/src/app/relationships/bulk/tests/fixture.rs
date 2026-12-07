@@ -81,10 +81,10 @@ pub(super) fn app() -> (tempfile::TempDir, ShellApp, FindingStore) {
 }
 
 #[test]
+#[ignore = "fixture generator: runs only with KUZUSHI_BULK_RELATIONSHIP_FIXTURE_OUT set"]
 fn prepare_native_bulk_relationship_fixture() {
-    let Some(root) = std::env::var_os("KUZUSHI_BULK_RELATIONSHIP_FIXTURE_OUT") else {
-        return;
-    };
+    let root = std::env::var_os("KUZUSHI_BULK_RELATIONSHIP_FIXTURE_OUT")
+        .expect("KUZUSHI_BULK_RELATIONSHIP_FIXTURE_OUT names the fixture output");
     let root = std::path::PathBuf::from(root);
     let (workspace, _store, records) = prepare(&root);
     let receipt = serde_json::json!({"relationships":records,"findingsAreSynthetic":true,"providerRequests":0,"sourceExecuted":false});

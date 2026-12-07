@@ -19,7 +19,7 @@ def seed(root, evidence, home):
     env = dict(os.environ, KUZUSHI_TRIAGE_FIXTURE_OUT=str(root))
     result = subprocess.run([os.environ["KUZUSHI_TRIAGE_TEST_BIN"], "--exact",
         "modules::registry::triage_contract_tests::prepare_native_triage_source_fixture",
-        "--nocapture"], env=env, text=True, capture_output=True, timeout=45, check=True)
+        "--ignored", "--nocapture"], env=env, text=True, capture_output=True, timeout=45, check=True)
     (evidence / "preparation.log").write_text(result.stdout + result.stderr)
     config = home / ".kuzushi/v3/config.toml"
     config.parent.mkdir(parents=True, exist_ok=True)

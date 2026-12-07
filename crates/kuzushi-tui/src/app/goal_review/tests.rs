@@ -237,9 +237,9 @@ fn goal_save_clear_and_hidden_completion_preserve_finding_truth() {
 }
 
 #[test]
+#[ignore = "fixture generator: runs only with KUZUSHI_GOAL_FIXTURE_OUT set"]
 fn prepare_native_goal_review_fixture() {
-    let Some(root) = std::env::var_os("KUZUSHI_GOAL_FIXTURE_OUT") else {
-        return;
-    };
+    let root = std::env::var_os("KUZUSHI_GOAL_FIXTURE_OUT")
+        .expect("KUZUSHI_GOAL_FIXTURE_OUT names the fixture output");
     fixture_at(std::path::Path::new(&root));
 }

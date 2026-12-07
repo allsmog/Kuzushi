@@ -18,7 +18,7 @@ def seed(root,evidence,home):
     draft_seed(root,evidence,home)
     environment=dict(os.environ,KUZUSHI_CHAIN_FIXTURE_ROOT=str(root))
     result=subprocess.run([os.environ["KUZUSHI_CHAIN_TEST_BIN"],"--exact",
-        "modules::registry::chain_hunt_contract_tests::prepare_native_chain_hypothesis_fixture","--nocapture"],
+        "modules::registry::chain_hunt_contract_tests::prepare_native_chain_hypothesis_fixture","--ignored","--nocapture"],
         env=environment,capture_output=True,text=True,timeout=30,check=True)
     (evidence / "chain-preparation.log").write_text(result.stdout+result.stderr)
     receipt=json.loads((root / ".kuzushi/chain-fixture.json").read_text())

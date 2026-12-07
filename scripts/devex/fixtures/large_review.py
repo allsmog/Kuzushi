@@ -38,7 +38,7 @@ def start_writer(root, evidence):
     executable = os.environ["KUZUSHI_LARGE_REVIEW_TEST_BIN"]
     env = dict(os.environ, KUZUSHI_LARGE_REVIEW_WRITER_ROOT=str(root), KUZUSHI_LARGE_REVIEW_WRITER_RECEIPT=str(evidence / "writer-receipt.json"))
     with (evidence / "writer.log").open("wb") as output:
-        process = subprocess.Popen([executable, "--exact", "app::findings::show_aliases::refresh_findings::tests::large_ledger::write_bounded_large_review_fixture_decisions", "--nocapture"],
+        process = subprocess.Popen([executable, "--exact", "app::findings::show_aliases::refresh_findings::tests::large_ledger::write_bounded_large_review_fixture_decisions", "--ignored", "--nocapture"],
                                    env=env, stdout=output, stderr=subprocess.STDOUT)
     (evidence / "writer-process.json").write_text(json.dumps({"pid": process.pid, "executable": executable, "maximumDecisions": 6}) + "\n")
 

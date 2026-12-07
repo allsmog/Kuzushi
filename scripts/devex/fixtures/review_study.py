@@ -17,7 +17,7 @@ def seed_pending(root, evidence, home):
     assert home == (evidence / "home").resolve()
     env = dict(os.environ, HOME=str(home), KUZUSHI_REVIEW_STUDY_FIXTURE_OUT=str(root))
     result = subprocess.run([os.environ["KUZUSHI_REVIEW_TEST_BIN"], "--exact",
-        "capabilities::campaign::review_study::tests::prepare_native_review_study_fixture", "--nocapture"],
+        "capabilities::campaign::review_study::tests::prepare_native_review_study_fixture", "--ignored", "--nocapture"],
         env=env, text=True, capture_output=True, timeout=45, check=True)
     (evidence / "preparation.log").write_text(result.stdout + result.stderr)
     config = home / ".kuzushi/v3/config.toml"

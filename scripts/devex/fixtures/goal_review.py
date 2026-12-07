@@ -18,7 +18,7 @@ def seed(root, evidence):
     for name in ["app.py", "config.env"]:
         (root / name).unlink(missing_ok=True)
     test_bin = Path(os.environ["KUZUSHI_DEVEX_GOAL_FIXTURE_TEST_BIN"]).resolve()
-    result = subprocess.run([str(test_bin), "--exact", "app::goal_review::tests::prepare_native_goal_review_fixture", "--nocapture"],
+    result = subprocess.run([str(test_bin), "--exact", "app::goal_review::tests::prepare_native_goal_review_fixture", "--ignored", "--nocapture"],
         env=dict(os.environ, KUZUSHI_GOAL_FIXTURE_OUT=str(root)), capture_output=True, text=True, timeout=35)
     (evidence / "fixture-seed.log").write_text(result.stdout + result.stderr)
     assert result.returncode == 0 and "1 passed" in result.stdout, result.stdout

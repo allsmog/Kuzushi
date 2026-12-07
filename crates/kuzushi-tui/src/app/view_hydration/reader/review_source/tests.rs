@@ -265,10 +265,10 @@ fn changed_source_requires_review_and_new_decision_restores_completion() {
 }
 
 #[test]
+#[ignore = "fixture generator: runs only with KUZUSHI_REVIEW_SOURCE_FIXTURE_OUT set"]
 fn prepare_native_review_source_fixture() {
-    let Some(path) = std::env::var_os("KUZUSHI_REVIEW_SOURCE_FIXTURE_OUT") else {
-        return;
-    };
+    let path = std::env::var_os("KUZUSHI_REVIEW_SOURCE_FIXTURE_OUT")
+        .expect("KUZUSHI_REVIEW_SOURCE_FIXTURE_OUT names the fixture output");
     let root = PathBuf::from(path);
     fs::create_dir_all(&root).unwrap();
     let (finding, key) = seed(&root);

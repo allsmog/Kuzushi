@@ -11,7 +11,7 @@ from pathlib import Path
 def prepare(root, evidence):
     executable = Path(os.environ["KUZUSHI_REVIEW_SOURCE_TEST_BIN"])
     env = dict(os.environ, KUZUSHI_REVIEW_SOURCE_FIXTURE_OUT=str(root))
-    result = subprocess.run([str(executable), "--exact", "app::view_hydration::reader::review_source::tests::prepare_native_review_source_fixture", "--nocapture"],
+    result = subprocess.run([str(executable), "--exact", "app::view_hydration::reader::review_source::tests::prepare_native_review_source_fixture", "--ignored", "--nocapture"],
                             env=env, text=True, capture_output=True, timeout=30, check=True)
     evidence.mkdir(parents=True, exist_ok=True)
     (evidence / "fixture-preparation.log").write_text(result.stdout + result.stderr)
