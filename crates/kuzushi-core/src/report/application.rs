@@ -32,7 +32,40 @@ pub fn build_run_report_with_source_filter(
     run_id: Option<&str>,
     is_analysis_tool: &dyn Fn(&str) -> bool,
 ) -> Result<RunReportBuild> {
-    build_run_report_with_trail(target, run_id, is_analysis_tool, &[])
+    let corrections = persisted_trail_corrections(target.as_ref());
+    build_run_report_with_trail(target, run_id, is_analysis_tool, &corrections)
+}
+
+fn persisted_trail_corrections(target: &Path) -> Vec<TrailCorrection> {
+    let Ok(read) = crate::findings::read_contestations(target) else {
+        return Vec::new();
+    };
+    read.records
+        .iter()
+        .map(contestation_to_trail_correction)
+        .collect()
+}
+
+fn contestation_to_trail_correction(
+    record: &crate::findings::ContestationRecord,
+) -> TrailCorrection {
+    let subject = if record.line > 0 {
+        format!("{}:{}", record.file_path, record.line)
+    } else {
+        record.file_path.clone()
+    };
+    let note = record.note.trim();
+    let operator_note = if note.is_empty() {
+        record.scope.label().to_string()
+    } else {
+        format!("{note} ({})", record.scope.label())
+    };
+    TrailCorrection {
+        subject,
+        previous_claim: Some(record.reason.label().to_string()),
+        operator_note,
+        author: Some("operator".to_string()),
+    }
 }
 
 pub fn build_run_report_with_trail(
@@ -546,4 +579,34 @@ fn write_report_markdown(target: &Path, run_id: &str, markdown: &str) -> Result<
     let artifact =
         write_run_artifact_text(target, run_id, spec.leaf, spec.label, spec.kind, markdown)?;
     Ok(PathBuf::from(artifact.path))
+}
+
+#[cfg(test)]
+mod contestation_trail_tests {
+    use super::*;
+
+    #[test]
+    fn persisted_contestations_project_into_plain_english_trail_corrections() {
+        let root = tempfile::tempdir().unwrap();
+        assert!(persisted_trail_corrections(root.path()).is_empty());
+
+        let record = crate::findings::ContestationRecord::new(
+            "fp-report-1",
+            "src/webhook.rs",
+            74,
+            crate::findings::ContestationReason::GuardBypassable,
+            crate::findings::ContestationScope::RepositoryFact,
+            "Prefix check allows evil suffix",
+        )
+        .unwrap();
+        crate::findings::append_contestation(root.path(), &record).unwrap();
+
+        let corrections = persisted_trail_corrections(root.path());
+        assert_eq!(corrections.len(), 1);
+        assert_eq!(corrections[0].subject, "src/webhook.rs:74");
+        assert!(corrections[0]
+            .operator_note
+            .contains("Prefix check allows evil suffix"));
+        assert!(corrections[0].operator_note.contains("Whole repository"));
+    }
 }
