@@ -12,6 +12,7 @@ pub(in crate::renderer::views::workbench) fn review_detail_lines(
     lines.extend(detail_title_lines(detail, budget));
     push_observation_gap(&mut lines, detail, budget);
     push_review_decision(&mut lines, detail, budget);
+    push_tools_vs_ai(&mut lines, detail, budget);
     push_decision_source(&mut lines, detail, budget);
     push_source_section(&mut lines, detail, budget);
     push_evidence_section(
@@ -105,6 +106,44 @@ mod literal_header_tests {
             assert!(before_actions.contains("no evidence rows recorded"));
         }
     }
+
+    #[test]
+    fn tools_vs_ai_stays_visible_alongside_a_recorded_human_decision() {
+        let detail = FindingDetailModel {
+            location: "src/webhook.rs:88".into(),
+            title: "SSRF in webhook fetch".into(),
+            current_decision: Some(crate::ui_view_models::DecisionHistoryRow {
+                verdict: "needs_review".into(),
+                author: "human".into(),
+                created_at: "just now".into(),
+                rationale: "checking prefix bypass".into(),
+            }),
+            tools_vs_ai: Some(crate::ui_view_models::ToolsVsAiModel {
+                stance: crate::ui_view_models::ToolsVsAiStance::Disputed,
+                headline: "Disputed: 2 tools flagged this, but AI review thinks it is safe".into(),
+                tools_line: "Tools flagged: cpg-taint, semgrep".into(),
+                ai_verdict_line: Some("AI review: Thinks safe (false alarm)".into()),
+                ai_rationale: Some("Host allowlist checked at line 74.".into()),
+                check_prompt: Some(
+                    "Check whether the AI's reason for calling this safe holds up in code.",
+                ),
+            }),
+            ..Default::default()
+        };
+        let text = review_detail_lines(&detail, 92)
+            .iter()
+            .map(ToString::to_string)
+            .collect::<Vec<_>>()
+            .join("\n");
+        assert!(text.contains("DECISION"), "{text}");
+        assert!(text.contains("TOOLS vs. AI"), "{text}");
+        assert!(text.contains("Disputed: 2 tools flagged this"), "{text}");
+        assert!(
+            text.contains("Host allowlist checked at line 74."),
+            "{text}"
+        );
+        assert!(text.find("TOOLS vs. AI").unwrap() < text.find("REVIEW ACTIONS").unwrap());
+    }
 }
 
 fn push_review_decision(lines: &mut Vec<Line<'static>>, detail: &FindingDetailModel, width: usize) {
@@ -123,6 +162,29 @@ fn push_review_decision(lines: &mut Vec<Line<'static>>, detail: &FindingDetailMo
             "  ",
             theme::warn(),
         );
+    }
+}
+
+fn push_tools_vs_ai(lines: &mut Vec<Line<'static>>, detail: &FindingDetailModel, width: usize) {
+    let Some(comparison) = &detail.tools_vs_ai else {
+        return;
+    };
+    push_section_header(lines, "TOOLS vs. AI");
+    let headline_style = if comparison.stance == crate::ui_view_models::ToolsVsAiStance::Disputed {
+        theme::warn()
+    } else {
+        theme::accent()
+    };
+    push_wrapped(lines, &comparison.headline, width, "  ", headline_style);
+    push_wrapped(lines, &comparison.tools_line, width, "  ", theme::muted());
+    if let Some(verdict) = comparison.ai_verdict_line.as_deref() {
+        push_wrapped(lines, verdict, width, "  ", theme::primary());
+    }
+    if let Some(rationale) = comparison.ai_rationale.as_deref() {
+        push_wrapped(lines, rationale, width, "    ", theme::muted());
+    }
+    if let Some(prompt) = comparison.check_prompt {
+        push_wrapped(lines, prompt, width, "  ", theme::warn());
     }
 }
 

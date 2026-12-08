@@ -231,7 +231,8 @@ pub(crate) use findings::{
     visible_findings_cache_key, visible_findings_len, visible_sorted_finding_alias_indices,
     CleanScanEmptyState, DecisionHistoryRow, FilteredFindingsEmptyState, FindingDetailModel,
     FindingEvidenceRow, FindingListRow, FindingsEmptyState, FindingsModel, ProofTier,
-    SourceSnippetModel, TriageSummaryModel, SNIPPET_CONTEXT_AFTER, SNIPPET_CONTEXT_BEFORE,
+    SourceSnippetModel, ToolsVsAiModel, ToolsVsAiStance, TriageSummaryModel, SNIPPET_CONTEXT_AFTER,
+    SNIPPET_CONTEXT_BEFORE,
 };
 pub(crate) use health::{
     health_display_model, health_model, HealthDisplayModel, HealthModel, HealthRow, HealthTone,

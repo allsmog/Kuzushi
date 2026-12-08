@@ -17,18 +17,18 @@ nav-mode:
 keys: u
 require-live-snap: 25 Map ✓ | accepted-beta
 keys: Tab z
-require-live-snap: 20 g plan context | diagram-action
-keys: g
+require-live-snap: 20 c plan context | diagram-action
+keys: c
 require-live-snap: 20 repository file evidence | missing-evidence
 keys: Escape
 nav-mode:
-keys: Down g
+keys: Down c
 require-live-snap: 20 PLAN EVIDENCE CONTEXT | beta-plan-only
 expect: One full architecture draft
 keys: Escape
 require-live-snap: 20 LEAVE UNSAVED STUDY | explicit-leave
 keys: d
-require-live-snap: 20 g plan context | returned-beta-diagram
+require-live-snap: 20 c plan context | returned-beta-diagram
 require-shell: python3 -B @REPO/scripts/devex/fixtures/dfd_context.py @TMP_TARGET @ART navigation
 submit: scan batch
 require-live-snap: 20 PLAN A STUDY | parent-study

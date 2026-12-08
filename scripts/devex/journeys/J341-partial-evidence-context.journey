@@ -17,8 +17,8 @@ require-live-snap: 30 Map ✓ | accepted-alpha
 keys: Tab z Down
 require-live-snap: 30 selected 2/6 · ctx 2 | selected-component
 expect: Alpha receiver
-expect: g plan context
-keys: g
+expect: c plan context
+keys: c
 require-live-snap: 30 PLAN EVIDENCE CONTEXT | exact-context-plan
 expect: 2 exact evidence files
 keys: t

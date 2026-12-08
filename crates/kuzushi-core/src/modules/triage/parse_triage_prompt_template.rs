@@ -34,6 +34,24 @@ judging impact; the digest is derived context, not ground truth.\n{}",
     Ok(())
 }
 
+/// Fold operator-verified repository facts from `.kuzushi/v3/contestations.jsonl`
+/// into the stage-2 triage prompt template so future triage passes do not repeat
+/// previously corrected assumptions.
+pub(in crate::modules) fn apply_repository_contestation_context(
+    input: &mut TriageRunInput,
+    root: &Path,
+) -> Result<()> {
+    let Some(block) = crate::findings::load_repository_contestations_prompt_block(root)? else {
+        return Ok(());
+    };
+    let base = input
+        .prompt_template
+        .clone()
+        .unwrap_or_else(|| crate::runtime::DEFAULT_TRIAGE_PROMPT.to_string());
+    input.prompt_template = Some(format!("{base}\n\n{block}"));
+    Ok(())
+}
+
 #[cfg(test)]
 mod bound_context_tests {
     use super::*;
@@ -54,6 +72,43 @@ mod bound_context_tests {
         let mut run = TriageRunInput::from_tool_input(&omitted, root.path()).unwrap();
         apply_threat_model_triage_context(&mut run, root.path(), &omitted).unwrap();
         assert!(run.prompt_template.is_none());
+    }
+
+    #[test]
+    fn triage_prompt_includes_repository_fact_contestations_and_ignores_finding_only() {
+        let root = tempfile::tempdir().unwrap();
+        let finding_only = crate::findings::ContestationRecord::new(
+            "fp-1",
+            "src/a.rs",
+            10,
+            crate::findings::ContestationReason::UnreachableOrTestOnly,
+            crate::findings::ContestationScope::FindingOnly,
+            "Only applies to one finding",
+        )
+        .unwrap();
+        crate::findings::append_contestation(root.path(), &finding_only).unwrap();
+
+        let mut run = TriageRunInput::from_tool_input(&json!({}), root.path()).unwrap();
+        apply_repository_contestation_context(&mut run, root.path()).unwrap();
+        assert!(run.prompt_template.is_none());
+
+        let repo_fact = crate::findings::ContestationRecord::new(
+            "fp-2",
+            "src/webhook.rs",
+            74,
+            crate::findings::ContestationReason::GuardBypassable,
+            crate::findings::ContestationScope::RepositoryFact,
+            "starts_with on URL can be bypassed",
+        )
+        .unwrap();
+        crate::findings::append_contestation(root.path(), &repo_fact).unwrap();
+
+        let mut run = TriageRunInput::from_tool_input(&json!({}), root.path()).unwrap();
+        apply_repository_contestation_context(&mut run, root.path()).unwrap();
+        let prompt = run.prompt_template.expect("repo fact prompt block");
+        assert!(prompt.contains("Operator-verified repository facts"));
+        assert!(prompt.contains("src/webhook.rs:74"));
+        assert!(prompt.contains("starts_with on URL can be bypassed"));
     }
 }
 

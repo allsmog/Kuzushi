@@ -109,6 +109,20 @@ pub use domain::{
     TriageVerdict, VerificationProvenance, VulnSource, PATCH_REVERIFICATION_RECEIPT_SCHEMA_VERSION,
 };
 pub(crate) use persistence::finding_stable_fp;
+pub use application::{
+    format_repository_contestations_for_prompt, load_repository_contestations_prompt_block,
+    CONTESTATION_PROMPT_HEADER,
+};
+pub use domain::{
+    ContestationReason, ContestationRecord, ContestationScope, CONTESTATION_MAX_FILE_PATH_CHARS,
+    CONTESTATION_MAX_FINGERPRINT_CHARS, CONTESTATION_MAX_ID_CHARS, CONTESTATION_MAX_NOTE_CHARS,
+    CONTESTATION_SCHEMA_VERSION,
+};
+pub use persistence::{
+    append_contestation, contestations_ledger_path, read_contestations,
+    repository_fact_contestations, select_recent_repository_facts, ContestationReadResult,
+    CONTESTATIONS_LEDGER_FILE, MAX_REPOSITORY_FACT_CONTESTATIONS,
+};
 pub use persistence::{
     threat_model_document_sha256, FindingAuditEvent, FindingStore, ModelRekeyRequest,
     ObservationSourceRef, ObservedSnapshot, SuppressionLifecycleEvent, ThreatModelVersionRecord,

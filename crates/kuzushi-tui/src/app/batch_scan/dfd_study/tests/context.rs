@@ -5,13 +5,20 @@ fn context_shortcut_respects_input_ownership_and_modified_keys() {
     let (_root, mut app, _) = fixture();
     app.set_input_mode(InputMode::Prompt);
     app.set_input("draft");
-    app.reduce_key(KeyEvent::new(KeyCode::Char('g'), KeyModifiers::NONE));
-    assert_eq!(app.input(), "draftg");
+    app.reduce_key(KeyEvent::new(KeyCode::Char('c'), KeyModifiers::NONE));
+    assert_eq!(app.input(), "draftc");
     assert!(app.router.campaign().batch_scan_config.is_none());
     app.set_input_mode(InputMode::Navigate);
-    app.reduce_key(KeyEvent::new(KeyCode::Char('g'), KeyModifiers::ALT));
+    app.reduce_key(KeyEvent::new(KeyCode::Char('c'), KeyModifiers::ALT));
     assert!(app.router.campaign().batch_scan_config.is_none());
+    // `g`/`G` stay navigation (first/last DFD item) and never open the planner.
+    app.reduce_key(KeyEvent::new(KeyCode::Char('G'), KeyModifiers::NONE));
+    assert!(app.router.campaign().batch_scan_config.is_none());
+    assert!(app.router.scene().dfd_selection() > 0);
     app.reduce_key(KeyEvent::new(KeyCode::Char('g'), KeyModifiers::NONE));
+    assert_eq!(app.router.scene().dfd_selection(), 0);
+    assert!(app.router.campaign().batch_scan_config.is_none());
+    app.reduce_key(KeyEvent::new(KeyCode::Char('c'), KeyModifiers::NONE));
     assert!(config(&app).context_generation.is_some());
 }
 

@@ -227,7 +227,9 @@ impl ShellApp {
             KeyCode::Char('k') | KeyCode::Up if is_dfd => self.cycle_active_dfd_selection(-1),
             KeyCode::PageDown if is_dfd => self.scroll_dfd_detail(1),
             KeyCode::PageUp if is_dfd => self.scroll_dfd_detail(-1),
-            KeyCode::Char('g') if is_dfd => return self.open_selected_dfd_context_study(),
+            KeyCode::Char('g') if is_dfd => self.jump_active_dfd_selection(false),
+            KeyCode::Char('G') if is_dfd => self.jump_active_dfd_selection(true),
+            KeyCode::Char('c') if is_dfd => return self.open_selected_dfd_context_study(),
             KeyCode::Enter if is_dfd => return self.activate_dfd_selection(),
             _ => return InputUpdate::ignored(),
         }
@@ -360,7 +362,9 @@ impl ShellApp {
             KeyCode::Char('k') | KeyCode::Up => self.cycle_active_dfd_selection(-1),
             KeyCode::PageDown => self.scroll_dfd_detail(1),
             KeyCode::PageUp => self.scroll_dfd_detail(-1),
-            KeyCode::Char('g') => return self.open_selected_dfd_context_study(),
+            KeyCode::Char('g') => self.jump_active_dfd_selection(false),
+            KeyCode::Char('G') => self.jump_active_dfd_selection(true),
+            KeyCode::Char('c') => return self.open_selected_dfd_context_study(),
             KeyCode::Enter => return self.activate_dfd_selection(),
             KeyCode::Esc if self.router.scene_mut().collapse_dfd_focus() => {}
             _ => return InputUpdate::ignored(),
@@ -428,6 +432,24 @@ impl ShellApp {
         }
         let len = crate::ui_view_models::dfd_selectable_count(&model);
         self.router.scene_mut().cycle_dfd_selection(direction, len);
+    }
+
+    fn jump_active_dfd_selection(&mut self, last: bool) {
+        let model = crate::ui_view_models::dfd_model(self);
+        if self.router.scene().dfd_focused() {
+            let len = crate::ui_view_models::dfd_security_items_for_selection(
+                &model,
+                self.router.scene().dfd_selection(),
+            )
+            .len();
+            self.router
+                .scene_mut()
+                .jump_dfd_context_selection(last, len);
+            return;
+        }
+        let len = crate::ui_view_models::dfd_selectable_count(&model);
+        let target = if last { len.saturating_sub(1) } else { 0 };
+        self.router.scene_mut().set_dfd_selection(target, len);
     }
 
     fn activate_dfd_selection(&mut self) -> InputUpdate {
@@ -845,7 +867,12 @@ mod tests {
             ["services/api/src/routes.rs"]
         );
 
-        let key = KeyEvent::new(KeyCode::Char('g'), KeyModifiers::empty());
+        let nav_key = KeyEvent::new(KeyCode::Char('g'), KeyModifiers::empty());
+        let nav_update = app.handle_frame_scene_key(nav_key, false, true, false);
+        assert!(nav_update.handled);
+        assert!(app.context_generation().is_none());
+
+        let key = KeyEvent::new(KeyCode::Char('c'), KeyModifiers::empty());
         let update = app.handle_frame_scene_key(key, false, true, false);
         assert!(update.handled);
         assert!(
@@ -854,7 +881,7 @@ mod tests {
         );
         let generation = app
             .context_generation()
-            .expect("DFD g must open a context plan");
+            .expect("DFD c must open a context plan");
         assert_eq!(
             generation.generation_tool.as_deref(),
             Some("threat-model:build")
