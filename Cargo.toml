@@ -161,7 +161,7 @@ pulldown-cmark = { version = "0.13.4", default-features = false }
 uuid = { version = "1.11", features = ["v4"] }
 # Wasmtime 48.0.11 includes the December security fixes on Rust 1.96.
 # The patched 50.x and 51.x lines require Rust 1.97 (see #365).
-wasmtime = { version = "48.0.11", default-features = false, features = ["cranelift", "runtime", "std"] }
+wasmtime = { version = "49.0.7", default-features = false, features = ["cranelift", "runtime", "std"] }
 
 [patch.crates-io]
 crossterm = { path = "third-party/crossterm" }
