@@ -19,7 +19,7 @@ code, tests, release workflows, and the npm registry remain the source of truth.
 
 | Metric | Today | World-class |
 | --- | --- | --- |
-| `npm install -g kuzushi` installs the documented product | Registry `latest` is `0.24.0-alpha.12`; this tree is the unpublished `0.24.0-alpha.14` candidate | ✅ current release on all supported platforms |
+| `npm install -g kuzushi` installs the documented product | Registry `latest` is `0.24.0-alpha.12`; this tree is the unpublished `0.24.0-alpha.15` candidate | ✅ current release on all supported platforms |
 | Findings with repo-verified evidence (span + content hash) | Every persisted evidence item is disk-verified at insert and downgraded on failure (`findings/persistence/open/finding_evidence.rs`); the finding's own file/line is still unverified | 100% of persisted findings |
 | "Exploitable: confirmed" backed by runtime proof | Runtime-verified is reserved for proof level 4 | Preserve this invariant |
 | Published detection numbers (TP/FP/cost) | `baseline.json` is `{}` | Scoreboard on real corpora + CWE-Bench-Java head-to-head |
@@ -39,15 +39,15 @@ code, tests, release workflows, and the npm registry remain the source of truth.
 > status checks. A release needs the account Actions spend cap lifted first.
 
 - [ ] **P0.1 Keep the native npm release current.** Registry `latest` is
-  `0.24.0-alpha.12`; this tree is the `0.24.0-alpha.14` candidate.
-  `0.24.0-alpha.13` was a failed attempt and was never published. Publish only
+  `0.24.0-alpha.12`; this tree is the `0.24.0-alpha.15` candidate.
+  Neither alpha.13 nor alpha.14 reached npm. Publish only
   after the candidate gate is green; per the 2026-08-28 decision recorded in
   `RELEASING.md`, the repository-visibility gate blocks going public, not the
   release tag.
   *Exit: `npm i -g kuzushi && kuzushi doctor` matches README on a clean machine.*
 - [ ] **P0.2 Prove cross-platform release hardening.** The candidate workflow
   requires native builds and local-tarball installs on Linux x64, Linux arm64,
-  macOS x64, macOS arm64, and Windows x64. Record the first green Alpha14
+  macOS x64, macOS arm64, and Windows x64. Record the first green Alpha15
   candidate before treating that contract as proven, then add the
   installer/Homebrew distribution path.
   *Exit: one candidate receipt proves install on all five supported targets.*

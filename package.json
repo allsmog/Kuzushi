@@ -1,6 +1,6 @@
 {
   "name": "kuzushi",
-  "version": "0.24.0-alpha.14",
+  "version": "0.24.0-alpha.15",
   "description": "Kuzushi — security-native code agent for evidence-backed repository scans",
   "author": "Shayaun Nejad",
   "repository": {
@@ -120,11 +120,11 @@
     "zod": "^4.6.7"
   },
   "optionalDependencies": {
-    "@kuzushi/darwin-arm64": "0.24.0-alpha.14",
-    "@kuzushi/darwin-x64": "0.24.0-alpha.14",
-    "@kuzushi/linux-arm64": "0.24.0-alpha.14",
-    "@kuzushi/linux-x64": "0.24.0-alpha.14",
-    "@kuzushi/win32-x64": "0.24.0-alpha.14"
+    "@kuzushi/darwin-arm64": "0.24.0-alpha.15",
+    "@kuzushi/darwin-x64": "0.24.0-alpha.15",
+    "@kuzushi/linux-arm64": "0.24.0-alpha.15",
+    "@kuzushi/linux-x64": "0.24.0-alpha.15",
+    "@kuzushi/win32-x64": "0.24.0-alpha.15"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.4.12",
