@@ -5,6 +5,12 @@ Notable changes to Kuzushi. Release procedure lives in
 
 ## Unreleased
 
+## v0.24.0-alpha.15 · release candidate
+
+- Update Wasmtime to the patched 48.0.11 line for Rust 1.96.1.
+- Update serde_json to 1.0.157 and replace the yanked Serde 1.0.229 packages with 1.0.230.
+- Keep the unpublished alpha.14 tag intact and use a fresh version for all six npm packages.
+
 **Additive:**
 
 - Local verification now leaves a signed receipt. `pnpm verify:quick:summary`

@@ -215,7 +215,7 @@ Release platform policy is explicit:
 | `darwin-arm64` | Required; a failed build blocks publication. |
 | `win32-x64` | Required; a failed build blocks publication. |
 
-`0.24.0-alpha.14` remains a release candidate until its hosted candidate and
+`0.24.0-alpha.15` remains a release candidate until its hosted candidate and
 tagged release workflows pass. Native archives and npm tarballs assembled
 locally are not public downloads until a release is published.
 

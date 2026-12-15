@@ -3648,8 +3648,8 @@ work that remains open; these changes are not an all-items completion claim.
 
 ## Current release status
 
-`0.24.0-alpha.14` is the next candidate. `0.24.0-alpha.13` was a failed
-release attempt and was never published; do not create or reuse its tag.
+The next candidate is `0.24.0-alpha.15`. Neither alpha.13 nor alpha.14 reached
+npm. Preserve the existing tags and never reuse those versions.
 Preparing a candidate does not publish npm packages, create a GitHub Release,
 or change repository visibility.
 
@@ -3676,7 +3676,7 @@ cargo test --workspace
 pnpm build:native
 pnpm verify:pack
 
-node scripts/bump-release-version.mjs 0.24.0-alpha.14
+node scripts/bump-release-version.mjs 0.24.0-alpha.15
 pnpm check:release
 
 git add package.json pnpm-lock.yaml npm/platform-packages Cargo.toml Cargo.lock scripts/kuzushi-dynamic-module-host.mjs CHANGELOG.md RELEASING.md
@@ -3789,10 +3789,11 @@ git push origin "v${version}"
 `.github/workflows/release.yml` refuses a tag that does not match the package
 version or current `origin/main`. It then calls the candidate workflow, rehashes
 the complete receipt, publishes all five exact-version platform packages, and
-publishes the thin `kuzushi` launcher last. Every npm publish uses the `latest`
-dist-tag. A matching already-published file is reused; a byte mismatch fails.
-Only after npm succeeds does the workflow create the GitHub Release and run the
-five-platform public-package smoke.
+publishes the thin `kuzushi` launcher last. The initial npm dist-tag is
+`candidate`. A matching existing package is reused. Any integrity mismatch
+blocks promotion. After all five public installation checks pass, the
+workflow promotes the platform packages and then the launcher to `latest`.
+The GitHub Release follows successful promotion.
 
 Do not publish from a local package build. `pnpm publish:npm:go` fails closed
 because `pnpm build:native` stages only the current host.
@@ -3894,11 +3895,11 @@ is in [docs/quality/release-legs-self-hosted.md](./docs/quality/release-legs-sel
 
 ```sh
 npm view kuzushi version
-npm view kuzushi@0.24.0-alpha.14 dist.integrity
-npm install -g kuzushi@0.24.0-alpha.14
+npm view kuzushi@0.24.0-alpha.15 dist.integrity
+npm install -g kuzushi@0.24.0-alpha.15
 kuzushi --version
 
-gh workflow run published-release-smoke.yml -f version=0.24.0-alpha.14
+gh workflow run published-release-smoke.yml -f version=0.24.0-alpha.15
 ```
 
 ## Surface Compatibility Migrations

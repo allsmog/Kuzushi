@@ -22,6 +22,6 @@ This policy covers the Kuzushi codebase and its official npm package. It does no
 
 ## Supported Versions
 
-No supported public version is currently declared. `0.24.0-alpha.14` is a
+No supported public version is currently declared. `0.24.0-alpha.15` is a
 source release candidate until its hosted release and public-package
 verification finish.
