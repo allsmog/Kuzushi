@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { HumanMessage } from "@langchain/core/messages";
 import { DynamicStructuredTool } from "@langchain/core/tools";
 import { z as z3 } from "zod/v3";
@@ -105,7 +105,7 @@ for (const provider of ["openai-codex", "anthropic"]) {
       apiKeyEnv: "KUZUSHI_TEST_NO_API_KEY", maxTokens: 64,
     };
     const bridge = fileURLToPath(new URL("../langgraph-bridge.mjs", import.meta.url));
-    const result = spawnSync(process.execPath, ["--import", fixture, bridge], {
+    const result = spawnSync(process.execPath, ["--import", pathToFileURL(fixture).href, bridge], {
       input: JSON.stringify(request), encoding: "utf8", timeout: 20_000,
       env: { PATH: process.env.PATH, LANG: "en_US.UTF-8" },
     });
