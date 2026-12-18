@@ -322,11 +322,15 @@ impl ModuleRegistry {
         input: Value,
         option_store: Option<&ToolOptionStore>,
     ) -> Result<Value> {
-        let tool = self.resolve_tool(name)
+        let tool = self
+            .resolve_tool(name)
             .with_context(|| format!("{name:?} has no tool descriptor"))?;
         let input = prepare_input_with_stored_options(name, input, option_store, Some(tool))?;
         let mut canonical_options = validate_tool_options_with_sources(tool, input)?;
-        canonical_options.value.as_object_mut().unwrap()
+        canonical_options
+            .value
+            .as_object_mut()
+            .unwrap()
             .retain(|key, _| canonical_options.supplied.contains(key));
         Ok(canonical_options.value)
     }
@@ -1171,6 +1175,9 @@ fn prepare_input_with_stored_options(
     option_store: Option<&ToolOptionStore>,
     tool: Option<&ToolDescriptor>,
 ) -> Result<Value> {
+    if ModuleRegistry::requires_explicit_input_only(name) {
+        return Ok(input);
+    }
     match (option_store, tool) {
         (Some(store), Some(tool)) => {
             validate_workspace_stored_options(store, name, tool)?;
@@ -1183,6 +1190,21 @@ fn prepare_input_with_stored_options(
         }
         (Some(store), None) => store.effective_tool_input(name, input),
         (None, _) => Ok(input),
+    }
+}
+
+impl ModuleRegistry {
+    /// Whether this tool needs fresh arguments from the current invocation.
+    pub fn requires_explicit_input_only(name: &str) -> bool {
+        #[cfg(feature = "review-annotation-writes")]
+        {
+            crate::modules::findings_annotation::requires_explicit_input_only(name)
+        }
+        #[cfg(not(feature = "review-annotation-writes"))]
+        {
+            let _ = name;
+            false
+        }
     }
 }
 

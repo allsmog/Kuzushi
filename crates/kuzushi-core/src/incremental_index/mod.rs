@@ -18,6 +18,8 @@ use std::time::UNIX_EPOCH;
 
 mod change_coalescing;
 mod language;
+mod review_tree;
+pub use review_tree::{review_checkout_tree, ReviewTree};
 mod snapshot;
 mod source_walk;
 pub(crate) use snapshot::{index_workspace_snapshot_cancellable, SourceIndexProgress};
@@ -158,6 +160,10 @@ pub(crate) fn current_workspace_tree_hash_cancellable(
     let mut entries = Vec::new();
     let mut budget = IndexBudget::tree_identity();
     collect_current_tree_entries(&root, &mut entries, &mut budget, on_files_hashed, canceled)?;
+    hash_current_entries(entries)
+}
+
+fn hash_current_entries(mut entries: Vec<TreeEntry>) -> Result<String> {
     entries.sort_by(|left, right| {
         left.name
             .cmp(&right.name)

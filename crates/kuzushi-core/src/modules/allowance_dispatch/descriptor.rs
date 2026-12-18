@@ -15,7 +15,10 @@ pub(in crate::modules) fn declare_allowance_option(mut tool: ToolDescriptor) -> 
 }
 
 pub(super) fn supports_allowance(tool: &ToolDescriptor) -> bool {
-    allowance_effect_supported(tool) && descriptor_work(tool).is_some()
+    // Explicit confirmations never delegate work to a model.
+    !ModuleRegistry::requires_explicit_input_only(&tool.name)
+        && allowance_effect_supported(tool)
+        && descriptor_work(tool).is_some()
 }
 
 fn allowance_effect_supported(tool: &ToolDescriptor) -> bool {

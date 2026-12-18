@@ -1,0 +1,163 @@
+{
+  "format": "kuzushi.review-board/1",
+  "reviewed": {
+    "schema": "kuzushi.input-manifest/1",
+    "basis": "r17",
+    "inclusionPolicy": { "state": "present", "value": "example-v1" },
+    "contextVersion": { "state": "present", "value": "1" },
+    "dirty": false,
+    "entries": [
+      {
+        "key": "src/helper.rs",
+        "role": "helper",
+        "locator": "src/helper.rs",
+        "digest": {
+          "state": "present",
+          "value": {
+            "domain": "sha256.raw-bytes",
+            "value": "7692c3ad3540bb803c020b3aee66cd8887123234ea0c6e7143c0add73ff431ed"
+          }
+        },
+        "version": { "state": "not_recorded" }
+      },
+      {
+        "key": "src/parse.rs",
+        "role": "source",
+        "locator": "src/parse.rs",
+        "digest": {
+          "state": "present",
+          "value": {
+            "domain": "sha256.raw-bytes",
+            "value": "3fc4ccfe745870e2c0d99f71f30ff0656c8dedd41cc1d7d3d376b0dbe685e2f3"
+          }
+        },
+        "version": { "state": "not_recorded" }
+      }
+    ]
+  },
+  "target": {
+    "schema": "kuzushi.input-manifest/1",
+    "basis": "r18",
+    "inclusionPolicy": { "state": "present", "value": "example-v1" },
+    "contextVersion": { "state": "present", "value": "1" },
+    "dirty": false,
+    "entries": [
+      {
+        "key": "src/helper.rs",
+        "role": "helper",
+        "locator": "src/helper.rs",
+        "digest": {
+          "state": "present",
+          "value": {
+            "domain": "sha256.raw-bytes",
+            "value": "3fc4ccfe745870e2c0d99f71f30ff0656c8dedd41cc1d7d3d376b0dbe685e2f3"
+          }
+        },
+        "version": { "state": "not_recorded" }
+      },
+      {
+        "key": "src/parse.rs",
+        "role": "source",
+        "locator": "src/parse.rs",
+        "digest": {
+          "state": "present",
+          "value": {
+            "domain": "sha256.raw-bytes",
+            "value": "3fc4ccfe745870e2c0d99f71f30ff0656c8dedd41cc1d7d3d376b0dbe685e2f3"
+          }
+        },
+        "version": { "state": "not_recorded" }
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "Q-1",
+      "objective": "Does an empty selection export zero rows?",
+      "owner": "reporting",
+      "component": "export",
+      "finding": null,
+      "requirements": [
+        {
+          "input": "src/helper.rs",
+          "role": "helper",
+          "expected": "present",
+          "evidence": "measurement",
+          "declaredBy": { "file": "questions.json", "line": 7, "citedHelper": "row_filter" }
+        }
+      ]
+    },
+    {
+      "id": "Q-2",
+      "objective": "Does the parser reject a truncated header?",
+      "owner": "ingest",
+      "component": "import",
+      "finding": null,
+      "requirements": [
+        {
+          "input": "src/parse.rs",
+          "role": "source",
+          "expected": "present",
+          "evidence": "locator",
+          "declaredBy": { "file": "questions.json", "line": 21, "citedHelper": null }
+        }
+      ]
+    },
+    {
+      "id": "Q-3",
+      "objective": "Is the session check applied before export?",
+      "owner": null,
+      "component": "auth",
+      "finding": null,
+      "requirements": [
+        {
+          "input": "src/helper.rs",
+          "role": "helper",
+          "expected": "present",
+          "evidence": "human_decision",
+          "declaredBy": { "file": "questions.json", "line": 34, "citedHelper": "session_guard" }
+        }
+      ]
+    },
+    {
+      "id": "Q-4",
+      "objective": "Are export limits configured for every tenant?",
+      "owner": "reporting",
+      "component": "export",
+      "finding": null,
+      "requirements": null
+    }
+  ],
+  "derivations": [
+    { "from": "config/defaults.toml", "to": "src/helper.rs" }
+  ],
+  "changedInputs": ["config/defaults.toml"],
+  "componentsInScope": ["auth", "export", "import"],
+  "coveragePlan": {
+    "id": "plan-r18",
+    "cells": [
+      { "id": "C-1", "subject": "export", "component": "export", "check": "unit", "configuration": "default", "basis": "r18", "role": "required" },
+      { "id": "C-2", "subject": "import", "component": "import", "check": "unit", "configuration": "default", "basis": "r18", "role": "required" },
+      { "id": "C-3", "subject": "auth", "component": "auth", "check": "unit", "configuration": "default", "basis": "r18", "role": "required" },
+      { "id": "C-4", "subject": "export", "component": "export", "check": "fuzz-replay", "configuration": "default", "basis": "r18", "role": "required" }
+    ]
+  },
+  "attempts": [
+    { "id": "A-1", "cell": "C-1", "sequence": 1, "outcome": "completed", "receipt": "u-1" },
+    { "id": "A-2", "cell": "C-2", "sequence": 1, "outcome": "failed", "receipt": "u-2" },
+    { "id": "A-3", "cell": "C-2", "sequence": 2, "outcome": "completed", "receipt": "u-3" },
+    { "id": "A-4", "cell": "C-3", "sequence": 1, "outcome": "completed", "receipt": null },
+    { "id": "A-5", "cell": "C-4", "sequence": 1, "outcome": "failed", "receipt": null }
+  ],
+  "receipts": [
+    { "provider": "example-provider", "receipt": "u-1", "amount": { "units": 125, "currency": "USD", "scale": 2 } },
+    { "provider": "example-provider", "receipt": "u-2", "amount": { "units": 80, "currency": "USD", "scale": 2 } },
+    { "provider": "example-provider", "receipt": "u-3", "amount": null }
+  ],
+  "reviews": [
+    { "question": "Q-1", "assigned": true, "decision": "confirmed", "evidence": 1 },
+    { "question": "Q-2", "assigned": true, "decision": "rejected_false_positive", "evidence": 1 },
+    { "question": "Q-3", "assigned": true, "decision": "accepted_risk", "evidence": 0 },
+    { "question": "Q-4", "assigned": true, "decision": "needs_review", "evidence": 2 }
+  ]
+}

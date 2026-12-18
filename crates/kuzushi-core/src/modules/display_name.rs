@@ -267,13 +267,22 @@ const CURATED_TOOL_LABELS: &[(&str, &str)] = &[
     ("x-ray:x-ray", "X-ray the repository"),
 ];
 
+/// Labels for tools that exist only when their Cargo feature is enabled.
+#[cfg(feature = "review-annotation-writes")]
+const FEATURE_TOOL_LABELS: &[(&str, &str)] =
+    &[("findings:annotate", "Record operator review note")];
+
+#[cfg(not(feature = "review-annotation-writes"))]
+const FEATURE_TOOL_LABELS: &[(&str, &str)] = &[];
+
+fn curated_tool_labels() -> impl Iterator<Item = &'static (&'static str, &'static str)> {
+    CURATED_TOOL_LABELS.iter().chain(FEATURE_TOOL_LABELS)
+}
+
 /// Operator label for a tool key: curated when known, humanized otherwise
 /// (dynamic KWP modules register keys we cannot enumerate at build time).
 pub fn tool_display_name(key: &str) -> String {
-    if let Some((_, label)) = CURATED_TOOL_LABELS
-        .iter()
-        .find(|(curated, _)| *curated == key)
-    {
+    if let Some((_, label)) = curated_tool_labels().find(|(curated, _)| *curated == key) {
         return (*label).to_string();
     }
     humanize_tool_key(key)
@@ -310,7 +319,7 @@ mod tests {
     #[test]
     fn every_registered_tool_has_a_curated_display_name() {
         let curated: std::collections::BTreeSet<&str> =
-            CURATED_TOOL_LABELS.iter().map(|(key, _)| *key).collect();
+            curated_tool_labels().map(|(key, _)| *key).collect();
         let mut missing = Vec::new();
         let mut seen = std::collections::BTreeSet::new();
         for module in crate::modules::ModuleRegistry::with_v2_builtins().all_modules() {
@@ -329,8 +338,7 @@ mod tests {
              CURATED_TOOL_LABELS with a sentence-case verb phrase):\n{}",
             missing.join("\n")
         );
-        let stale: Vec<&str> = CURATED_TOOL_LABELS
-            .iter()
+        let stale: Vec<&str> = curated_tool_labels()
             .map(|(key, _)| *key)
             .filter(|key| !seen.contains(*key))
             .collect();
@@ -341,7 +349,7 @@ mod tests {
     /// sentence case.
     #[test]
     fn curated_labels_read_as_sentences() {
-        for (key, label) in CURATED_TOOL_LABELS {
+        for (key, label) in curated_tool_labels() {
             assert!(!label.is_empty(), "{key}: empty label");
             assert!(
                 !label.contains(':'),

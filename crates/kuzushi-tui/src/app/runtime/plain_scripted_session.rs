@@ -231,8 +231,10 @@ fn plain_interactive_workflow(app: &ShellApp, command: &str) -> Option<String> {
                 return Some(command_head(&pending).to_string())
             }
             ShellCommand::QueueCommand(queued) => pending = queued,
-            ShellCommand::Unknown(_) if is_legacy_scan_with_target(&pending) => {
-                return Some("scan".to_string())
+            // A target containing spaces may be parsed as several arguments.
+            // The interactive verb is still disallowed, including inside queue.
+            ShellCommand::Unknown(_) if is_interactive_verb_with_args(&pending) => {
+                return Some(command_head(&pending).to_string())
             }
             _ => return None,
         }
@@ -249,10 +251,10 @@ fn command_head(command: &str) -> &str {
         .unwrap_or("workflow")
 }
 
-fn is_legacy_scan_with_target(command: &str) -> bool {
+fn is_interactive_verb_with_args(command: &str) -> bool {
     let normalized = command.trim().strip_prefix('/').unwrap_or(command.trim());
     let mut parts = normalized.split_whitespace();
-    parts.next() == Some("scan") && parts.next().is_some()
+    matches!(parts.next(), Some("scan" | "full" | "pipeline")) && parts.next().is_some()
 }
 
 fn reject_plain_workflow_command(app: &mut ShellApp, command: &str) -> PlainSubmission {

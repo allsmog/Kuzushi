@@ -12,6 +12,7 @@ const CHORD_TIMEOUT: Duration = Duration::from_secs(1);
 
 #[derive(Debug, Clone, Default)]
 pub(crate) struct RuntimeKeymap {
+    pub(super) rehearsal: super::review_workflow::ReviewKeymap,
     overrides: BTreeMap<(String, String), RuntimeBindingOverride>,
     error: Option<String>,
 }
@@ -73,6 +74,7 @@ impl RuntimeKeymap {
             Ok(keymap) => keymap,
             Err(error) => Self {
                 overrides: BTreeMap::new(),
+                rehearsal: Default::default(),
                 error: Some(error),
             },
         }
@@ -81,11 +83,22 @@ impl RuntimeKeymap {
     fn parse(config: &[KeybindingOverrideConfig]) -> Result<Self, String> {
         let mut overrides = BTreeMap::new();
         let mut occupied = Vec::new();
+        let mut rehearsal = super::review_workflow::ReviewKeymap::default();
+        let mut changed = std::collections::BTreeSet::new();
         for entry in config {
+            if entry.context.eq_ignore_ascii_case("review_rehearsal") {
+                let action = entry.action.to_ascii_lowercase();
+                if !changed.insert(action.clone()) {
+                    return Err("Duplicate review_rehearsal action".into());
+                }
+                rehearsal.configure(&action, &entry.bindings)?;
+                continue;
+            }
             let (map_key, override_) = parse_override(entry, &mut occupied)?;
             insert_unique_override(&mut overrides, map_key, override_)?;
         }
         Ok(Self {
+            rehearsal,
             overrides,
             error: None,
         })

@@ -33,11 +33,23 @@ impl ShellApp {
     }
 
     fn reduce_key_without_recording(&mut self, key: KeyEvent) -> InputUpdate {
+        if self.review_panel.open && self.review_panel_key(key) {
+            return InputUpdate::handled();
+        }
         self.expire_resolved_result_key(key);
         if let Some(update) = self.reduce_owned_key(key) {
             return update;
         }
 
+        if key.code == KeyCode::F(8)
+            && key.modifiers.is_empty()
+            && self.input_mode() == InputMode::Navigate
+            && crate::ui_view_models::uses_workbench_frame(self)
+            && crate::ui_view_models::active_workbench_page(self) == WorkbenchPage::Review
+        {
+            self.open_review_panel();
+            return InputUpdate::handled();
+        }
         if self.handle_story_toggle_key(key) {
             return InputUpdate::handled();
         }
@@ -3322,6 +3334,20 @@ mod tests {
             WorkbenchPage::Map,
             "Use stays on the inferred result page; Continue owns progression"
         );
+    }
+
+    #[test]
+    fn review_rehearsal_absorbs_paste_and_returns_without_starting_work() {
+        let (_target, mut app, _) = app_with_unresolved_map_result(V2Config::default());
+        app.router
+            .workbench_mut()
+            .set_page(Some(WorkbenchPage::Review));
+        assert!(app.reduce_key(plain_key(KeyCode::F(8))).handled);
+        assert!(app.review_panel.open);
+        assert!(app.reduce_paste("test input").handled);
+        assert!(app.reduce_key(plain_key(KeyCode::Esc)).handled);
+        assert!(!app.review_panel.open);
+        assert!(!app.has_running_work());
     }
 
     #[test]

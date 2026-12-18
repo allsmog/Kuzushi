@@ -16,6 +16,7 @@ mod boundary_lints;
 mod build_provenance;
 mod commands;
 mod renderer;
+pub mod review_board;
 pub mod scene3d;
 #[cfg(test)]
 mod terminal_output_lint;

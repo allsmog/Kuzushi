@@ -148,6 +148,10 @@ impl UiPrefs {
             .handle_context_key(context, key, &mut self.pending_key_chord, now)
     }
 
+    pub(crate) fn review_shortcuts(&self) -> super::review_workflow::ReviewKeymap {
+        self.runtime_keymap.rehearsal.clone()
+    }
+
     pub(crate) fn keymap_error(&self) -> Option<&str> {
         self.runtime_keymap.error()
     }

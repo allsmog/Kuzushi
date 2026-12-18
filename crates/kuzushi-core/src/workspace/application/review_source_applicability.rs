@@ -22,11 +22,28 @@ impl WorkspaceReviewSourceApplicability {
     }
 }
 
+/// Bound on distinct run summaries one reader resolves. Cached entries stay
+/// readable after the bound; an unseen run beyond it is `LimitReached`.
+pub(super) const RUN_LOOKUP_LIMIT: usize = 128;
+
+/// Why a recorded run's source revision is or is not available. Only
+/// `Found` can ever contribute to a source match.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(tag = "status", rename_all = "snake_case")]
+pub enum RecordedRunLookup {
+    Found { git: RunTargetGitMetadata },
+    Unreadable,
+    OtherTarget,
+    NoGitMetadata,
+    InvalidCommit,
+    LimitReached,
+}
+
 /// Compare recorded revisions without repairing metadata or inspecting source
 /// again. Missing dirty/unversioned content identity never establishes reuse.
 pub(super) struct ReviewSourceReader<'a> {
     workspace: &'a WorkspaceTarget,
-    revisions: HashMap<String, Option<RunTargetGitMetadata>>,
+    revisions: HashMap<String, RecordedRunLookup>,
 }
 
 impl<'a> ReviewSourceReader<'a> {
@@ -62,25 +79,46 @@ impl<'a> ReviewSourceReader<'a> {
     }
 
     fn revision(&mut self, run_id: &str) -> Option<RunTargetGitMetadata> {
+        match self.lookup(run_id) {
+            RecordedRunLookup::Found { git } => Some(git),
+            _ => None,
+        }
+    }
+
+    /// Resolve one run's recorded revision, naming why it is unavailable.
+    /// Reads run summaries without repair and never touches the checkout.
+    pub(super) fn lookup(&mut self, run_id: &str) -> RecordedRunLookup {
         if let Some(value) = self.revisions.get(run_id) {
             return value.clone();
         }
-        if self.revisions.len() >= 128 {
-            return None;
+        if self.revisions.len() >= RUN_LOOKUP_LIMIT {
+            return RecordedRunLookup::LimitReached;
         }
-        let value =
-            crate::run_artifacts::load_run_summary_without_repair(self.workspace.root(), run_id)
-                .ok()
-                .filter(|summary| {
-                    crate::workflow_attempts::canonical_target_identity(&summary.target)
-                        == crate::workflow_attempts::canonical_target_identity(
-                            self.workspace.root(),
-                        )
-                })
-                .and_then(|summary| summary.target_git)
-                .filter(|git| valid_commit(&git.sha));
+        let value = lookup_recorded_run(self.workspace, run_id);
         self.revisions.insert(run_id.to_owned(), value.clone());
         value
+    }
+}
+
+fn lookup_recorded_run(workspace: &WorkspaceTarget, run_id: &str) -> RecordedRunLookup {
+    let Ok(summary) =
+        crate::run_artifacts::load_run_summary_without_repair(workspace.root(), run_id)
+    else {
+        return RecordedRunLookup::Unreadable;
+    };
+    if crate::workflow_attempts::canonical_target_identity(&summary.target)
+        != crate::workflow_attempts::canonical_target_identity(workspace.root())
+    {
+        return RecordedRunLookup::OtherTarget;
+    }
+    recorded_git_lookup(summary.target_git)
+}
+
+fn recorded_git_lookup(git: Option<RunTargetGitMetadata>) -> RecordedRunLookup {
+    match git {
+        None => RecordedRunLookup::NoGitMetadata,
+        Some(git) if !valid_commit(&git.sha) => RecordedRunLookup::InvalidCommit,
+        Some(git) => RecordedRunLookup::Found { git },
     }
 }
 
@@ -141,6 +179,59 @@ mod tests {
         assert_eq!(
             classify_recorded_revisions(Some(&dirty), Some(&dirty)),
             WorkspaceReviewSourceApplicability::LaterSourceUnverified
+        );
+    }
+
+    fn reader_with_cached_runs(
+        workspace: &WorkspaceTarget,
+        count: usize,
+    ) -> ReviewSourceReader<'_> {
+        let mut reader = ReviewSourceReader::new(workspace);
+        for index in 0..count {
+            reader.revisions.insert(
+                format!("cached-{index}"),
+                RecordedRunLookup::Found {
+                    git: git('a', "main", false),
+                },
+            );
+        }
+        reader
+    }
+
+    #[test]
+    fn run_lookup_boundary_distinguishes_limit_from_unreadable_runs() {
+        let root = tempfile::tempdir().unwrap();
+        let workspace = WorkspaceTarget::new(root.path()).unwrap();
+
+        let mut below = reader_with_cached_runs(&workspace, RUN_LOOKUP_LIMIT - 1);
+        assert_eq!(below.lookup("missing-127"), RecordedRunLookup::Unreadable);
+        assert_eq!(
+            below.revisions.len(),
+            RUN_LOOKUP_LIMIT,
+            "128th run is cached"
+        );
+        assert_eq!(below.lookup("missing-128"), RecordedRunLookup::LimitReached);
+
+        let mut full = reader_with_cached_runs(&workspace, RUN_LOOKUP_LIMIT);
+        assert!(matches!(
+            full.lookup("cached-0"),
+            RecordedRunLookup::Found { .. }
+        ));
+        assert_eq!(full.lookup("unseen-129"), RecordedRunLookup::LimitReached);
+        assert_eq!(full.revision("unseen-129"), None, "never a guessed match");
+        assert_eq!(full.revisions.len(), RUN_LOOKUP_LIMIT);
+    }
+
+    #[test]
+    fn git_lookup_names_missing_and_invalid_revisions() {
+        assert_eq!(recorded_git_lookup(None), RecordedRunLookup::NoGitMetadata);
+        let invalid = RunTargetGitMetadata {
+            sha: "unknown".into(),
+            ..git('a', "main", false)
+        };
+        assert_eq!(
+            recorded_git_lookup(Some(invalid)),
+            RecordedRunLookup::InvalidCommit
         );
     }
 

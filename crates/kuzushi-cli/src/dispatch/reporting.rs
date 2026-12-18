@@ -6,6 +6,7 @@ use crate::application::findings::{
 use crate::application::permissions::permissions_command;
 use crate::application::pr_comment::pr_comment_command;
 use crate::application::proof_deferrals::proof_command;
+use crate::application::review_case_explain::review_command;
 use crate::application::review_decisions::decision_command;
 use crate::application::runs::runs_command;
 use crate::application::suppressions::{suppress_command, suppressions_command};
@@ -31,6 +32,7 @@ pub(super) fn dispatch_reporting_command(
             reason,
             json,
         } => decision_command(default_target, reference, verdict, reason, json),
+        Command::Review { command } => review_command(command, default_target),
         Command::Runs { command } => runs_command(command, default_target),
         export @ Command::Export { .. } => dispatch_export_command(export, default_target),
         suppress @ Command::Suppress { .. } => dispatch_suppress_command(suppress, default_target),

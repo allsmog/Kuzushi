@@ -13,6 +13,8 @@ pub(crate) fn findings_module() -> BuiltinModule {
     tools.extend(super::findings_lessons::lesson_tools());
     tools.push(super::findings_lessons::generation_tool());
     tools.push(super::findings_source_review::tool());
+    #[cfg(feature = "review-annotation-writes")]
+    tools.push(super::findings_annotation::annotate_tool());
     builtin_module(
         "findings",
         "Findings",

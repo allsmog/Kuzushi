@@ -426,6 +426,7 @@ async fn dispatch_non_scan_command(
         Command::Findings { .. }
         | Command::Finding { .. }
         | Command::Decision { .. }
+        | Command::Review { .. }
         | Command::Runs { .. }
         | Command::Export { .. }
         | Command::Proof { .. }

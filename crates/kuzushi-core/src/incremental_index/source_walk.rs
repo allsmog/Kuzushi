@@ -11,6 +11,9 @@ pub(super) const MAX_SOURCE_TREE_ENTRIES: usize = 1_000_000;
 
 pub(super) enum SourceWalkEvent {
     File(PathBuf),
+    Excluded,
+    Oversized,
+    NonRegular,
     Progress,
 }
 
@@ -96,7 +99,7 @@ impl SourceWalk {
     fn route_entry(&mut self, entry: fs::DirEntry) -> Result<SourceWalkEvent> {
         let path = entry.path();
         if should_ignore_path(path.strip_prefix(&self.root)?) {
-            return Ok(SourceWalkEvent::Progress);
+            return Ok(SourceWalkEvent::Excluded);
         }
         let kind = entry.file_type()?;
         if kind.is_dir() {
@@ -106,12 +109,12 @@ impl SourceWalk {
         if kind.is_file() {
             return self.file_event(&entry);
         }
-        Ok(SourceWalkEvent::Progress)
+        Ok(SourceWalkEvent::NonRegular)
     }
 
     fn file_event(&self, entry: &fs::DirEntry) -> Result<SourceWalkEvent> {
         if entry.metadata()?.len() > MAX_INDEXED_FILE_BYTES {
-            return Ok(SourceWalkEvent::Progress);
+            return Ok(SourceWalkEvent::Oversized);
         }
         let path = entry.path();
         self.contained_path(&path)?;

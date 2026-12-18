@@ -203,9 +203,13 @@ pub(crate) fn run_terminal_shell(
         apply_initial_terminal_size(&mut app, columns, rows);
     }
     apply_launch_onboarding(&mut app);
-    let result = TerminalSession::setup()
-        .and_then(|mut terminal| terminal_shell_loop(terminal.terminal_mut(), &mut app));
-    let reason = if result.is_ok() {
+    let interrupt = interrupt::Interrupt::install()?;
+    let result = TerminalSession::setup().and_then(|mut terminal| {
+        terminal_shell_loop(terminal.terminal_mut(), &mut app, &interrupt)
+    });
+    let reason = if interrupt.requested() {
+        "interrupted"
+    } else if result.is_ok() {
         "completed"
     } else {
         "failed"
@@ -266,9 +270,10 @@ pub(crate) fn open_start_view(app: &mut ShellApp) {
         .set_focus(crate::ui_view_models::PhaseSurfaceId::ReviewQueue);
 }
 
-pub(crate) fn terminal_shell_loop(
+fn terminal_shell_loop(
     terminal: &mut Terminal<CrosstermBackend<Stdout>>,
     app: &mut ShellApp,
+    interrupt: &interrupt::Interrupt,
 ) -> Result<()> {
     let mut state = TerminalLoopState::default();
     let (input, wake) = TerminalLoopInbox::spawn_crossterm_reader();
@@ -276,11 +281,18 @@ pub(crate) fn terminal_shell_loop(
     app.jobs_mut().set_wake(Some(wake.clone()));
     let mut watcher = WorkspaceWatcherRuntime::start(app.target(), wake.clone())?;
     while !app.should_quit() {
+        if interrupt.requested() {
+            EffectRuntime::execute(app, vec![ShellEffect::Quit]);
+            break;
+        }
         reconcile_workspace_watcher(&mut watcher, app.target(), wake.clone())?;
         terminal_shell_step(terminal, app, &mut state, &input, &wake, watcher.as_mut())?;
     }
     app.jobs_mut().set_wake(None);
     app.set_loop_wake(None);
+    if interrupt.requested() {
+        return Err(io::Error::new(io::ErrorKind::Interrupted, "Shell interrupted").into());
+    }
     Ok(())
 }
 

@@ -1,0 +1,94 @@
+{
+  "format": "kuzushi.review-inputs/1",
+  "reviewed": {
+    "schema": "kuzushi.input-manifest/1",
+    "basis": "r17",
+    "inclusionPolicy": {
+      "state": "present",
+      "value": "example-v1"
+    },
+    "contextVersion": {
+      "state": "present",
+      "value": "1"
+    },
+    "dirty": false,
+    "entries": [
+      {
+        "key": "src/helper.rs",
+        "role": "helper",
+        "locator": "src/helper.rs",
+        "digest": {
+          "state": "present",
+          "value": {
+            "domain": "sha256.raw-bytes",
+            "value": "7692c3ad3540bb803c020b3aee66cd8887123234ea0c6e7143c0add73ff431ed"
+          }
+        },
+        "version": {
+          "state": "not_recorded"
+        }
+      }
+    ]
+  },
+  "target": {
+    "schema": "kuzushi.input-manifest/1",
+    "basis": "r18",
+    "inclusionPolicy": {
+      "state": "present",
+      "value": "example-v1"
+    },
+    "contextVersion": {
+      "state": "present",
+      "value": "1"
+    },
+    "dirty": false,
+    "entries": [
+      {
+        "key": "src/helper.rs",
+        "role": "helper",
+        "locator": "src/helper.rs",
+        "digest": {
+          "state": "present",
+          "value": {
+            "domain": "sha256.raw-bytes",
+            "value": "3fc4ccfe745870e2c0d99f71f30ff0656c8dedd41cc1d7d3d376b0dbe685e2f3"
+          }
+        },
+        "version": {
+          "state": "not_recorded"
+        }
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "Q-1",
+      "objective": "Does an empty selection export zero rows?",
+      "owner": "reporting",
+      "component": "export",
+      "finding": null,
+      "requirements": [
+        {
+          "input": "src/helper.rs",
+          "role": "helper",
+          "expected": "present",
+          "evidence": "measurement",
+          "declaredBy": {
+            "file": "questions.json",
+            "line": 7,
+            "citedHelper": "row_filter"
+          }
+        }
+      ]
+    }
+  ],
+  "derivations": [
+    {
+      "from": "config/defaults.toml",
+      "to": "src/helper.rs"
+    }
+  ],
+  "changedInputs": [
+    "config/defaults.toml"
+  ]
+}

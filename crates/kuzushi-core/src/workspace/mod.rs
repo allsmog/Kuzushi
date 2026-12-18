@@ -1,5 +1,6 @@
 mod application;
 pub(crate) use application::read_workspace_finding_export_records;
+pub use application::review_handoff;
 pub(crate) use application::{
     capture_cited_file_from_tree, capture_source_file_from_tree, read_captured_file,
     ReviewSourceTree,
@@ -8,6 +9,18 @@ pub use application::{
     execute_goal_review, execute_lesson_action, load_finding_lessons, read_lesson_source_evidence,
 };
 pub(crate) use application::{load_or_build_scan_scope_inventory, recorded_scan_scope_name};
+/// Read-only review case query, versioned view and shared presenter.
+/// Pure policy lives in `kuzushi_core::findings::assess_case`.
+pub mod review_case {
+    pub(crate) use super::application::with_projection_copy;
+    pub use super::application::{
+        explain_review_case, present_review_case, CaseAvailability, CaseCheckout, CaseDecision,
+        CaseObservedBasis, CaseReviewedCapture, CaseSubject, CaseTarget, CaseTargetMode,
+        LegacyReviewOutcome, RecordedRunLookup, ReviewCasePresentation, ReviewCaseQuery,
+        ReviewCaseReasonLine, ReviewCaseResponse, ReviewCaseV1, ReviewReadToken,
+        ReviewTargetRequest, CHECKOUT_TARGET_ID, REVIEW_CASE_READER_VERSION, REVIEW_CASE_SCHEMA,
+    };
+}
 pub mod artifact_kb;
 pub mod artifacts;
 pub mod attack_surface;

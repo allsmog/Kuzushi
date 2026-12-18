@@ -53,6 +53,7 @@ pub(crate) mod logs_reader;
 mod paste_inspection;
 mod review_source_files;
 mod review_study;
+pub(crate) mod review_workflow;
 mod scope_context;
 mod scope_review;
 mod source_review;

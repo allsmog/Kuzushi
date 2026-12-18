@@ -62,6 +62,10 @@ impl ShellApp {
     }
 
     pub(crate) fn reduce_paste(&mut self, text: &str) -> InputUpdate {
+        if self.review_panel.open {
+            self.review_panel.state.handle_paste(text);
+            return InputUpdate::handled();
+        }
         if let Some(update) = self.paste_preflight(text) {
             return update;
         }
@@ -261,6 +265,9 @@ impl ShellApp {
     }
 
     pub(crate) fn reduce_mouse(&mut self, mouse: MouseEvent) -> InputUpdate {
+        if self.review_panel.open {
+            return InputUpdate::handled();
+        }
         if self.editor().paste_inspection().is_some() {
             return InputUpdate::handled();
         }

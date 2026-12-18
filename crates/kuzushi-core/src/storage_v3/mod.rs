@@ -19,6 +19,7 @@ mod projection_rekey;
 mod projection_review;
 mod projection_runs;
 mod projection_schema;
+pub mod review_annotation;
 mod schema_version;
 pub(crate) use schema_version::require_initialized_schema;
 pub mod writer_actor;

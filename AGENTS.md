@@ -346,6 +346,8 @@ is expected to behave identically and should be filed as a parity bug.
 
 ### Intentional asymmetries
 
+- F8 in Workbench Review opens a shell-only recorded rehearsal with session drafts. It cannot save decisions or dispatch work.
+
 - **Approved local KWP dynamic modules are shell/run-only in v0.1.** Global
   `--load file://...` is consumed by the shell and `kuzushi run`; `kuzushi
   scan` rejects it instead of pretending the dynamic tool is a `sast:scan`

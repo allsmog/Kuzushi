@@ -2394,6 +2394,7 @@ dependencies = [
  "serde",
  "serde_json",
  "shlex",
+ "signal-hook",
  "strum",
  "tempfile",
  "unicode-segmentation",

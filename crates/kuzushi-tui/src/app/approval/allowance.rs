@@ -11,7 +11,7 @@ pub(super) fn confirmation(input: &serde_json::Value) -> PendingConfirm {
         tool: "campaign:approve-allowance".into(),
         target: format!("{id} · revision {current} → {}", current + 1),
         rationale: Some(format!(
-            "SPENDING LIMITS\nShared allowance model: {model}\nFrozen work lists its execution model separately.\nTotal provider calls: {}\nProtected review calls: {}\nIncludes internal turns and retries. Existing commitments remain.\nDollar ceiling: not enforced; charges may be unavailable.\nReason: {}\n\n{}",
+            "SPENDING LIMITS\nShared allowance model: {model}\nFrozen work lists its execution model separately.\nTotal provider calls: {}\nProtected review calls: {}\nIncludes internal turns and retries. Existing commitments remain.\nDollar ceiling: not enforced; charges may be unavailable. Unpriced calls may still incur charges.\nReason: {}\n\n{}",
             input["maxProviderCalls"], input["protectedReviewCalls"],
             input["reason"].as_str().unwrap_or("not provided"),
             work_terms(input),
@@ -85,6 +85,9 @@ fn work_details(lines: Vec<String>) -> String {
 
 fn accounting_terms(app: &ShellApp, input: &serde_json::Value) -> String {
     let Some(snapshot) = revised_snapshot(app, input) else {
+        if input.get("campaignId").is_some() {
+            return "CURRENT ACCOUNTING\nCommitted calls and remaining allowance are unknown. Refresh the plan before relying on these limits.".into();
+        }
         return String::new();
     };
     format!("CURRENT ACCOUNTING\nCalls already committed: {} · unresolved: {}.\nAvailable under these limits: {} context/scan calls · {} protected review calls.\nAll fixed jobs share these calls, including internal turns and retries.\nAt the limit, unfinished jobs remain partial. Finish and report or revise work explicitly.",
@@ -244,6 +247,9 @@ mod tests {
             .study
             .accounting_error = Some("unreadable".into());
         assert!(revised_snapshot(&app, &base).is_none());
+        let text = accounting_terms(&app, &base);
+        assert!(text.contains("remaining allowance are unknown"));
+        assert!(!text.contains("0 context/scan calls"));
     }
 
     #[test]

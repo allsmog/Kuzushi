@@ -47,6 +47,16 @@ fn current_primary_render_mode(app: &ShellApp) -> PrimaryRenderMode {
 }
 
 pub fn render_app(frame: &mut Frame<'_>, app: &ShellApp) {
+    if app.review_panel.open {
+        let area = frame.area();
+        super::review_workflow::paint_review_workflow(
+            frame.buffer_mut(),
+            area,
+            &app.review_panel.state,
+            &app.review_panel.cases,
+        );
+        return;
+    }
     if super::paste_inspection::render(frame, app) {
         return;
     }

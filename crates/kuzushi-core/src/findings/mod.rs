@@ -1,16 +1,18 @@
 pub(crate) use application::scan_rule_coverage_block;
 pub use application::{scan_reassessment_block, scan_reassessment_block_for_rule};
 mod application;
+/// Pure review-case policy: `assess_case(&CaseFacts, &CasePolicy) -> Assessment`.
+pub use application::assess_case;
 pub(crate) use application::read_goals;
 pub use application::{FindingGoalPage, FindingGoalRow};
 mod domain;
 pub use domain::distinct_recorded_source_count;
 pub(crate) use domain::merge_ordered_source_histories;
-pub(crate) use domain::{normalize_reported_source_path, reported_paths_name_same_file};
 pub use domain::FindingEvidenceOrigin;
 pub use domain::RecordedObservationSource;
 pub(crate) use domain::FINDING_LESSON_SUBJECT;
 pub(crate) use domain::GOAL_RELEVANCE_SUBJECT;
+pub(crate) use domain::{normalize_reported_source_path, reported_paths_name_same_file};
 pub(crate) use domain::{validate_relationship_selection, FINDING_RELATIONSHIP_BATCH_SUBJECT};
 pub(crate) use domain::{DedupeLedgerLimits, DedupeLedgerRead};
 pub use domain::{FindingGoalAssessment, FindingGoalBasis, GoalRelevance};

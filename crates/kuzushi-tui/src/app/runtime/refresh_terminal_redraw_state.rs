@@ -100,6 +100,9 @@ pub(crate) fn apply_runtime_messages_and_sync_view(
 ) -> RuntimeMessageOutcome {
     let mut outcome = apply_runtime_messages_with_outcome(app, now, watcher);
     outcome.changed |= app.sync_view_change();
+    // The review rehearsal counts recorded changes; it never applies them
+    // or takes focus until the operator refreshes.
+    outcome.changed |= app.observe_review_panel_changes(now, outcome.changed);
     outcome
 }
 

@@ -3,10 +3,12 @@ use std::path::PathBuf;
 
 mod investigate_args;
 mod pr_comment_args;
+mod review_args;
 mod scan_args;
 mod subcommands;
 pub(crate) use investigate_args::InvestigateArgs;
 pub(crate) use pr_comment_args::PrCommentArgs;
+pub(crate) use review_args::ReviewCommand;
 pub(crate) use scan_args::ScanArgs;
 pub(crate) use subcommands::{
     AuthCommand, CampaignCommand, ConfigCommand, FailOnArg, FindingsCommand, IdentityAuditCommand,
@@ -95,6 +97,11 @@ pub(crate) enum Command {
         /// Emit the result as machine-readable JSON.
         #[arg(long)]
         json: bool,
+    },
+    /// Read-only review case explanations over recorded workspace state.
+    Review {
+        #[command(subcommand)]
+        command: ReviewCommand,
     },
     /// Pipeline gate over persisted workspace state (no scan, no model
     /// calls): prints a plain findings/campaign/trend summary, writes a

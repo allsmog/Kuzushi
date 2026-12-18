@@ -75,6 +75,8 @@ pub mod display_name;
 mod dynamic_loader;
 mod engagement_module;
 mod execution_context;
+#[cfg(feature = "review-annotation-writes")]
+mod findings_annotation;
 mod findings_goals;
 mod findings_groups;
 mod findings_lessons;

@@ -9,6 +9,7 @@ authors.workspace = true
 repository.workspace = true
 
 [features]
+review-annotation-writes = []
 default = ["private-cpg"]
 # Historical feature name retained for compatibility. Default product builds
 # keep the public in-process CPG engine; the engine-disabled CI lane verifies

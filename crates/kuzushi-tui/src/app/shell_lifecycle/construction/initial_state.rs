@@ -3,6 +3,7 @@ macro_rules! shell_app_initial_state {
         let router = RouterState::default();
         let runtime_keymap = RuntimeKeymap::from_config(&$config.operator.keybindings);
         Self {
+            review_panel: Default::default(),
             editor: EditorState::default(),
             session: SessionState::new(
                 $config,

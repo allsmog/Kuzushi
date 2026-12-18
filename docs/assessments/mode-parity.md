@@ -89,6 +89,21 @@ never substitute loaded severity totals. Original finding severity remains in
 exports. Plain presentation uses the same Report lines and decision summary.
 No scan, model request, decision or phase completion is created by reading.
 
+Review case explanations (`kuzushi review explain`) are one shared core query,
+`kuzushi_core::workspace::review_case::explain_review_case`, over the pure
+policy `kuzushi_core::findings::assess_case`. The CLI renders the shared
+`present_review_case` rows for the explain command. The shell's F8 rehearsal reads existing recorded
+details and supports session drafts. Full presenter parity remains open. Reads use the read-only projection,
+reuse the export effective-decision and source-applicability paths for the
+reported legacy outcomes, and keep the checkout `unchecked` unless
+`--check-checkout` explicitly asks to compare the reviewer-captured cited file.
+`--snapshot <runId>` compares recorded revisions only. Neither comparison can
+claim an exact match until a requirement manifest is recorded.
+
+[Offline handoff, bundle verification and the pinned FVA reader](../review-preview.md)
+are manual CLI operations backed by core data readers. No scan or automated
+workflow initiates them.
+
 
 Changed-path review uses shared prepared dispatch in every mode. Its descriptor
 is auxiliary Labs Map/read work with an optional finding store and no phase

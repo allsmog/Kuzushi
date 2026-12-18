@@ -24,6 +24,8 @@ pub(crate) use run_shell::*;
 use std::env;
 use std::io::{self, IsTerminal, Read, Stdout};
 use std::time::Duration;
+mod interrupt;
+pub(crate) use interrupt::Interrupt as TerminalInterrupt;
 mod plain_scripted_session;
 mod refresh_terminal_redraw_state;
 mod render_plain_scripted_session;

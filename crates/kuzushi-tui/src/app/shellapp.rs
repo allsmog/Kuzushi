@@ -3,6 +3,7 @@ use kuzushi_core::incremental_index::WorkspaceChange;
 
 #[derive(Debug)]
 pub struct ShellApp {
+    pub(crate) review_panel: crate::app::review_workflow::ReviewPanel,
     pub(crate) editor: EditorState,
     pub(crate) session: SessionState,
     pub(crate) domain: DomainCache,

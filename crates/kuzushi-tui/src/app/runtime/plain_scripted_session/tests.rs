@@ -528,3 +528,18 @@ fn plain_terminal_snapshot_for_test(run_id: &str, status: RunItemStatus) -> Plai
             }),
     }
 }
+
+#[test]
+fn review_plain_workflow_rejects_multiword_targets_before_dispatch() {
+    let app = ShellApp::new(V2Config::default(), None);
+    for verb in ["scan", "full", "pipeline"] {
+        for prefix in ["", "/", "queue ", "queue queue "] {
+            let line = format!("{prefix}{verb} /Volumes/Example Drive/project");
+            assert_eq!(
+                plain_interactive_workflow(&app, &line).as_deref(),
+                Some(verb)
+            );
+        }
+    }
+    assert!(plain_interactive_workflow(&app, "help full").is_none());
+}

@@ -115,11 +115,17 @@ fn metadata_limit_leaves_unread_revisions_unknown_and_keeps_cached_ones() {
     let workspace = WorkspaceTarget::new(root.path()).unwrap();
     summary(&workspace, "after", revision('b', false));
     let mut reader = ReviewSourceReader::new(&workspace);
-    reader
-        .revisions
-        .insert("before".into(), Some(revision('a', false)));
+    reader.revisions.insert(
+        "before".into(),
+        RecordedRunLookup::Found {
+            git: revision('a', false),
+        },
+    );
     for index in 1..128 {
-        reader.revisions.insert(format!("retained-{index}"), None);
+        reader.revisions.insert(
+            format!("retained-{index}"),
+            RecordedRunLookup::NoGitMetadata,
+        );
     }
     let mut basis = basis();
     reader.attach_recorded_source(&mut basis);

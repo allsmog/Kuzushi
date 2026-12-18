@@ -5,6 +5,7 @@ pub(crate) use scan_assessment::scan_rule_coverage_block;
 pub use scan_assessment::{scan_reassessment_block, scan_reassessment_block_for_rule};
 use serde::Serialize;
 
+pub mod assess_case;
 mod goal_review;
 pub(crate) use goal_review::read_goals;
 pub use goal_review::{FindingGoalPage, FindingGoalRow};

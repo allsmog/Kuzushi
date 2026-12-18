@@ -128,3 +128,24 @@ fn source_review_and_observation_comparison_can_be_remapped_or_unbound() {
         }
     }
 }
+
+#[test]
+fn review_rehearsal_override_applies_only_to_the_selected_action() {
+    use crate::app::review_workflow::{ReviewAction, ReviewMode};
+    let item = |action: &str, key: &str| KeybindingOverrideConfig {
+        context: "review_rehearsal".into(),
+        action: action.into(),
+        bindings: vec![key.into()],
+    };
+    let map = RuntimeKeymap::parse(&[item("preview", "F5")]).unwrap();
+    assert_eq!(
+        map.rehearsal
+            .chord_for(ReviewMode::Editor, ReviewAction::Preview)
+            .unwrap()
+            .label(),
+        "F5"
+    );
+    assert!(RuntimeKeymap::parse(&[item("preview", "ctrl+c")]).is_err());
+    assert!(RuntimeKeymap::parse(&[item("preview", "f5"), item("refresh", "F5")]).is_err());
+    assert!(RuntimeKeymap::parse(&[item("filter", "F6"), item("filter", "F7")]).is_err());
+}

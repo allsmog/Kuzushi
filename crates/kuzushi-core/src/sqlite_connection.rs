@@ -33,7 +33,7 @@ pub(crate) fn open_read_only_file(path: &Path) -> Result<Connection> {
     Ok(conn)
 }
 
-fn validated_read_path(path: &Path) -> Result<std::path::PathBuf> {
+pub(crate) fn validated_read_path(path: &Path) -> Result<std::path::PathBuf> {
     let path = match validated_workspace_database_path(path)? {
         Some(path) => path,
         None => canonical_database_path(path)?,
@@ -153,7 +153,7 @@ fn validate_required_database_leaf(path: &Path) -> Result<()> {
     Ok(())
 }
 
-fn validate_sqlite_sidecars(path: &Path) -> Result<()> {
+pub(crate) fn validate_sqlite_sidecars(path: &Path) -> Result<()> {
     for suffix in ["-journal", "-wal", "-shm"] {
         let mut sidecar = path.as_os_str().to_os_string();
         sidecar.push(suffix);

@@ -22,6 +22,9 @@ unicode-width.workspace = true
 unicode-segmentation.workspace = true
 pulldown-cmark.workspace = true
 
+[target.'cfg(unix)'.dependencies]
+signal-hook = "0.3.18"
+
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61", features = ["Win32_System_Threading"] }
 

@@ -116,15 +116,53 @@ impl ShellApp {
     }
 }
 
+/// Truthful effect of a palette entry, shown before its description so the
+/// operator knows what Enter does before pressing it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum PaletteEffect {
+    /// Changes the visible view only.
+    OpensView,
+    /// Writes an artifact to disk. Enter loads the prompt instead of
+    /// dispatching, so a second Enter confirms and Esc or clearing the
+    /// prompt starts nothing.
+    WritesFile,
+}
+
+impl PaletteEffect {
+    pub(crate) fn note(self) -> &'static str {
+        match self {
+            Self::OpensView => "opens a view",
+            Self::WritesFile => "writes a file; Enter loads prompt to confirm",
+        }
+    }
+}
+
+/// Effects for the primary Review, Activity and Report actions. Other
+/// commands keep their spec description unchanged rather than receiving a
+/// guessed label.
+pub(crate) fn palette_effect(command: &str) -> Option<PaletteEffect> {
+    match command {
+        "review" | "activity" => Some(PaletteEffect::OpensView),
+        "report" => Some(PaletteEffect::WritesFile),
+        _ => None,
+    }
+}
+
 fn command_entries() -> Vec<PaletteEntry> {
     shell_command_specs()
         .map(|spec| {
             let head =
                 command_completion_head(spec.command).unwrap_or_else(|| spec.command.to_string());
+            let effect = palette_effect(spec.command);
+            let description = match effect {
+                Some(effect) => format!("[{}] {}", effect.note(), spec.description),
+                None => spec.description.to_string(),
+            };
+            let writes = effect == Some(PaletteEffect::WritesFile);
             PaletteEntry {
                 label: spec.command.to_string(),
-                description: spec.description.to_string(),
-                executes: spec.command == head,
+                description,
+                executes: spec.command == head && !writes,
                 insert_text: head,
                 kind: PaletteEntryKind::Command,
                 category: spec.category.label(),
@@ -177,6 +215,23 @@ fn palette_score(entry: &PaletteEntry, query: &str) -> Option<i32> {
     if query.is_empty() {
         return Some(0);
     }
+    // Operators type the visible page names ("Review", "Activity",
+    // "Report"); match case-insensitively and rank an exact label first.
+    let query = query.trim().to_ascii_lowercase();
+    if query.is_empty() {
+        return Some(0);
+    }
+    let query = query.as_str();
+    // A command head with an argument grammar takes precedence over a
+    // same-named registry tool. Preserve the operator's command syntax.
+    if entry.kind == PaletteEntryKind::Command
+        && entry.insert_text.trim().eq_ignore_ascii_case(query)
+    {
+        return Some(EXACT_LABEL_SCORE + 1);
+    }
+    if entry.label.eq_ignore_ascii_case(query) {
+        return Some(EXACT_LABEL_SCORE);
+    }
     let label_score = weighted_match(&entry.label, query, 200).unwrap_or(i32::MIN);
     let alias_score = entry
         .aliases
@@ -189,12 +244,105 @@ fn palette_score(entry: &PaletteEntry, query: &str) -> Option<i32> {
     (best != i32::MIN).then_some(best)
 }
 
+/// Above any subsequence-derived score, so an exact label always ranks first.
+const EXACT_LABEL_SCORE: i32 = i32::MAX / 2;
+
 fn weighted_match(value: &str, query: &str, weight: i32) -> Option<i32> {
-    let score = subsequence_score(value, query)?;
-    let prefix_bonus = value
-        .to_ascii_lowercase()
-        .starts_with(&query.to_ascii_lowercase())
-        .then_some(300)
-        .unwrap_or(0);
-    Some(score + weight + prefix_bonus)
+    let value = value.to_ascii_lowercase();
+    let query = query.to_ascii_lowercase();
+    let score = subsequence_score(&value, &query)?;
+    let prefix_bonus = value.starts_with(&query).then_some(300).unwrap_or(0);
+    Some(score.saturating_add(weight).saturating_add(prefix_bonus))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use kuzushi_core::V2Config;
+
+    fn palette_with_query(query: &str) -> ShellApp {
+        let mut app = ShellApp::new(V2Config::default(), None);
+        app.open_command_palette();
+        for ch in query.chars() {
+            app.palette_input(ch);
+        }
+        app
+    }
+
+    #[test]
+    fn review_activity_and_report_are_found_by_visible_name() {
+        for (query, label) in [
+            ("Review", "review"),
+            ("Activity", "activity"),
+            ("Report", "report"),
+            ("review", "review"),
+        ] {
+            let app = palette_with_query(query);
+            let first = app.palette_matches().into_iter().next();
+            assert_eq!(
+                first.map(|entry| entry.label),
+                Some(label.to_string()),
+                "query {query:?} must rank {label:?} first"
+            );
+        }
+    }
+
+    #[test]
+    fn primary_actions_state_their_effect_before_the_description() {
+        let app = palette_with_query("");
+        let entries = app.palette_matches();
+        let find = |label: &str| {
+            entries
+                .iter()
+                .find(|entry| entry.label == label)
+                .unwrap_or_else(|| panic!("{label} entry"))
+                .clone()
+        };
+        assert!(find("review").description.starts_with("[opens a view] "));
+        assert!(find("activity").description.starts_with("[opens a view] "));
+        let report = find("report");
+        assert!(
+            report.description.starts_with("[writes a file; "),
+            "{}",
+            report.description
+        );
+        assert!(
+            !report.executes,
+            "file-writing entries must not dispatch on Enter"
+        );
+        assert!(find("review").executes);
+        assert!(find("activity").executes);
+    }
+
+    #[test]
+    fn accepting_report_loads_the_prompt_and_dispatches_nothing() {
+        let mut app = palette_with_query("Report");
+        let effects = app.accept_palette();
+
+        assert!(effects.is_empty(), "palette Enter must not start an export");
+        assert_eq!(app.input(), "report");
+        assert_ne!(app.shell_view(), crate::ShellView::CommandPalette);
+    }
+
+    #[test]
+    fn closing_the_palette_dispatches_nothing() {
+        let mut app = palette_with_query("Report");
+        let before = app.input().to_string();
+        app.close_palette();
+
+        assert_eq!(app.input(), before, "Esc must not load or run a command");
+        assert_ne!(app.shell_view(), crate::ShellView::CommandPalette);
+    }
+
+    #[test]
+    fn commands_without_a_known_effect_keep_their_spec_description() {
+        let app = palette_with_query("help");
+        let help = app
+            .palette_matches()
+            .into_iter()
+            .find(|entry| entry.label == "help")
+            .expect("help entry");
+        assert!(!help.description.starts_with('['), "{}", help.description);
+        assert!(palette_effect("help").is_none());
+    }
 }

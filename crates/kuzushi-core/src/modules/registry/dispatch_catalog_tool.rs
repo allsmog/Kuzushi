@@ -155,6 +155,8 @@ fn dispatch_finding_ledger_tool(
         "findings:lessons" | "findings:lesson-save" | "findings:lesson-review" => {
             Some(super::super::findings_lessons::execute(name, input, ctx))
         }
+        #[cfg(feature = "review-annotation-writes")]
+        "findings:annotate" => Some(super::super::findings_annotation::execute(input, ctx)),
         "findings:groups" => Some(super::super::findings_groups::execute(input, ctx)),
         "findings:dismiss" => Some(dismiss_finding_tool(input, ctx)),
         "findings:review-source" => Some(super::super::findings_source_review::execute(input, ctx)),

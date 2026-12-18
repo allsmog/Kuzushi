@@ -58,8 +58,26 @@ pub(crate) fn prepare_cli_tool_run(
     let mut config = bootstrap.load_config_or_record_failure(&input)?;
     config.autonomy = bootstrap.resolve_autonomy_or_record_failure(&config, autonomy, &input)?;
     let setup = bootstrap.with_config(config, load, &input)?;
-    let input = setup.parse_input(&input)?;
-    let option_store = setup.option_store(&input, &options)?;
+    let mut input = setup.parse_input(&input)?;
+    let option_store = if ModuleRegistry::requires_explicit_input_only(&setup.tool) {
+        // CLI overrides normally become session options. For confirmations
+        // only the arguments in this invocation may participate.
+        setup.declared_option_overrides(&options)?;
+        let object = input
+            .as_object_mut()
+            .ok_or_else(|| anyhow::anyhow!("Expected an input object"))?;
+        for raw in &options {
+            let (key, value) = super::run_tool::parse_option_override(raw)?;
+            anyhow::ensure!(
+                !object.contains_key(&key),
+                "Duplicate explicit option {key}"
+            );
+            object.insert(key, value.into());
+        }
+        ToolOptionStore::new()
+    } else {
+        setup.option_store(&input, &options)?
+    };
     let input = setup.prepare_input(input, &option_store)?;
     let store = setup.finding_store(&input)?;
     setup.start(input.value())?;

@@ -6,6 +6,15 @@ use super::{
 use crate::event_log::EventKind;
 use anyhow::{bail, Result};
 
+impl super::StorageWriterSession {
+    pub(in crate::storage_v3) fn commit_annotation(
+        &mut self,
+        write: crate::storage_v3::review_annotation::GuardedAudit,
+    ) -> Result<WriteReceipt> {
+        self.writer.append_audit(write.into_write())
+    }
+}
+
 impl StorageWriter {
     pub(in crate::storage_v3::writer_actor) fn execute_command(
         &mut self,
@@ -92,6 +101,15 @@ impl StorageWriter {
         &mut self,
         audit: AuditWrite,
     ) -> Result<WriteReceipt> {
+        if audit.subject.as_deref()
+            == Some(crate::storage_v3::review_annotation::REVIEW_ANNOTATION_SUBJECT)
+        {
+            bail!("review annotation subject is reserved for the guarded writer");
+        }
+        self.append_audit(audit)
+    }
+
+    fn append_audit(&mut self, audit: AuditWrite) -> Result<WriteReceipt> {
         require_state(self.lifecycle.state(), WriterActorState::Live)?;
         require_audit_event_kind(audit.event_kind)?;
         let event = self.log.append(

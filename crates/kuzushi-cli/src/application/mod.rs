@@ -14,7 +14,10 @@ pub(crate) mod pr_comment;
 #[cfg(test)]
 mod pr_comment_tests;
 pub(crate) mod proof_deferrals;
+pub(crate) mod review_case_explain;
 pub(crate) mod review_decisions;
+mod review_fva;
+mod review_package;
 pub(crate) mod review_yield;
 pub(crate) mod run_exit;
 pub(crate) mod run_tool;

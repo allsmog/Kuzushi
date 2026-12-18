@@ -1,0 +1,40 @@
+name: Review Windows compatibility
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/review-confirmation]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    env:
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      CARGO_BUILD_JOBS: "3"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Build opt-in CLI
+        run: cargo build --locked -p kuzushi-cli --bin kuzushi --features kuzushi-core/review-annotation-writes
+      - name: Check read-only review workflows
+        run: python scripts/review-release-smoke.py "$pwd/target/debug/kuzushi.exe"
+      - name: Test annotation storage and tool registration
+        run: cargo test --locked -p kuzushi-core --lib --features review-annotation-writes -- review_annotation findings_annotation modules::display_name
+      - name: Check published writer and confirmed CLI on disposable copies
+        shell: pwsh
+        run: |
+          $out = cargo test --locked -p kuzushi-core --lib --features review-annotation-writes -- --ignored prepare_review_annotation_reader_fixture --nocapture
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $root = ($out | Where-Object { $_ -like "REHEARSAL_ROOT=*" }) -replace '^REHEARSAL_ROOT=', ''
+          if (-not $root) { throw "Missing test fixture" }
+          $archive = "$env:RUNNER_TEMP/previous.tgz"
+          Invoke-WebRequest 'https://registry.npmjs.org/@kuzushi/win32-x64/-/win32-x64-0.24.0-alpha.15.tgz' -OutFile $archive
+          $digest = [Convert]::ToBase64String([Convert]::FromHexString((Get-FileHash $archive -Algorithm SHA512).Hash))
+          if ($digest -cne 'ctO06Xu0xmOzxoNUFQgQK31IW9QwfLIk0h8aCMC2j7HXfs4BzBJJFo8e9hIy92cJT0fZVcsVe25hA3AZ8vaPwQ==') { throw "Old release digest mismatch" }
+          tar -xzf $archive -C $env:RUNNER_TEMP package/bin/kuzushi.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/review-confirmation-smoke.py "$root" "$pwd/target/debug/kuzushi.exe" --previous "$env:RUNNER_TEMP/package/bin/kuzushi.exe"
