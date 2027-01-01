@@ -102,12 +102,12 @@ jobs:
         run: |
           sudo rm -rf -- /usr/local/lib/android /usr/local/.ghcup /opt/ghc
           df -h "$GITHUB_WORKSPACE"
-      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
-      - uses: moonrepo/setup-rust@abb2d32350334249b178c401e5ec5836e0cd88d3
+      - uses: moonrepo/setup-rust@b64bf16f30cb14b28815805a8e5006745f32b2cf
         with:
           inherit-toolchain: true
           cache: true
@@ -150,13 +150,13 @@ jobs:
         run: |
           sudo rm -rf -- /usr/local/lib/android /usr/local/.ghcup /opt/ghc
           df -h "$GITHUB_WORKSPACE"
-      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - uses: moonrepo/setup-rust@abb2d32350334249b178c401e5ec5836e0cd88d3
+      - uses: moonrepo/setup-rust@b64bf16f30cb14b28815805a8e5006745f32b2cf
         with:
           inherit-toolchain: true
           cache: true
@@ -190,7 +190,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: moonrepo/setup-rust@abb2d32350334249b178c401e5ec5836e0cd88d3 # v1
+      - uses: moonrepo/setup-rust@b64bf16f30cb14b28815805a8e5006745f32b2cf # v1
         with:
           inherit-toolchain: true
           cache: true
@@ -222,7 +222,7 @@ jobs:
         run: |
           cargo test --manifest-path third-party/crossterm/Cargo.toml --lib --locked --target-dir target -- --test-threads=1
           cargo test --manifest-path third-party/crossterm/Cargo.toml --lib kuzushi_parser_tests --features use-dev-tty --locked --target-dir target
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         if: ${{ needs.quality-gauntlet.outputs.platform-launcher == 'true' }}
         with:
           node-version: ${{ env.NODE_VERSION }}
